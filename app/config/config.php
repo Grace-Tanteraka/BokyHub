@@ -73,7 +73,7 @@ return [
 		// 'password' => 'your_password',  // Database password (never commit real passwords)
 
 		// SQLite Example:
-		// 'file_path' => __DIR__ . $ds . '..' . $ds . 'database.sqlite', // Path to SQLite file
+		 'file_path' => __DIR__ . $ds . '..' . $ds . 'database' . $ds . 'bokyhub.db', // Path to SQLite database file
 	],
 
 	// Google OAuth Credentials
