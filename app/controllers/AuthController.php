@@ -1,0 +1,135 @@
+<?php
+
+namespace app\controllers;
+
+use app\models\UtilisateurModel;
+use app\utils\Csrf;
+use app\utils\Flash;
+use flight\Engine;
+use Tracy\Debugger;
+
+class AuthController
+{
+    protected Engine $app;
+    private UtilisateurModel $utilisateurs;
+
+    public function __construct($app)
+    {
+        $this->app = $app;
+        $this->utilisateurs = new UtilisateurModel($app->db());
+    }
+
+    /** GET /inscription */
+    public function afficherInscription(): void
+    {
+        if (!empty($_SESSION['user'])) {
+            $this->app->redirect('/');
+            return;
+        }
+        $this->rendreInscription(['nom' => '', 'email' => ''], []);
+    }
+
+    /** POST /inscription */
+    public function inscrire(): void
+    {
+        if (!empty($_SESSION['user'])) {
+            $this->app->redirect('/');
+            return;
+        }
+
+        $data = $this->app->request()->data;
+
+        // 1. Jeton CSRF
+        if (!Csrf::verify($data->csrf ?? null)) {
+            Flash::set('erreur', "Votre session a expiré. Merci de réessayer.");
+            $this->app->redirect('/inscription');
+            return;
+        }
+
+        // 2. Lecture des champs. Le rôle n'est JAMAIS lu depuis le formulaire.
+        $saisie = [
+            'nom'   => trim((string) ($data->nom ?? '')),
+            'email' => mb_strtolower(trim((string) ($data->email ?? ''))),
+        ];
+        $motDePasse   = (string) ($data->mot_de_passe ?? '');
+        $confirmation = (string) ($data->confirmation ?? '');
+
+        // 3. Validation serveur, message précis champ par champ
+        $erreurs = [];
+
+        if ($saisie['nom'] === '') {
+            $erreurs['nom'] = "Le nom est obligatoire.";
+        } elseif (mb_strlen($saisie['nom']) < 2) {
+            $erreurs['nom'] = "Le nom doit contenir au moins 2 caractères.";
+        } elseif (mb_strlen($saisie['nom']) > 100) {
+            $erreurs['nom'] = "Le nom ne doit pas dépasser 100 caractères.";
+        }
+
+        if ($saisie['email'] === '') {
+            $erreurs['email'] = "L'adresse e-mail est obligatoire.";
+        } elseif (mb_strlen($saisie['email']) > 255 || !filter_var($saisie['email'], FILTER_VALIDATE_EMAIL)) {
+            $erreurs['email'] = "L'adresse e-mail n'est pas valide.";
+        }
+
+        if ($motDePasse === '') {
+            $erreurs['mot_de_passe'] = "Le mot de passe est obligatoire.";
+        } elseif (strlen($motDePasse) < 8) {
+            $erreurs['mot_de_passe'] = "Le mot de passe doit contenir au moins 8 caractères.";
+        } elseif (strlen($motDePasse) > 72) {
+            // password_hash (bcrypt) ignore au-delà de 72 octets
+            $erreurs['mot_de_passe'] = "Le mot de passe ne doit pas dépasser 72 caractères.";
+        }
+
+        if ($motDePasse !== '' && $motDePasse !== $confirmation) {
+            $erreurs['confirmation'] = "Les deux mots de passe ne sont pas identiques.";
+        }
+
+        // 4. E-mail déjà utilisé ?
+        if (!isset($erreurs['email']) && $this->utilisateurs->emailExiste($saisie['email'])) {
+            $erreurs['email'] = "Cette adresse e-mail est déjà utilisée.";
+        }
+
+        if ($erreurs) {
+            // La saisie est conservée, sauf les mots de passe
+            $this->rendreInscription($saisie, $erreurs);
+            return;
+        }
+
+        // 5. Création du compte (le modèle fixe le rôle et la langue)
+        try {
+            $this->utilisateurs->creerLecteur($saisie['nom'], $saisie['email'], $motDePasse);
+        } catch (\DomainException $e) {
+            // Deux inscriptions simultanées avec le même e-mail : la contrainte UNIQUE tranche
+            $erreurs['email'] = "Cette adresse e-mail est déjà utilisée.";
+            $this->rendreInscription($saisie, $erreurs);
+            return;
+        } catch (\Throwable $e) {
+            $this->erreurTechnique($e);
+            return;
+        }
+
+        // 6. Succès : message flash puis redirection (évite le double envoi au rafraîchissement)
+        Flash::set('succes', "Compte créé. Vous pouvez maintenant vous connecter.");
+        $this->app->redirect('/connexion');
+    }
+
+    private function rendreInscription(array $saisie, array $erreurs): void
+    {
+        $this->app->render('inscription', [
+            'titre'   => 'Inscription',
+            'saisie'  => $saisie,
+            'erreurs' => $erreurs,
+            'csrf'    => Csrf::token(),
+            'flash'   => Flash::consume(),
+            'nonce'   => $this->app->get('csp_nonce'),
+        ]);
+    }
+
+    /** Détail technique dans le log, message clair pour l'utilisateur. */
+    private function erreurTechnique(\Throwable $e): void
+    {
+        Debugger::log($e, Debugger::ERROR);
+        Flash::set('erreur', "Une erreur est survenue. Merci de réessayer dans un instant.");
+        $this->app->redirect('/inscription');
+    }
+}

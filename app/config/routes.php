@@ -1,7 +1,7 @@
-
 <?php
 
 use app\controllers\ApiExampleController;
+use app\controllers\AuthController;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
@@ -18,6 +18,10 @@ $router->group('', function (Router $router) use ($app) {
             'message' => 'You are gonna do great things!'
         ]);
     });
+
+    // --- Authentification (besoin 1) ---
+    $router->get('/inscription',  [AuthController::class, 'afficherInscription']);
+    $router->post('/inscription', [AuthController::class, 'inscrire']);
 
     $router->get('/test-db', function () {
         $nb = Flight::db()
