@@ -9,10 +9,9 @@ use PDO;
  */
 class UtilisateurModel
 {
-    private const ROLE_PAR_DEFAUT   = 'utilisateur'; // lecteur
     private const LANGUE_PAR_DEFAUT = 'fr';
-    private const MAX_ECHECS         = 5;
-    private const DUREE_BLOCAGE_MIN  = 15;
+    private const MAX_ECHECS         = 5;   // échecs consécutifs avant blocage
+    private const DUREE_BLOCAGE_MIN  = 15;  // durée du blocage temporaire
 
     public function __construct(private PDO $db)
     {
@@ -54,7 +53,7 @@ class UtilisateurModel
      */
     public function creerLecteur(string $nom, string $email, string $motDePasse): int
     {
-        $idRole   = $this->idParValeur('role', 'nom', self::ROLE_PAR_DEFAUT);
+        $idRole   = (new RoleModel($this->db))->idParNom(RoleModel::LECTEUR);
         $idLangue = $this->idParValeur('langue', 'code', self::LANGUE_PAR_DEFAUT);
 
         try {
