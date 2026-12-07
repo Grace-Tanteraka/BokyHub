@@ -2,6 +2,7 @@
 
 use app\controllers\ApiExampleController;
 use app\controllers\AuthController;
+use app\controllers\HomeController;
 use app\middlewares\SecurityHeadersMiddleware;
 use app\middlewares\SessionExpirationMiddleware;
 use flight\Engine;
@@ -14,17 +15,14 @@ use flight\net\Router;
 
 $router->group('', function (Router $router) use ($app) {
 
-    $router->get('/', function () use ($app) {
-        $app->render('welcome', [
-            'message' => 'You are gonna do great things!'
-        ]);
-    });
+    $router->get('/', [HomeController::class, 'accueil']);
 
     // --- Authentification (besoin 1) ---
     $router->get('/inscription',  [AuthController::class, 'afficherInscription']);
     $router->post('/inscription', [AuthController::class, 'inscrire']);
     $router->get('/connexion',    [AuthController::class, 'afficherConnexion']);
     $router->post('/connexion',   [AuthController::class, 'connecter']);
+    $router->post('/deconnexion', [AuthController::class, 'deconnecter']);
 
     $router->get('/test-db', function () {
         $nb = Flight::db()

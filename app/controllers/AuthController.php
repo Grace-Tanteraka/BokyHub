@@ -226,6 +226,39 @@ class AuthController
         ]);
     }
 
+    /** POST /deconnexion (en POST + CSRF : un simple lien ne doit pas pouvoir déconnecter) */
+    public function deconnecter(): void
+    {
+        if (empty($_SESSION['user'])) {
+            $this->app->redirect('/connexion');
+            return;
+        }
+
+        if (!Csrf::verify($this->app->request()->data->csrf ?? null)) {
+            Flash::set('erreur', "Action refusée. Merci de réessayer.");
+            $this->app->redirect('/');
+            return;
+        }
+
+        // Destruction complète de la session et du cookie
+        $_SESSION = [];
+        $cookie = session_get_cookie_params();
+        setcookie(session_name(), '', [
+            'expires'  => time() - 3600,
+            'path'     => $cookie['path'],
+            'secure'   => $cookie['secure'],
+            'httponly' => $cookie['httponly'],
+            'samesite' => $cookie['samesite'],
+        ]);
+        session_destroy();
+
+        // Nouvelle session vide, juste pour porter le message de confirmation
+        session_start();
+        session_regenerate_id(true);
+        Flash::set('succes', "Vous êtes déconnecté.");
+        $this->app->redirect('/connexion');
+    }
+
     private function rendreInscription(array $saisie, array $erreurs): void
     {
         $this->app->render('inscription', [
