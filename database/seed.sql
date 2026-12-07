@@ -47,7 +47,7 @@ INSERT INTO livre (id, titre, auteur, annee, id_categorie, supprime, date_suppre
 -- États : 1 disponible, 2 emprunté, 3 indisponible
 -- ------------------------------------------------------------
 INSERT INTO exemplaire (id, id_livre, code, id_etat) VALUES
-(1,  1,  'BK-0001', 2),d
+(1,  1,  'BK-0001', 2),
 (2,  1,  'BK-0002', 1),
 (3,  2,  'BK-0003', 1),
 (4,  3,  'BK-0004', 2),

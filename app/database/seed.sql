@@ -1,0 +1,74 @@
+INSERT INTO role (id, nom) VALUES
+(1, 'utilisateur'),
+(2, 'gestionnaire'),
+(3, 'administrateur');
+
+INSERT INTO langue (id, code, libelle) VALUES
+(1, 'fr', 'Français'),
+(2, 'en', 'English');
+
+INSERT INTO etat_exemplaire (id, nom) VALUES
+(1, 'disponible'),
+(2, 'emprunte'),
+(3, 'indisponible');
+
+-- Mot de passe:
+-- admin : admin123
+-- gestionnaire : gest123
+-- utilisateur : user123
+INSERT INTO utilisateur (id, nom, email, mot_de_passe, id_role, id_langue, notifications, actif) VALUES
+(1, 'Admin BokyHub', 'admin@bokyhub.mg',  '$2y$10$WSJ.1Onv9ZIMQbnQOxWMmOlyNW9TJ.btQWJXCmz1w6K1SgvfUij9a', 3, 1, 1, 1),
+(2, 'Rasoa',         'rasoa@bokyhub.mg',  '$2y$10$wivOQWUc18L.vmylzfGG8evwdALplUXo1oty4evRCkaQ.AsPJ3IEu', 2, 1, 1, 1),
+(3, 'Rakoto',        'rakoto@bokyhub.mg', '$2y$10$IUiL55LtgOWh/YxTOE1euut70ltxT7S.IG9HT8KtMCTN5RSF.2e/C', 1, 1, 1, 1),
+(4, 'Andry',         'andry@bokyhub.mg',  '$2y$10$IUiL55LtgOWh/YxTOE1euut70ltxT7S.IG9HT8KtMCTN5RSF.2e/C', 1, 2, 0, 1),
+(5, 'Fanja',         'fanja@bokyhub.mg',  '$2y$10$IUiL55LtgOWh/YxTOE1euut70ltxT7S.IG9HT8KtMCTN5RSF.2e/C', 1, 1, 1, 0);
+
+INSERT INTO categorie (id, nom) VALUES
+(1, 'Roman'),
+(2, 'Science-fiction'),
+(3, 'Histoire'),
+(4, 'Informatique'),
+(5, 'Jeunesse');
+
+INSERT INTO livre (id, titre, auteur, annee, id_categorie, supprime, date_suppression) VALUES
+(1,  'Les Misérables',               'Victor Hugo',           1862, 1, 0, NULL),
+(2,  'L''Étranger',                  'Albert Camus',          1942, 1, 0, NULL),
+(3,  'Dune',                         'Frank Herbert',         1965, 2, 0, NULL),
+(4,  'Fondation',                    'Isaac Asimov',          1951, 2, 0, NULL),
+(5,  'Sapiens',                      'Yuval Noah Harari',     2011, 3, 0, NULL),
+(6,  'Histoire de Madagascar',       'Hubert Deschamps',      1960, 3, 0, NULL),
+(7,  'Clean Code',                   'Robert C. Martin',      2008, 4, 0, NULL),
+(8,  'Introduction à l''algorithmique', 'Thomas H. Cormen',   1990, 4, 0, NULL),
+(9,  'Le Petit Prince',              'Antoine de Saint-Exupéry', 1943, 5, 0, NULL),
+(10, 'Vendredi ou la Vie sauvage',   'Michel Tournier',       1971, 5, 1, date('now', '-10 days'));
+
+-- ------------------------------------------------------------
+-- Exemplaires
+-- États : 1 disponible, 2 emprunté, 3 indisponible
+-- ------------------------------------------------------------
+INSERT INTO exemplaire (id, id_livre, code, id_etat) VALUES
+(1,  1,  'BK-0001', 2),d
+(2,  1,  'BK-0002', 1),
+(3,  2,  'BK-0003', 1),
+(4,  3,  'BK-0004', 2),
+(5,  3,  'BK-0005', 1),
+(6,  4,  'BK-0006', 1),
+(7,  5,  'BK-0007', 1),
+(8,  6,  'BK-0008', 1),
+(9,  7,  'BK-0009', 2),
+(10, 7,  'BK-0010', 1),
+(11, 8,  'BK-0011', 1),
+(12, 9,  'BK-0012', 2),
+(13, 9,  'BK-0013', 1),
+(14, 10, 'BK-0014', 3);
+
+INSERT INTO emprunt (id, id_exemplaire, id_utilisateur, date_emprunt, date_retour_prevue, date_retour_reelle) VALUES
+(1, 4,  3, date('now', '-20 days'), date('now', '-6 days'),  NULL),
+(2, 1,  4, date('now', '-3 days'),  date('now', '+11 days'), NULL),
+(3, 9,  3, date('now', '-5 days'),  date('now', '+9 days'),  NULL),
+(4, 12, 4, date('now', '-1 days'),  date('now', '+13 days'), NULL),
+(5, 3,  3, date('now', '-30 days'), date('now', '-16 days'), date('now', '-18 days')),
+(6, 7,  4, date('now', '-40 days'), date('now', '-26 days'), date('now', '-27 days'));
+
+INSERT INTO journal (id_utilisateur, action, cible, date_action) VALUES
+(2, 'suppression_logique', 'livre #10', datetime('now', '-10 days'));
