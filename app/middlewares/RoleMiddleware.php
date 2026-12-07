@@ -1,0 +1,60 @@
+<?php
+declare(strict_types=1);
+
+namespace app\middlewares;
+
+use app\models\JournalModel;
+use app\utils\Flash;
+use flight\Engine;
+
+/**
+ * Exige d'être connecté ET d'avoir l'un des rôles autorisés.
+ * Le rôle est lu uniquement dans la session (alimentée depuis la base à la connexion).
+ *
+ * Usage : new RoleMiddleware($app, RoleModel::PERSONNEL)
+ */
+class RoleMiddleware
+{
+    protected Engine $app;
+    private array $rolesAutorises;
+
+    public function __construct(Engine $app, array $rolesAutorises)
+    {
+        $this->app = $app;
+        $this->rolesAutorises = $rolesAutorises;
+    }
+
+    public function before(array $params): void
+    {
+        $user = $_SESSION['user'] ?? null;
+
+        // Pas connecté : retour à la connexion
+        if (!$user) {
+            Flash::set('info', "Veuillez vous connecter pour accéder à cette page.");
+            $this->app->redirect('/connexion');
+            $this->app->stop();
+            return;
+        }
+
+        // Connecté mais mauvais rôle : 403, et trace dans le journal
+        if (!in_array($user['role'], $this->rolesAutorises, true)) {
+            try {
+                (new JournalModel($this->app->db()))->enregistrer(
+                    (int) $user['id'],
+                    'acces_refuse',
+                    $this->app->request()->method . ' ' . $this->app->request()->url
+                );
+            } catch (\Throwable $e) {
+                // Le journal ne doit jamais empêcher le refus d'accès
+            }
+
+            $this->app->response()->status(403);
+            $this->app->render('403', [
+                'titre' => 'Accès refusé',
+                'flash' => Flash::consume(),
+                'nonce' => $this->app->get('csp_nonce'),
+            ]);
+            $this->app->stop();
+        }
+    }
+}
