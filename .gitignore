@@ -1,6 +1,9 @@
 vendor/
+
+# Ignore IDE and editor folders
 .vscode/
-app/config/config.php
+.idea/
+
 composer.lock
 .vagrant/
 .runway-creds.json
