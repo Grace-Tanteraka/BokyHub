@@ -23,11 +23,11 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Organisation du binôme | Terminé | 12/07/2026 |
-| 2 | Environnement installé | Terminé | 12/07/2026 |
-| 3 | Premier « Hello » avec Flight | Terminé | 12/07/2026 |
-| 4 | Cahier des charges lu et note de recherche commencée | Terminé | 12/07/2026 |
-| 5 | Modèle de données et base SQLite | Terminé | 12/07/2026 |
+| 1 | Organisation du binôme | Terminé | 07/12/2026 |
+| 2 | Environnement installé | Terminé | 07/12/2026 |
+| 3 | Premier « Hello » avec Flight | Terminé | 07/12/2026 |
+| 4 | Cahier des charges lu et note de recherche commencée | Terminé | 07/12/2026 |
+| 5 | Modèle de données et base SQLite | Terminé | 07/12/2026 |
 | 6 | Première entité de bout en bout (clients) | En cours | … |
 | 7 | Authentification et rôles | En cours | … |
 | 8 | Maquettes et retours visuels | À faire | … |
@@ -192,15 +192,28 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Inscription | [ ] | … | ETU 1 |
-| Connexion avec mot de passe haché | [ ] | … | … |
-| Déconnexion | [ ] | … | … |
-| Protection des pages selon le rôle | [ ] | … | … |
-| Contrôle des droits sur chaque route | [ ] | … | … |
+| Inscription | [x] | 07/12/2026 | ETU 1 |
+| Connexion avec mot de passe haché | [x] | 07/12/2026 | ETU 1 |
+| Déconnexion | [x] | 07/12/2026 | ETU 1 |
+| Protection des pages selon le rôle | [x] | 07/12/2026 | ETU 1|
+| Contrôle des droits sur chaque route | [x] | 07/12/2026| ETU 1 |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
-…
+| Test | Compte | Action | Résultat |
+|---|---|---|---|
+| Accès sans connexion | Non connecté | Taper `/profil`, `/tableau-de-bord`, `/utilisateurs` | Redirection vers `/connexion` avec message |
+| Lecteur sur page du personnel | `rakoto@bokyhub.mg` | Taper `/tableau-de-bord`, `/utilisateurs` | Page 403 « Accès refusé » |
+| Lecteur sur ses pages | `rakoto@bokyhub.mg` | Ouvrir `/profil`, `/emprunts` | Accès autorisé |
+| Bibliothécaire sur page admin | `rasoa@bokyhub.mg` | Taper `/utilisateurs` | Page 403 |
+| Bibliothécaire sur ses pages | `rasoa@bokyhub.mg` | Ouvrir `/tableau-de-bord`, `/corbeille` | Accès autorisé |
+| Admin sur ses pages | `admin@bokyhub.mg` | Ouvrir `/utilisateurs`, `/tableau-de-bord` | Accès autorisé |
+| Rôle envoyé par le client | Visiteur | Ajouter un champ `id_role=3` au formulaire d'inscription (outils du navigateur) | Champ ignoré, compte créé avec le rôle lecteur (vérifié dans `bokyhub.db`) |
+| Déconnexion par lien | Connecté | Taper `/deconnexion` dans la barre d'adresse (GET) | Erreur 405. Seul le bouton, en POST avec jeton CSRF, déconnecte |
+| Message de connexion unique | Visiteur | Tester un e-mail inconnu, puis un mauvais mot de passe | Même message dans les deux cas |
+| Blocage après échecs | `rakoto@bokyhub.mg` | 5 échecs consécutifs, puis le bon mot de passe | Connexion refusée pendant 15 minutes |
+| Traçabilité | Admin | Consulter la table `journal` après les accès refusés | Une ligne `acces_refuse` avec la route demandée pour chaque 403 |
+
 
 ---
 
