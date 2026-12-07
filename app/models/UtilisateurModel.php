@@ -11,6 +11,8 @@ class UtilisateurModel
 {
     private const ROLE_PAR_DEFAUT   = 'utilisateur'; // lecteur
     private const LANGUE_PAR_DEFAUT = 'fr';
+    private const MAX_ECHECS         = 5;
+    private const DUREE_BLOCAGE_MIN  = 15;
 
     public function __construct(private PDO $db)
     {
@@ -23,9 +25,15 @@ class UtilisateurModel
         return (bool) $stmt->fetchColumn();
     }
 
+    /** Renvoie l'utilisateur avec le nom de son rôle (colonne `role`), ou null. */
     public function trouverParEmail(string $email): ?array
     {
-        $stmt = $this->db->prepare('SELECT * FROM utilisateur WHERE email = ?');
+        $stmt = $this->db->prepare(
+            'SELECT u.*, r.nom AS role
+             FROM utilisateur u
+             JOIN role r ON r.id = u.id_role
+             WHERE u.email = ?'
+        );
         $stmt->execute([$email]);
         return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     }
@@ -63,6 +71,50 @@ class UtilisateurModel
         }
 
         return (int) $this->db->lastInsertId();
+    }
+
+    // ---- Sécurité de la connexion -------------------------------------------
+
+    public function estBloque(array $utilisateur): bool
+    {
+        return !empty($utilisateur['bloque_jusqua'])
+            && $utilisateur['bloque_jusqua'] > date('Y-m-d H:i:s');
+    }
+
+    public function minutesRestantes(array $utilisateur): int
+    {
+        return max(1, (int) ceil((strtotime($utilisateur['bloque_jusqua']) - time()) / 60));
+    }
+
+    /** Compte un échec ; au 5e échec consécutif, bloque le compte pour quelques minutes. */
+    public function enregistrerEchec(int $id): void
+    {
+        $this->db->prepare('UPDATE utilisateur SET tentatives_echec = tentatives_echec + 1 WHERE id = ?')
+            ->execute([$id]);
+
+        $stmt = $this->db->prepare('SELECT tentatives_echec FROM utilisateur WHERE id = ?');
+        $stmt->execute([$id]);
+
+        if ((int) $stmt->fetchColumn() >= self::MAX_ECHECS) {
+            $jusqua = date('Y-m-d H:i:s', time() + self::DUREE_BLOCAGE_MIN * 60);
+            $this->db->prepare('UPDATE utilisateur SET tentatives_echec = 0, bloque_jusqua = ? WHERE id = ?')
+                ->execute([$jusqua, $id]);
+        }
+    }
+
+    public function reinitialiserEchecs(int $id): void
+    {
+        $this->db->prepare('UPDATE utilisateur SET tentatives_echec = 0, bloque_jusqua = NULL WHERE id = ?')
+            ->execute([$id]);
+    }
+
+    /** Remet à jour le hachage si l'algorithme par défaut de PHP a évolué. */
+    public function rehacherSiNecessaire(int $id, string $motDePasse, string $hashActuel): void
+    {
+        if (password_needs_rehash($hashActuel, PASSWORD_DEFAULT)) {
+            $this->db->prepare('UPDATE utilisateur SET mot_de_passe = ? WHERE id = ?')
+                ->execute([password_hash($motDePasse, PASSWORD_DEFAULT), $id]);
+        }
     }
 
     private function idParValeur(string $table, string $colonne, string $valeur): int
