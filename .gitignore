@@ -9,3 +9,4 @@ composer.lock
 .runway-creds.json
 .idea/BokyHub.iml
 /.idea
+app/database/bokyhub.db
