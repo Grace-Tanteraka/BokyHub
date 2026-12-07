@@ -27,8 +27,8 @@
 | 2 | Environnement installé | Terminé | 12/07/2026 |
 | 3 | Premier « Hello » avec Flight | Terminé | 12/07/2026 |
 | 4 | Cahier des charges lu et note de recherche commencée | Terminé | 12/07/2026 |
-| 5 | Modèle de données et base SQLite | En cours | … |
-| 6 | Première entité de bout en bout (clients) | À faire | … |
+| 5 | Modèle de données et base SQLite | Terminé | 12/07/2026 |
+| 6 | Première entité de bout en bout (clients) | En cours | … |
 | 7 | Authentification et rôles | À faire | … |
 | 8 | Maquettes et retours visuels | À faire | … |
 | 9 | Jalon de fin de séance | À faire | … |
@@ -164,7 +164,9 @@
 - **`PRAGMA foreign_keys = ON`** à chaque connexion PDO, car SQLite ignore les clés étrangères par défaut.
 
 
-**Difficultés rencontrées :** …
+
+
+**Difficultés rencontrées :** On ne se rappelait pas bien comment demarrer une connexion pdo en flight.
 
 ---
 
