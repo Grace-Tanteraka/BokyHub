@@ -7,7 +7,24 @@
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-<header class="entete"><a href="/" class="logo">BokyHub</a></header>
+<header class="entete">
+    <a href="/" class="logo">BokyHub</a>
+    <?php if (!empty($_SESSION['user'])): ?>
+        <div class="entete-utilisateur">
+            <span><?= htmlspecialchars($_SESSION['user']['nom'], ENT_QUOTES) ?>
+                <small>(<?= htmlspecialchars($_SESSION['user']['role'], ENT_QUOTES) ?>)</small></span>
+            <form method="post" action="/deconnexion">
+                <input type="hidden" name="csrf" value="<?= htmlspecialchars(\app\utils\Csrf::token(), ENT_QUOTES) ?>">
+                <button type="submit" class="bouton bouton-secondaire">Se déconnecter</button>
+            </form>
+        </div>
+    <?php else: ?>
+        <nav class="entete-utilisateur">
+            <a href="/connexion" class="lien-entete">Connexion</a>
+            <a href="/inscription" class="lien-entete">Inscription</a>
+        </nav>
+    <?php endif; ?>
+</header>
 
 <main class="conteneur">
     <?php foreach ($flash as $f):

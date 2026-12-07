@@ -1,6 +1,10 @@
 * { box-sizing: border-box; }
 body { margin: 0; font-family: system-ui, sans-serif; background: #f4f6fb; color: #1b1f33; }
-.entete { background: #232f6e; padding: 12px 24px; }
+.entete { background: #232f6e; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.entete-utilisateur { display: flex; align-items: center; gap: 12px; color: #fff; }
+.entete-utilisateur form { margin: 0; }
+.entete-utilisateur .bouton { padding: 6px 12px; font-size: .9rem; }
+.lien-entete { color: #fff; }
 .logo { color: #fff; font-weight: 700; text-decoration: none; font-size: 1.2rem; }
 .conteneur { max-width: 480px; margin: 32px auto; padding: 0 16px; }
 .fil-ariane { font-size: .9rem; color: #666; margin-bottom: 8px; }
