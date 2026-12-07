@@ -113,6 +113,119 @@ class AuthController
         $this->app->redirect('/connexion');
     }
 
+    /** GET /connexion */
+    public function afficherConnexion(): void
+    {
+        if (!empty($_SESSION['user'])) {
+            $this->app->redirect('/');
+            return;
+        }
+        $this->rendreConnexion('', []);
+    }
+
+    /** POST /connexion */
+    public function connecter(): void
+    {
+        if (!empty($_SESSION['user'])) {
+            $this->app->redirect('/');
+            return;
+        }
+
+        $data = $this->app->request()->data;
+
+        if (!Csrf::verify($data->csrf ?? null)) {
+            Flash::set('erreur', "Votre session a expiré. Merci de réessayer.");
+            $this->app->redirect('/connexion');
+            return;
+        }
+
+        $email      = mb_strtolower(trim((string) ($data->email ?? '')));
+        $motDePasse = (string) ($data->mot_de_passe ?? '');
+
+        $erreurs = [];
+        if ($email === '') {
+            $erreurs['email'] = "L'adresse e-mail est obligatoire.";
+        }
+        if ($motDePasse === '') {
+            $erreurs['mot_de_passe'] = "Le mot de passe est obligatoire.";
+        }
+        if ($erreurs) {
+            $this->rendreConnexion($email, $erreurs);
+            return;
+        }
+
+        try {
+            $utilisateur = $this->utilisateurs->trouverParEmail($email);
+
+            // Compte temporairement bloqué : on ne teste même pas le mot de passe
+            if ($utilisateur && $this->utilisateurs->estBloque($utilisateur)) {
+                $minutes = $this->utilisateurs->minutesRestantes($utilisateur);
+                Flash::set('erreur', "Trop de tentatives échouées. Réessayez dans $minutes minute(s).");
+                $this->rendreConnexion($email, []);
+                return;
+            }
+
+            if ($utilisateur) {
+                $valide = password_verify($motDePasse, $utilisateur['mot_de_passe']);
+            } else {
+                // E-mail inconnu : on fait un calcul de hachage pour que le temps de réponse
+                // ne révèle pas si le compte existe
+                password_hash($motDePasse, PASSWORD_DEFAULT);
+                $valide = false;
+            }
+
+            if (!$valide) {
+                if ($utilisateur) {
+                    $this->utilisateurs->enregistrerEchec((int) $utilisateur['id']);
+                }
+                // Message unique : on ne dit jamais si c'est l'e-mail ou le mot de passe
+                Flash::set('erreur', "E-mail ou mot de passe incorrect.");
+                $this->rendreConnexion($email, []);
+                return;
+            }
+
+            // Mot de passe correct, mais compte désactivé par l'administrateur
+            if ((int) $utilisateur['actif'] !== 1) {
+                Flash::set('erreur', "Ce compte est désactivé. Contactez l'administrateur.");
+                $this->rendreConnexion($email, []);
+                return;
+            }
+
+            $id = (int) $utilisateur['id'];
+            $this->utilisateurs->reinitialiserEchecs($id);
+            $this->utilisateurs->rehacherSiNecessaire($id, $motDePasse, $utilisateur['mot_de_passe']);
+        } catch (\Throwable $e) {
+            $this->erreurTechnique($e, '/connexion');
+            return;
+        }
+
+        // Connexion réussie : nouvel identifiant de session (contre la fixation de session)
+        session_regenerate_id(true);
+        unset($_SESSION['csrf']);
+        $_SESSION['user'] = [
+            'id'    => $id,
+            'nom'   => $utilisateur['nom'],
+            'email' => $utilisateur['email'],
+            'role'  => $utilisateur['role'], // le rôle vient de la base, jamais du client
+        ];
+        $_SESSION['derniere_activite'] = time();
+
+        Flash::set('succes', "Bienvenue, " . $utilisateur['nom'] . ".");
+        $this->app->redirect('/');
+    }
+
+    private function rendreConnexion(string $email, array $erreurs): void
+    {
+        $this->app->render('connexion', [
+            'titre'   => 'Connexion',
+            'email'   => $email,
+            'erreurs' => $erreurs,
+            'csrf'    => Csrf::token(),
+            'flash'   => Flash::consume(),
+            'nonce'   => $this->app->get('csp_nonce'),
+        ]);
+    }
+
     private function rendreInscription(array $saisie, array $erreurs): void
     {
         $this->app->render('inscription', [
@@ -126,10 +239,10 @@ class AuthController
     }
 
     /** Détail technique dans le log, message clair pour l'utilisateur. */
-    private function erreurTechnique(\Throwable $e): void
+    private function erreurTechnique(\Throwable $e, string $retour = '/inscription'): void
     {
         Debugger::log($e, Debugger::ERROR);
         Flash::set('erreur', "Une erreur est survenue. Merci de réessayer dans un instant.");
-        $this->app->redirect('/inscription');
+        $this->app->redirect($retour);
     }
 }

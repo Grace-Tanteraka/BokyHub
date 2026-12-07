@@ -3,6 +3,7 @@
 use app\controllers\ApiExampleController;
 use app\controllers\AuthController;
 use app\middlewares\SecurityHeadersMiddleware;
+use app\middlewares\SessionExpirationMiddleware;
 use flight\Engine;
 use flight\net\Router;
 
@@ -22,6 +23,8 @@ $router->group('', function (Router $router) use ($app) {
     // --- Authentification (besoin 1) ---
     $router->get('/inscription',  [AuthController::class, 'afficherInscription']);
     $router->post('/inscription', [AuthController::class, 'inscrire']);
+    $router->get('/connexion',    [AuthController::class, 'afficherConnexion']);
+    $router->post('/connexion',   [AuthController::class, 'connecter']);
 
     $router->get('/test-db', function () {
         $nb = Flight::db()
@@ -50,4 +53,4 @@ $router->group('', function (Router $router) use ($app) {
 
     });
 
-}, [SecurityHeadersMiddleware::class]);
+}, [SecurityHeadersMiddleware::class, SessionExpirationMiddleware::class]);
