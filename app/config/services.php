@@ -5,6 +5,7 @@ use flight\database\PdoWrapper;
 use flight\debug\database\PdoQueryCapture;
 use flight\debug\tracy\TracyExtensionLoader;
 use Tracy\Debugger;
+use App\Core\Database;
 
 /*********************************************
  *         FlightPHP Service Setup           *
@@ -15,8 +16,12 @@ use Tracy\Debugger;
  * @var array  $config  From config.php
  * @var Engine $app     FlightPHP app instance
  **********************************************/
+$ds = DIRECTORY_SEPARATOR;
 
-
+// Enregistre l'instance unique PDO dans le conteneur Flight
+$app->register('db', PDO::class, [], function () use ($config): PDO {
+    return Database::getInstance($config['database'] ?? []);
+});
 
 /*********************************************
  *           Session Service Setup           *
@@ -61,6 +66,7 @@ use Tracy\Debugger;
  *
  * For more options, see https://tracy.nette.org/en/configuration
  **********************************************/
+$ds = DIRECTORY_SEPARATOR;
 Debugger::enable(); // Auto-detects environment
 // Debugger::enable(Debugger::Development); // Explicitly set environment
 // Debugger::enable('23.75.345.200'); // Restrict debug bar to specific IPs
@@ -83,23 +89,12 @@ if (Debugger::$showBar === true && php_sapi_name() !== 'cli') {
 // $dsn = 'mysql:host=' . $config['database']['host'] . ';dbname=' . $config['database']['dbname'] . ';charset=utf8mb4';
 
 // SQLite Example:
-$dsn = 'sqlite:' . $config['database']['file_path'];
+// $dsn = 'sqlite:' . $config['database']['file_path'];
 
-// Choisir le wrapper selon l'environnement
-$pdoClass = Debugger::$showBar === true
-    ? PdoQueryCapture::class
-    : PdoWrapper::class;
-
-// Enregistrer le service de base de données
-try {
-    $app->register('db', $pdoClass, [$dsn]);
-} catch (Exception $e) {
-    Debugger::log($e, 'database');
-    Flight::halt(500, 'Database connection failed. Please check your configuration.');
-}
-
-// Activer les clés étrangères SQLite
-$app->db()->exec('PRAGMA foreign_keys = ON');
+// Register Flight::db() service
+// In development, use PdoQueryCapture to log queries; in production, use PdoWrapper for performance.
+// $pdoClass = Debugger::$showBar === true ? PdoQueryCapture::class : PdoWrapper::class;
+// $app->register('db', $pdoClass, [ $dsn, $config['database']['user'] ?? null, $config['database']['password'] ?? null ]);
 
 /**********************************************
  *         Third-Party Integrations           *

@@ -164,8 +164,6 @@
 - **`PRAGMA foreign_keys = ON`** à chaque connexion PDO, car SQLite ignore les clés étrangères par défaut.
 
 
-
-
 **Difficultés rencontrées :** On ne se rappelait pas bien comment demarrer une connexion pdo en flight.
 
 ---
