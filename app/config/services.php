@@ -83,12 +83,23 @@ if (Debugger::$showBar === true && php_sapi_name() !== 'cli') {
 // $dsn = 'mysql:host=' . $config['database']['host'] . ';dbname=' . $config['database']['dbname'] . ';charset=utf8mb4';
 
 // SQLite Example:
-// $dsn = 'sqlite:' . $config['database']['file_path'];
+$dsn = 'sqlite:' . $config['database']['file_path'];
 
-// Register Flight::db() service
-// In development, use PdoQueryCapture to log queries; in production, use PdoWrapper for performance.
-// $pdoClass = Debugger::$showBar === true ? PdoQueryCapture::class : PdoWrapper::class;
-// $app->register('db', $pdoClass, [ $dsn, $config['database']['user'] ?? null, $config['database']['password'] ?? null ]);
+// Choisir le wrapper selon l'environnement
+$pdoClass = Debugger::$showBar === true
+    ? PdoQueryCapture::class
+    : PdoWrapper::class;
+
+// Enregistrer le service de base de données
+try {
+    $app->register('db', $pdoClass, [$dsn]);
+} catch (Exception $e) {
+    Debugger::log($e, 'database');
+    Flight::halt(500, 'Database connection failed. Please check your configuration.');
+}
+
+// Activer les clés étrangères SQLite
+$app->db()->exec('PRAGMA foreign_keys = ON');
 
 /**********************************************
  *         Third-Party Integrations           *
