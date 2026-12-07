@@ -93,7 +93,7 @@ L'objectif du projet n'est pas de construire une application riche en fonctionna
 
 **Fonctionnalités :**
 
-- Trois rôles : admin, bibliothécaire, lecteur
+- Trois rôles : admin, gestionnaire, utilisateur
 - Pages protégées selon le rôle
 - Contrôle du rôle sur chaque route côté serveur
 - Propriété des données : un lecteur ne voit que ses emprunts

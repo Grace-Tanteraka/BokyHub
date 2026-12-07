@@ -29,7 +29,7 @@
 | 4 | Cahier des charges lu et note de recherche commencée | Terminé | 12/07/2026 |
 | 5 | Modèle de données et base SQLite | Terminé | 12/07/2026 |
 | 6 | Première entité de bout en bout (clients) | En cours | … |
-| 7 | Authentification et rôles | À faire | … |
+| 7 | Authentification et rôles | En cours | … |
 | 8 | Maquettes et retours visuels | À faire | … |
 | 9 | Jalon de fin de séance | À faire | … |
 
@@ -192,7 +192,7 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Inscription | [ ] | … | … |
+| Inscription | [ ] | … | ETU 1 |
 | Connexion avec mot de passe haché | [ ] | … | … |
 | Déconnexion | [ ] | … | … |
 | Protection des pages selon le rôle | [ ] | … | … |
