@@ -23,9 +23,9 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Organisation du binôme | En cours | … |
-| 2 | Environnement installé | À faire | … |
-| 3 | Premier « Hello » avec Flight | À faire | … |
+| 1 | Organisation du binôme | Terminé | 12/07/2026 |
+| 2 | Environnement installé | Terminé | 12/07/2026 |
+| 3 | Premier « Hello » avec Flight | Terminé | 12/07/2026 |
 | 4 | Cahier des charges lu et note de recherche commencée | À faire | … |
 | 5 | Modèle de données et base SQLite | À faire | … |
 | 6 | Première entité de bout en bout (clients) | À faire | … |
@@ -42,39 +42,40 @@
 - [x] `.gitignore` en place (au minimum `vendor/`)
 - [x] Règles de travail écrites (branches, messages de commit)
 
-**Répartition du travail pour cette étape :** …
+**Répartition du travail pour cette étape :** Ensemble, les deux membres ont participé à la rédaction des règles de travail et à la création du dépôt Git.
 
-**Difficultés rencontrées :** …
+**Difficultés rencontrées :** Accord sur le nom du projet et le contexte choisi, mais nous avons trouvé un accord commun après discussion.
 
 ---
 
 ## Étape 2 : Environnement
 
-- [ ] PHP installé (version : …)
-- [ ] Composer installé (version : …)
-- [ ] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
-- [ ] Environnement identique ou comparable chez les deux membres
+- [x] PHP installé (version : 8.3.6)
+- [x] Composer installé (version : 2.9.5)
+- [x] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
+- [x] Environnement identique ou comparable chez les deux membres
 
-**Difficultés rencontrées et solutions trouvées :** …
+**Difficultés rencontrées et solutions trouvées :** Aucune
 
 ---
 
 ## Étape 3 : Premier « Hello » avec Flight
 
-- [ ] FlightPHP installé
-- [ ] Une première route répond dans le navigateur
-- [ ] Choix de départ : minimal / squelette (barrer la mention inutile)
-- [ ] Le rôle de chaque dossier ou fichier principal est compris
+- [x] FlightPHP installé
+- [x] Une première route répond dans le navigateur
+- [x] Choix de départ : ~~minimal~~ / squelette (barrer la mention inutile)
+- [x] Le rôle de chaque dossier ou fichier principal est compris
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
-
-…
+1. Le navigateur envoie une requête HTTP à l'URL de la route.
+2. FlightPHP intercepte la requête et appelle la fonction correspondante (si il y a une fonction appelée).
+3. La fonction renvoie une réponse qui est affichée dans le navigateur.
 
 ---
 
 ## Étape 4 : Cahier des charges et note de recherche
 
-- [ ] Cahier des charges lu par les deux membres
+- [x] Cahier des charges lu par les deux membres
 - [ ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
 - [ ] Réponses aux pistes de recherche commencées
 
