@@ -1,0 +1,22 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; background: #f4f6fb; color: #1b1f33; }
+.entete { background: #232f6e; padding: 12px 24px; }
+.logo { color: #fff; font-weight: 700; text-decoration: none; font-size: 1.2rem; }
+.conteneur { max-width: 480px; margin: 32px auto; padding: 0 16px; }
+.fil-ariane { font-size: .9rem; color: #666; margin-bottom: 8px; }
+.formulaire { background: #fff; padding: 24px; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.champ { margin-bottom: 16px; }
+.champ label { display: block; font-weight: 600; margin-bottom: 4px; }
+.champ input { width: 100%; padding: 10px; border: 1px solid #b8bdd0; border-radius: 6px; font-size: 1rem; }
+.champ-erreur input { border: 2px solid #b00020; }
+.message-erreur { color: #b00020; margin: 4px 0 0; font-size: .9rem; }
+.actions { display: flex; gap: 12px; justify-content: flex-end; }
+.bouton { background: #6fb72b; color: #fff; border: 0; padding: 10px 18px; border-radius: 6px; font-size: 1rem; cursor: pointer; text-decoration: none; }
+.bouton:disabled { opacity: .6; cursor: wait; }
+.bouton-secondaire { background: #e3e6f0; color: #232f6e; }
+.lien-bas { text-align: center; margin-bottom: 0; }
+.flash { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 6px; margin-bottom: 16px; border: 1px solid; }
+.flash-succes { background: #e8f6e0; border-color: #4a8f1d; color: #245c0a; }
+.flash-erreur { background: #fde8ea; border-color: #b00020; color: #7a0016; }
+.flash-info { background: #e6edfa; border-color: #232f6e; color: #232f6e; }
+.flash-fermer { margin-left: auto; background: none; border: 0; font-size: 1.3rem; cursor: pointer; color: inherit; }
