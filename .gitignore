@@ -10,3 +10,4 @@ composer.lock
 .idea/BokyHub.iml
 /.idea
 app/database/bokyhub.db
+app/database/bokyhub.db
