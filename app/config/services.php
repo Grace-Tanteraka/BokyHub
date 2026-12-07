@@ -37,6 +37,22 @@ use Tracy\Debugger;
  **********************************************/
 
 /*********************************************
+ *              Session PHP                  *
+ *********************************************/
+// Cookie de session non lisible par JavaScript, non envoyé par d'autres sites.
+// La durée d'expiration de la session sera ajoutée à l'étape "Connexion".
+session_set_cookie_params([
+    'lifetime' => 0,
+    'path'     => '/',
+    'secure'   => !empty($_SERVER['HTTPS']),
+    'httponly' => true,
+    'samesite' => 'Lax',
+]);
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+/*********************************************
  *           Tracy Debugger Setup            *
  *********************************************
  * Tracy is a powerful error handler and debugger for PHP.
@@ -71,7 +87,7 @@ Debugger::$strictMode = true; // Show all errors (set to E_ALL & ~E_DEPRECATED f
 // Debugger::$editor = 'vscode'; // Enable clickable file links in debug bar
 // Debugger::$email = 'your@email.com'; // Send error notifications
 if (Debugger::$showBar === true && php_sapi_name() !== 'cli') {
-	(new TracyExtensionLoader($app)); // Load FlightPHP Tracy extensions
+    (new TracyExtensionLoader($app)); // Load FlightPHP Tracy extensions
 }
 
 /**********************************************
