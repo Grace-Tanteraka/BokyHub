@@ -26,8 +26,8 @@
 | 1 | Organisation du binôme | Terminé | 12/07/2026 |
 | 2 | Environnement installé | Terminé | 12/07/2026 |
 | 3 | Premier « Hello » avec Flight | Terminé | 12/07/2026 |
-| 4 | Cahier des charges lu et note de recherche commencée | À faire | … |
-| 5 | Modèle de données et base SQLite | À faire | … |
+| 4 | Cahier des charges lu et note de recherche commencée | Terminé | 12/07/2026 |
+| 5 | Modèle de données et base SQLite | En cours | … |
 | 6 | Première entité de bout en bout (clients) | À faire | … |
 | 7 | Authentification et rôles | À faire | … |
 | 8 | Maquettes et retours visuels | À faire | … |
@@ -76,27 +76,57 @@
 ## Étape 4 : Cahier des charges et note de recherche
 
 - [x] Cahier des charges lu par les deux membres
-- [ ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
-- [ ] Réponses aux pistes de recherche commencées
+- [x] Rôles et droits de chaque rôle définis (tableau ci-dessous)
+- [x] Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
 
 | Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| S'inscrire, se connecter |Oui|Non(déjà connecté) |Non|Non|
+| Mot de passe oublié |Oui|Oui|Oui|Oui|
+| Se déconnecter |Non|Oui|Oui|Oui|
+| Voir la liste des livres (recherche, tri, filtres) |Oui|Oui|Oui|Oui|
+| Voir le détail d'un livre et l'état des exemplaires |Oui|Oui|Oui|Oui|
+| Voir l'historique des emprunts d'un livre |Non|Non|Oui|Oui|
+| Ajouter ou modifier un livre |Non|Non|Oui|Oui|
+| Supprimer un livre (suppression logique) |Non|Non|Oui|Oui|
+| Restaurer un livre depuis la corbeille |Non|Non|Oui|Oui|
+| Suppression définitive d'un livre |Non|Non|Non|Oui|
+| Gérer les catégories |Non|Non|Non|Oui|
+| Créer un emprunt |Non|Non|Oui|Oui|
+| Enregistrer un retour |Non|Non|Oui|Oui|
+| Voir ses propres emprunts |Non|Oui|Oui|Oui|
+| Voir tous les emprunts |Non|Non|Oui|Oui|
+| Tableau de bord |Non|Non|Oui|Oui|
+| Gérer les utilisateurs (liste, changement de rôle, blocage) |Non|Non|Non|Oui|
+| Modifier son profil et ses préférences |Non|Oui|Oui|Oui|
+| Changer son mot de passe (ancien mot de passe exigé) |Non|Oui|Oui|Oui|
+| Voir le journal des suppressions |Non|Non|Non|Oui|
+
 
 **Pistes de recherche traitées :**
 
 | Piste | Réponse en 3 à 5 lignes | Source consultée |
 |---|---|---|
-| … | … | … |
+| 1. Pourquoi ne jamais stocker un mot de passe en clair ? | Si la base de données est volée ou consultée par une personne malveillante, tous les mots de passe sont directement lisibles. Comme beaucoup de gens utilisent le même mot de passe ailleurs, le problème dépasse l'application. On stocke donc seulement un hachage avec `password_hash`, qu'on ne peut pas inverser. À la connexion, on compare avec `password_verify`. | Connaissance générale |
+| 2. Masquer un bouton suffit-il à protéger une action ? | Non, masquer un bouton ne change que l'affichage. Un utilisateur peut taper l'adresse à la main ou envoyer la requête directement, sans passer par l'interface. La vraie protection est la vérification du rôle côté serveur sur chaque route. Ce rôle doit venir de la session, jamais du client. | Cours |
+| 3. Que voit un visiteur qui tape une adresse inexistante ? | Sans gestion, il voit une erreur technique ou une page blanche, ce qui le perd. Il faut une page 404 personnalisée avec un message clair. Cette page garde le menu et propose un lien vers l'accueil. Ainsi l'utilisateur sait où il est et peut repartir. | Cours |
+| 4. Que se passe-t-il avec 100 000 lignes à afficher ? | Charger toutes les lignes rend la page très lente et peut faire planter le navigateur ou le serveur. On utilise la pagination avec `LIMIT` et `OFFSET` pour n'afficher que 10 lignes par page. Le tri, la recherche et les filtres sont faits dans la requête SQL (`ORDER BY`, `WHERE`), pas seulement sur la page courante. | Documentation SQLite |
+| 5. Quelles données liées afficher sans ralentir la page ? | On affiche l'essentiel : les informations du livre, ses exemplaires et leur état, et les derniers emprunts seulement. On récupère ces données liées avec une jointure (`JOIN`) en une seule requête. Cela évite le problème N+1, où l'on fait une requête par exemplaire. L'historique complet peut être chargé à part, par page. | Documentation SQLite |
+| 6. Qui valide en dernier : le client ou le serveur ? | C'est le serveur qui valide en dernier. La validation côté client (navigateur) sert au confort, mais on peut la contourner facilement. Le serveur revérifie chaque champ (obligatoire, type, format, règles métier) avant d'enregistrer. Il renvoie ensuite des messages d'erreur précis pour chaque champ. | Cours |
+| 7. Faut-il vraiment effacer la ligne en base ? | Pas toujours. Une suppression logique (colonne « supprimé » et date) garde la ligne, permet de restaurer et conserve l'historique des emprunts. La suppression définitive est réservée à l'administrateur, et seulement s'il n'y a pas de données liées. Les clés étrangères de SQLite (`PRAGMA foreign_keys = ON`) évitent les données orphelines. | Documentation SQLite |
+| 8. Quels trois chiffres le directeur veut-il voir en premier ? | Pour une bibliothèque : le nombre de livres disponibles, le nombre d'emprunts en cours et le nombre d'emprunts en retard. Ces trois chiffres répondent aux questions principales du métier. Ils se calculent avec de simples requêtes `COUNT`. Ils doivent suivre les mêmes règles de calcul que les listes, pour que les totaux soient identiques. | Connaissance générale |
+| 9. Quelles modifications exigent de retaper le mot de passe ? | Les modifications qui touchent la sécurité du compte : le changement de mot de passe et le changement d'e-mail. Cela empêche une personne qui profite d'une session ouverte de prendre le contrôle du compte. Les préférences comme la langue ou les notifications n'ont pas besoin de cette vérification. Le rôle ne doit jamais être modifiable depuis le profil. | Connaissance générale |
+| 10. Comment l'utilisateur sait-il qu'une action a réussi ? | Grâce à un message de succès clair, par exemple « Livre ajouté », affiché après l'action. En cas de problème, un message d'erreur compréhensible explique ce qui ne va pas. Pour les actions longues, un indicateur de chargement montre que l'application travaille. On utilise un message flash en session, et on ajoute une icône et un texte pour ne pas dépendre de la couleur seule. | Cours |
+
 
 ---
 
 ## Étape 5 : Modèle de données et base SQLite
 
-- [ ] Attributs, types, clés et contraintes définis pour chaque entité
-- [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
+- [x] Attributs, types, clés et contraintes définis pour chaque entité
+- [x] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
 - [ ] Fichier `schema.sql` écrit
 - [ ] Fichier `seed.sql` avec des données de démonstration
 - [ ] Base SQLite créée à partir des scripts
@@ -104,7 +134,35 @@
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
-…
+| Entité | Attributs | Clés et contraintes |
+|---|---|---|
+| role | id, nom | PK id ; nom UNIQUE, NOT NULL |
+| langue | id, code, libelle | PK id ; code UNIQUE, NOT NULL |
+| etat_exemplaire | id, nom | PK id ; nom UNIQUE, NOT NULL |
+| utilisateur | id, nom, email, mot_de_passe, id_role, id_langue, notifications, actif, tentatives_echec, bloque_jusqua, token_reset, token_expire, date_creation | PK id ; email UNIQUE ; FK id_role vers role ; FK id_langue vers langue ; NOT NULL sur les champs obligatoires ; valeurs par défaut sur notifications (1), actif (1), tentatives_echec (0) |
+| categorie | id, nom | PK id ; nom UNIQUE, NOT NULL |
+| livre | id, titre, auteur, annee, id_categorie, supprime, date_suppression | PK id ; FK id_categorie vers categorie ; supprime INTEGER par défaut 0 |
+| exemplaire | id, id_livre, code, id_etat | PK id ; code UNIQUE ; FK id_livre vers livre ; FK id_etat vers etat_exemplaire |
+| emprunt | id, id_exemplaire, id_utilisateur, date_emprunt, date_retour_prevue, date_retour_reelle | PK id ; FK id_exemplaire vers exemplaire ; FK id_utilisateur vers utilisateur ; date_retour_reelle NULL tant que le livre n'est pas rendu |
+| journal | id, id_utilisateur, action, cible, date_action | PK id ; FK id_utilisateur vers utilisateur (NULL autorisé) |
+
+**Relations**
+- role 1 — N utilisateur ; langue 1 — N utilisateur
+- categorie 1 — N livre ; livre 1 — N exemplaire
+- etat_exemplaire 1 — N exemplaire
+- exemplaire 1 — N emprunt ; utilisateur 1 — N emprunt
+- utilisateur 1 — N journal
+
+**Choix importants**
+- **Pas de `CHECK`** : les valeurs fixes (rôle, langue, état d'un exemplaire) sont dans des tables de référence, reliées par clé étrangère. Les règles simples (année du livre, date de retour après la date d'emprunt, valeurs 0 ou 1) sont vérifiées par la validation côté serveur.
+- **Mot de passe** : stocké uniquement sous forme de hachage (`password_hash`).
+- **Suppression logique des livres** : colonne `supprime` et `date_suppression`, ce qui permet la corbeille et la restauration. La suppression définitive est réservée à l'administrateur et refusée si le livre a des emprunts.
+- **Clés étrangères en `ON DELETE RESTRICT`** : on ne peut pas supprimer une donnée qui est encore utilisée, ce qui évite les orphelins et les cascades mal maîtrisées. Seule la clé `journal.id_utilisateur` utilise `ON DELETE SET NULL`, pour conserver la trace des actions.
+- **Pas de colonne « statut » pour l'emprunt** : un emprunt est en cours si `date_retour_reelle` est NULL, et en retard si en plus `date_retour_prevue` est dépassée.
+- **Dates** en `TEXT` au format `AAAA-MM-JJ` (SQLite n'a pas de type date).
+- **Index prévus** : `livre(titre)`, `livre(id_categorie)`, `emprunt(id_utilisateur)`, `emprunt(date_retour_prevue)`, pour la recherche, les filtres et le tableau de bord.
+- **`PRAGMA foreign_keys = ON`** à chaque connexion PDO, car SQLite ignore les clés étrangères par défaut.
+
 
 **Difficultés rencontrées :** …
 

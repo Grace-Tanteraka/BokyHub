@@ -45,16 +45,31 @@ L'objectif du projet n'est pas de construire une application riche en fonctionna
 | Bibliothécaire | Gère les livres, les exemplaires et les emprunts |
 | Lecteur | Consulte le catalogue, voit ses propres emprunts, gère son profil |
 
-## 5. Modèle de données (version simple)
+## 5. Modèle de données
 
-- **utilisateur** : id, nom, email (unique), mot de passe haché, rôle, langue, notifications, date de création
-- **categorie** : id, nom
-- **livre** : id, titre, auteur, année, id categorie, supprimé (suppression logique), date de suppression
-- **exemplaire** : id, id livre, code, état (disponible, emprunté)
-- **emprunt** : id, id exemplaire, id utilisateur, date d'emprunt, date de retour prévue, date de retour réelle
-- **journal** : id, id utilisateur, action, cible, date (trace des suppressions)
+| Entité | Attributs | Clés et contraintes |
+|---|---|---|
+| `role` | `id`, `nom` | `id` PK ; `nom` UNIQUE et NOT NULL |
+| `langue` | `id`, `code`, `libelle` | `id` PK ; `code` UNIQUE et NOT NULL |
+| `etat_exemplaire` | `id`, `nom` | `id` PK ; `nom` UNIQUE et NOT NULL |
+| `utilisateur` | `id`, `nom`, `email`, `mot_de_passe`, `id_role`, `id_langue`, `notifications`, `actif`, `tentatives_echec`, `bloque_jusqua`, `token_reset`, `token_expire`, `date_creation` | `id` PK ; `email` UNIQUE ; clés étrangères vers `role` et `langue` ; NOT NULL sur les champs obligatoires ; valeurs par défaut : `notifications` = 1, `actif` = 1, `tentatives_echec` = 0 |
+| `categorie` | `id`, `nom` | `id` PK ; `nom` UNIQUE et NOT NULL |
+| `livre` | `id`, `titre`, `auteur`, `annee`, `id_categorie`, `supprime`, `date_suppression` | `id` PK ; clé étrangère vers `categorie` ; `supprime` vaut 0 par défaut |
+| `exemplaire` | `id`, `id_livre`, `code`, `id_etat` | `id` PK ; `code` UNIQUE ; clés étrangères vers `livre` et `etat_exemplaire` |
+| `emprunt` | `id`, `id_exemplaire`, `id_utilisateur`, `date_emprunt`, `date_retour_prevue`, `date_retour_reelle` | `id` PK ; clés étrangères vers `exemplaire` et `utilisateur` ; `date_retour_reelle` reste NULL tant que le livre n'est pas rendu |
+| `journal` | `id`, `id_utilisateur`, `action`, `cible`, `date_action` | `id` PK ; clé étrangère vers `utilisateur`, NULL autorisé pour conserver les traces après suppression du compte |
 
-**Relations :** une catégorie a plusieurs livres, un livre a plusieurs exemplaires, un exemplaire a plusieurs emprunts, un utilisateur a plusieurs emprunts.
+**Relations :** un rôle et une langue peuvent être associés à plusieurs utilisateurs ; une catégorie contient plusieurs livres ; un livre possède plusieurs exemplaires ; un état peut concerner plusieurs exemplaires ; un exemplaire et un utilisateur peuvent apparaître dans plusieurs emprunts ; un utilisateur peut avoir plusieurs entrées dans le journal.
+
+**Choix de conception :**
+
+- Les rôles, langues et états d'exemplaire sont stockés dans des tables de référence. Les règles métier simples (année valide, ordre des dates, valeurs binaires) sont vérifiées côté serveur ; aucune contrainte `CHECK` n'est utilisée.
+- Le mot de passe est stocké uniquement sous forme de hachage produit par `password_hash`.
+- Les livres sont supprimés logiquement avec `supprime` et `date_suppression`, afin de permettre leur restauration. La suppression définitive est réservée à l'administrateur et refusée si le livre a des emprunts.
+- Les clés étrangères utilisent `ON DELETE RESTRICT` pour empêcher la suppression de données encore utilisées, sauf `journal.id_utilisateur`, qui utilise `ON DELETE SET NULL` afin de conserver l'historique.
+- Un emprunt est en cours lorsque `date_retour_reelle` est NULL ; il est en retard si sa date de retour prévue est dépassée. Aucun champ de statut distinct n'est nécessaire.
+- Les dates sont enregistrées en `TEXT` au format `AAAA-MM-JJ`. Des index sont prévus sur `livre(titre)`, `livre(id_categorie)`, `emprunt(id_utilisateur)` et `emprunt(date_retour_prevue)`.
+- `PRAGMA foreign_keys = ON` est activé pour chaque connexion PDO, car SQLite ne vérifie pas les clés étrangères par défaut.
 
 ## 6. Les 10 besoins fondamentaux
 
