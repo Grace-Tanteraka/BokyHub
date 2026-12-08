@@ -22,7 +22,7 @@ class Menu
             return $items;
         }
 
-        $items[] = ['Livres', '/livres', 'Consulter et gérer les livres du catalogue.'];
+        $items[] = ['Livres', '/livres', 'Consulter le catalogue des livres.'];
 
         if (in_array($role, [RoleModel::LECTEUR, RoleModel::GESTIONNAIRE], true)) {
             $items[] = ['Emprunts', '/emprunts', 'Les emprunts en cours et leurs dates de retour.'];

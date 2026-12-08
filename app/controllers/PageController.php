@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\utils\Flash;
+use app\utils\RoleView;
 use flight\Engine;
 
 /**
@@ -27,7 +28,7 @@ class PageController
 
     private function page(string $titre): void
     {
-        $this->app->render('en_construction', [
+        $this->app->render(RoleView::path('en_construction'), [
             'titre' => $titre,
             'flash' => Flash::consume(),
             'nonce' => $this->app->get('csp_nonce'),

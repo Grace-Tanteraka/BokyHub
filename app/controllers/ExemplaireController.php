@@ -2,6 +2,8 @@
 
 namespace app\controllers;
 
+use app\utils\RoleView;
+
 use flight\Engine;
 use app\models\ExemplaireModel;
 use app\models\LivreModel;
@@ -32,7 +34,7 @@ class ExemplaireController
         $total = $this->exemplaireModel->countAll();
         $totalPages = ceil($total / $limit);
 
-        $this->app->render('exemplaires/list', [
+        $this->app->render(RoleView::path('exemplaires/list'), [
             'exemplaires' => $exemplaires,
             'currentPage' => $page,
             'totalPages' => $totalPages,
@@ -46,14 +48,14 @@ class ExemplaireController
             return;
         }
 
-        $this->app->render('exemplaires/detail', [
+        $this->app->render(RoleView::path('exemplaires/detail'), [
             'exemplaire' => $exemplaire,
         ]);
     }
 
     public function creerExemplaire(): void
     {
-        $this->app->render('exemplaires/form', [
+        $this->app->render(RoleView::path('exemplaires/form'), [
             'mode' => 'create',
             'actionUrl' => '/exemplaires/creer',
             'livres' => $this->livreModel->getPaginated(1000, 0),
@@ -74,7 +76,7 @@ class ExemplaireController
 
         if (!empty($errors)) {
             $this->app->response()->status(422);
-            $this->app->render('exemplaires/form', [
+            $this->app->render(RoleView::path('exemplaires/form'), [
                 'mode' => 'create',
                 'actionUrl' => '/exemplaires/creer',
                 'livres' => $this->livreModel->getPaginated(1000, 0),
@@ -105,7 +107,7 @@ class ExemplaireController
             return;
         }
 
-        $this->app->render('exemplaires/form', [
+        $this->app->render(RoleView::path('exemplaires/form'), [
             'mode' => 'edit',
             'actionUrl' => '/exemplaires/' . (int) $exemplaire['id'] . '/modifier',
             'livres' => $this->livreModel->getPaginated(1000, 0),
@@ -132,7 +134,7 @@ class ExemplaireController
 
         if (!empty($errors)) {
             $this->app->response()->status(422);
-            $this->app->render('exemplaires/form', [
+            $this->app->render(RoleView::path('exemplaires/form'), [
                 'mode' => 'edit',
                 'actionUrl' => '/exemplaires/' . $exemplaireId . '/modifier',
                 'livres' => $this->livreModel->getPaginated(1000, 0),
@@ -164,7 +166,7 @@ class ExemplaireController
             return;
         }
 
-        $this->app->render('exemplaires/delete', [
+        $this->app->render(RoleView::path('exemplaires/delete'), [
             'exemplaire' => $exemplaire,
         ]);
     }

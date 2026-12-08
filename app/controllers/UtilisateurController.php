@@ -2,6 +2,8 @@
 
 namespace app\controllers;
 
+use app\utils\RoleView;
+
 use flight\Engine;
 use app\models\UtilisateurModel;
 use app\models\RoleModel;
@@ -32,7 +34,7 @@ class UtilisateurController
         $total = $this->utilisateurModel->countAll();
         $totalPages = ceil($total / $limit);
 
-        $this->app->render('utilisateurs/list', [
+        $this->app->render(RoleView::path('utilisateurs/list'), [
             'utilisateurs' => $utilisateurs,
             'currentPage' => $page,
             'totalPages' => $totalPages,
@@ -46,14 +48,14 @@ class UtilisateurController
             return;
         }
 
-        $this->app->render('utilisateurs/detail', [
+        $this->app->render(RoleView::path('utilisateurs/detail'), [
             'utilisateur' => $utilisateur,
         ]);
     }
 
     public function creerUtilisateur(): void
     {
-        $this->app->render('utilisateurs/form', [
+        $this->app->render(RoleView::path('utilisateurs/form'), [
             'mode' => 'create',
             'actionUrl' => '/utilisateurs/creer',
             'roles' => $this->roleModel->getAll(),
@@ -77,7 +79,7 @@ class UtilisateurController
 
         if (!empty($errors)) {
             $this->app->response()->status(422);
-            $this->app->render('utilisateurs/form', [
+            $this->app->render(RoleView::path('utilisateurs/form'), [
                 'mode' => 'create',
                 'actionUrl' => '/utilisateurs/creer',
                 'roles' => $this->roleModel->getAll(),
@@ -115,7 +117,7 @@ class UtilisateurController
             return;
         }
 
-        $this->app->render('utilisateurs/form', [
+        $this->app->render(RoleView::path('utilisateurs/form'), [
             'mode' => 'edit',
             'actionUrl' => '/utilisateurs/' . (int) $utilisateur['id'] . '/modifier',
             'roles' => $this->roleModel->getAll(),
@@ -145,7 +147,7 @@ class UtilisateurController
 
         if (!empty($errors)) {
             $this->app->response()->status(422);
-            $this->app->render('utilisateurs/form', [
+            $this->app->render(RoleView::path('utilisateurs/form'), [
                 'mode' => 'edit',
                 'actionUrl' => '/utilisateurs/' . $utilisateurId . '/modifier',
                 'roles' => $this->roleModel->getAll(),
@@ -184,7 +186,7 @@ class UtilisateurController
             return;
         }
 
-        $this->app->render('utilisateurs/delete', [
+        $this->app->render(RoleView::path('utilisateurs/delete'), [
             'utilisateur' => $utilisateur,
         ]);
     }

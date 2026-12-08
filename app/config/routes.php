@@ -42,15 +42,8 @@ $router->group('', function (Router $router) use ($app, $commun) {
     $router->get('/connexion',    [AuthController::class, 'afficherConnexion']);
     $router->post('/connexion',   [AuthController::class, 'connecter']);
 
-    // Catalogue public / consultation livres
-    $router->get('/livres',               [LivreController::class, 'listLivres']);
-    $router->get('/livres/creer',         [LivreController::class, 'creerLivre']);
-    $router->post('/livres/creer',        [LivreController::class, 'storeLivre']);
-    $router->get('/livres/@id',           [LivreController::class, 'showLivre']);
-    $router->get('/livres/@id/modifier',  [LivreController::class, 'editLivre']);
-    $router->post('/livres/@id/modifier', [LivreController::class, 'updateLivre']);
-    $router->get('/livres/@id/supprimer', [LivreController::class, 'deleteLivre']);
-    $router->post('/livres/@id/supprimer',[LivreController::class, 'confirmDeleteLivre']);
+    // Catalogue public : consultation uniquement
+    $router->get('/livres',     [LivreController::class, 'listLivres']);
 
     // ───────── 2. Routes pour tout utilisateur connecté ─────────
     $router->group('', function (Router $router) {
@@ -59,19 +52,35 @@ $router->group('', function (Router $router) use ($app, $commun) {
     }, [new AuthMiddleware($app)]);
 
     // ───────── 3. Routes réservées par rôle ─────────
-    // Lecteur et gestionnaire / bibliothécaire
+    // Lecture des emprunts pour les lecteurs et le personnel
     $router->group('', function (Router $router) {
-        $router->get('/emprunts',               [EmpruntController::class, 'listEmprunts']);
+        $router->get('/emprunts', [EmpruntController::class, 'listEmprunts']);
+    }, [new RoleMiddleware($app, [RoleModel::LECTEUR, RoleModel::GESTIONNAIRE])]);
+
+    // Écriture réservée au personnel
+    $router->group('', function (Router $router) {
+        $router->get('/livres/creer',         [LivreController::class, 'creerLivre']);
+        $router->post('/livres/creer',        [LivreController::class, 'storeLivre']);
+        $router->get('/livres/@id/modifier',  [LivreController::class, 'editLivre']);
+        $router->post('/livres/@id/modifier', [LivreController::class, 'updateLivre']);
+        $router->get('/livres/@id/supprimer', [LivreController::class, 'deleteLivre']);
+        $router->post('/livres/@id/supprimer',[LivreController::class, 'confirmDeleteLivre']);
+
         $router->get('/emprunts/creer',         [EmpruntController::class, 'creerEmprunt']);
         $router->post('/emprunts/creer',        [EmpruntController::class, 'storeEmprunt']);
-        $router->get('/emprunts/@id',           [EmpruntController::class, 'showEmprunt']);
         $router->get('/emprunts/@id/modifier',  [EmpruntController::class, 'editEmprunt']);
         $router->post('/emprunts/@id/modifier', [EmpruntController::class, 'updateEmprunt']);
         $router->get('/emprunts/@id/supprimer', [EmpruntController::class, 'deleteEmprunt']);
         $router->post('/emprunts/@id/supprimer',[EmpruntController::class, 'confirmDeleteEmprunt']);
+    }, [new RoleMiddleware($app, RoleModel::PERSONNEL)]);
+
+    // Les routes statiques précèdent les identifiants dynamiques.
+    $router->get('/livres/@id', [LivreController::class, 'showLivre']);
+    $router->group('', function (Router $router) {
+        $router->get('/emprunts/@id', [EmpruntController::class, 'showEmprunt']);
     }, [new RoleMiddleware($app, [RoleModel::LECTEUR, RoleModel::GESTIONNAIRE])]);
 
-    // Personnel : bibliothécaire / gestionnaire + admin
+    // Gestion des ressources de la bibliothèque
     $router->group('', function (Router $router) {
         $router->get('/tableau-de-bord', [PageController::class, 'tableauDeBord']);
         $router->get('/corbeille',       [PageController::class, 'corbeille']);

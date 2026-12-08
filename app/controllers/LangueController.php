@@ -2,6 +2,8 @@
 
 namespace app\controllers;
 
+use app\utils\RoleView;
+
 use flight\Engine;
 use app\models\LangueModel;
 
@@ -26,7 +28,7 @@ class LangueController
         $total = $this->langueModel->countAll();
         $totalPages = ceil($total / $limit);
 
-        $this->app->render('langues/list', [
+        $this->app->render(RoleView::path('langues/list'), [
             'langues' => $langues,
             'currentPage' => $page,
             'totalPages' => $totalPages,
@@ -40,14 +42,14 @@ class LangueController
             return;
         }
 
-        $this->app->render('langues/detail', [
+        $this->app->render(RoleView::path('langues/detail'), [
             'langue' => $langue,
         ]);
     }
 
     public function creerLangue(): void
     {
-        $this->app->render('langues/form', [
+        $this->app->render(RoleView::path('langues/form'), [
             'mode' => 'create',
             'actionUrl' => '/langues/creer',
             'errors' => [],
@@ -62,7 +64,7 @@ class LangueController
 
         if (!empty($errors)) {
             $this->app->response()->status(422);
-            $this->app->render('langues/form', [
+            $this->app->render(RoleView::path('langues/form'), [
                 'mode' => 'create',
                 'actionUrl' => '/langues/creer',
                 'errors' => $errors,
@@ -85,7 +87,7 @@ class LangueController
             return;
         }
 
-        $this->app->render('langues/form', [
+        $this->app->render(RoleView::path('langues/form'), [
             'mode' => 'edit',
             'actionUrl' => '/langues/' . (int) $langue['id'] . '/modifier',
             'errors' => [],
@@ -109,7 +111,7 @@ class LangueController
 
         if (!empty($errors)) {
             $this->app->response()->status(422);
-            $this->app->render('langues/form', [
+            $this->app->render(RoleView::path('langues/form'), [
                 'mode' => 'edit',
                 'actionUrl' => '/langues/' . $langueId . '/modifier',
                 'errors' => $errors,
@@ -132,7 +134,7 @@ class LangueController
             return;
         }
 
-        $this->app->render('langues/delete', [
+        $this->app->render(RoleView::path('langues/delete'), [
             'langue' => $langue,
         ]);
     }

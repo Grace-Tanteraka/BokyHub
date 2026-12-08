@@ -2,6 +2,8 @@
 
 namespace app\controllers;
 
+use app\utils\RoleView;
+
 use flight\Engine;
 use app\models\JournalModel;
 use app\models\UtilisateurModel;
@@ -29,7 +31,7 @@ class JournalController
         $total = $this->journalModel->countAll();
         $totalPages = ceil($total / $limit);
 
-        $this->app->render('journaux/list', [
+        $this->app->render(RoleView::path('journaux/list'), [
             'journaux' => $journaux,
             'currentPage' => $page,
             'totalPages' => $totalPages,
@@ -43,14 +45,14 @@ class JournalController
             return;
         }
 
-        $this->app->render('journaux/detail', [
+        $this->app->render(RoleView::path('journaux/detail'), [
             'journal' => $journal,
         ]);
     }
 
     public function creerJournal(): void
     {
-        $this->app->render('journaux/form', [
+        $this->app->render(RoleView::path('journaux/form'), [
             'mode' => 'create',
             'actionUrl' => '/journaux/creer',
             'utilisateurs' => $this->utilisateurModel->getAll(),
@@ -70,7 +72,7 @@ class JournalController
 
         if (!empty($errors)) {
             $this->app->response()->status(422);
-            $this->app->render('journaux/form', [
+            $this->app->render(RoleView::path('journaux/form'), [
                 'mode' => 'create',
                 'actionUrl' => '/journaux/creer',
                 'utilisateurs' => $this->utilisateurModel->getAll(),
@@ -100,7 +102,7 @@ class JournalController
             return;
         }
 
-        $this->app->render('journaux/form', [
+        $this->app->render(RoleView::path('journaux/form'), [
             'mode' => 'edit',
             'actionUrl' => '/journaux/' . (int) $journal['id'] . '/modifier',
             'utilisateurs' => $this->utilisateurModel->getAll(),
@@ -126,7 +128,7 @@ class JournalController
 
         if (!empty($errors)) {
             $this->app->response()->status(422);
-            $this->app->render('journaux/form', [
+            $this->app->render(RoleView::path('journaux/form'), [
                 'mode' => 'edit',
                 'actionUrl' => '/journaux/' . $journalId . '/modifier',
                 'utilisateurs' => $this->utilisateurModel->getAll(),
@@ -157,7 +159,7 @@ class JournalController
             return;
         }
 
-        $this->app->render('journaux/delete', [
+        $this->app->render(RoleView::path('journaux/delete'), [
             'journal' => $journal,
         ]);
     }
