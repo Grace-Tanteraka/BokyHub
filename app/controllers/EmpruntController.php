@@ -2,9 +2,11 @@
 
 namespace app\controllers;
 
+use app\utils\RoleView;
 use flight\Engine;
 use app\models\EmpruntModel;
 use app\models\ExemplaireModel;
+use app\models\RoleModel;
 use app\models\UtilisateurModel;
 
 class EmpruntController
@@ -28,11 +30,12 @@ class EmpruntController
         $limit = max(1, (int) $limit);
         $offset = ($page - 1) * $limit;
 
-        $emprunts = $this->empruntModel->getPaginated($limit, $offset);
-        $total = $this->empruntModel->countAll();
+        $idUtilisateur = $this->idUtilisateurLecteur();
+        $emprunts = $this->empruntModel->getPaginated($limit, $offset, $idUtilisateur);
+        $total = $this->empruntModel->countAll($idUtilisateur);
         $totalPages = ceil($total / $limit);
 
-        $this->app->render('emprunts/list', [
+        $this->app->render(RoleView::path('emprunts/list'), [
             'emprunts' => $emprunts,
             'currentPage' => $page,
             'totalPages' => $totalPages,
@@ -41,19 +44,19 @@ class EmpruntController
 
     public function showEmprunt($id): void
     {
-        $emprunt = $this->findOr404($id);
+        $emprunt = $this->findOr404($id, $this->idUtilisateurLecteur());
         if ($emprunt === null) {
             return;
         }
 
-        $this->app->render('emprunts/detail', [
+        $this->app->render(RoleView::path('emprunts/detail'), [
             'emprunt' => $emprunt,
         ]);
     }
 
     public function creerEmprunt(): void
     {
-        $this->app->render('emprunts/form', [
+        $this->app->render(RoleView::path('emprunts/form'), [
             'mode' => 'create',
             'actionUrl' => '/emprunts/creer',
             'exemplaires' => $this->exemplaireModel->getAll(),
@@ -76,7 +79,7 @@ class EmpruntController
 
         if (!empty($errors)) {
             $this->app->response()->status(422);
-            $this->app->render('emprunts/form', [
+            $this->app->render(RoleView::path('emprunts/form'), [
                 'mode' => 'create',
                 'actionUrl' => '/emprunts/creer',
                 'exemplaires' => $this->exemplaireModel->getAll(),
@@ -111,7 +114,7 @@ class EmpruntController
             return;
         }
 
-        $this->app->render('emprunts/form', [
+        $this->app->render(RoleView::path('emprunts/form'), [
             'mode' => 'edit',
             'actionUrl' => '/emprunts/' . (int) $emprunt['id'] . '/modifier',
             'exemplaires' => $this->exemplaireModel->getAll(),
@@ -140,7 +143,7 @@ class EmpruntController
 
         if (!empty($errors)) {
             $this->app->response()->status(422);
-            $this->app->render('emprunts/form', [
+            $this->app->render(RoleView::path('emprunts/form'), [
                 'mode' => 'edit',
                 'actionUrl' => '/emprunts/' . $empruntId . '/modifier',
                 'exemplaires' => $this->exemplaireModel->getAll(),
@@ -176,7 +179,7 @@ class EmpruntController
             return;
         }
 
-        $this->app->render('emprunts/delete', [
+        $this->app->render(RoleView::path('emprunts/delete'), [
             'emprunt' => $emprunt,
         ]);
     }
@@ -192,10 +195,10 @@ class EmpruntController
         $this->app->redirect('/emprunts?success=Emprunt+supprim%C3%A9+avec+succ%C3%A8s.');
     }
 
-    private function findOr404($id): ?array
+    private function findOr404($id, ?int $idUtilisateur = null): ?array
     {
         $idInt = filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-        $emprunt = $idInt !== false ? $this->empruntModel->getById((int) $idInt) : null;
+        $emprunt = $idInt !== false ? $this->empruntModel->getById((int) $idInt, $idUtilisateur) : null;
 
         if ($emprunt === null) {
             $this->app->response()->status(404);
@@ -206,5 +209,14 @@ class EmpruntController
         }
 
         return $emprunt;
+    }
+
+    private function idUtilisateurLecteur(): ?int
+    {
+        if (($_SESSION['user']['role'] ?? null) !== RoleModel::LECTEUR) {
+            return null;
+        }
+
+        return (int) ($_SESSION['user']['id'] ?? 0);
     }
 }

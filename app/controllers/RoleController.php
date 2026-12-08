@@ -2,6 +2,8 @@
 
 namespace app\controllers;
 
+use app\utils\RoleView;
+
 use flight\Engine;
 use app\models\RoleModel;
 
@@ -26,7 +28,7 @@ class RoleController
         $total = $this->roleModel->countAll();
         $totalPages = ceil($total / $limit);
 
-        $this->app->render('roles/list', [
+        $this->app->render(RoleView::path('roles/list'), [
             'roles' => $roles,
             'currentPage' => $page,
             'totalPages' => $totalPages,
@@ -40,14 +42,14 @@ class RoleController
             return;
         }
 
-        $this->app->render('roles/detail', [
+        $this->app->render(RoleView::path('roles/detail'), [
             'role' => $role,
         ]);
     }
 
     public function creerRole(): void
     {
-        $this->app->render('roles/form', [
+        $this->app->render(RoleView::path('roles/form'), [
             'mode' => 'create',
             'actionUrl' => '/roles/creer',
             'errors' => [],
@@ -62,7 +64,7 @@ class RoleController
 
         if (!empty($errors)) {
             $this->app->response()->status(422);
-            $this->app->render('roles/form', [
+            $this->app->render(RoleView::path('roles/form'), [
                 'mode' => 'create',
                 'actionUrl' => '/roles/creer',
                 'errors' => $errors,
@@ -82,7 +84,7 @@ class RoleController
             return;
         }
 
-        $this->app->render('roles/form', [
+        $this->app->render(RoleView::path('roles/form'), [
             'mode' => 'edit',
             'actionUrl' => '/roles/' . (int) $role['id'] . '/modifier',
             'errors' => [],
@@ -103,7 +105,7 @@ class RoleController
 
         if (!empty($errors)) {
             $this->app->response()->status(422);
-            $this->app->render('roles/form', [
+            $this->app->render(RoleView::path('roles/form'), [
                 'mode' => 'edit',
                 'actionUrl' => '/roles/' . $roleId . '/modifier',
                 'errors' => $errors,
@@ -123,7 +125,7 @@ class RoleController
             return;
         }
 
-        $this->app->render('roles/delete', [
+        $this->app->render(RoleView::path('roles/delete'), [
             'role' => $role,
         ]);
     }

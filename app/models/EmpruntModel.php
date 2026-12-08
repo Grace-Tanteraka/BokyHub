@@ -15,16 +15,25 @@ class EmpruntModel
         $this->db = $db;
     }
 
-    public function countAll(): int
+    public function countAll(?int $idUtilisateur = null): int
     {
-        $stmt = $this->db->query('SELECT COUNT(*) FROM emprunt');
+        $sql = 'SELECT COUNT(*) FROM emprunt';
+        if ($idUtilisateur !== null) {
+            $sql .= ' WHERE id_utilisateur = :id_utilisateur';
+        }
+
+        $stmt = $this->db->prepare($sql);
+        if ($idUtilisateur !== null) {
+            $stmt->bindValue(':id_utilisateur', $idUtilisateur, PDO::PARAM_INT);
+        }
+        $stmt->execute();
         return (int) $stmt->fetchColumn();
     }
 
     /**
      * @return array<int, array<string, mixed>>
      */
-    public function getPaginated(int $limit, int $offset): array
+    public function getPaginated(int $limit, int $offset, ?int $idUtilisateur = null): array
     {
         $limit = max(1, $limit);
         $offset = max(0, $offset);
@@ -33,11 +42,17 @@ class EmpruntModel
                        ex.code AS exemplaire_code, u.nom AS utilisateur_nom
                 FROM emprunt em
                 INNER JOIN exemplaire ex ON em.id_exemplaire = ex.id
-                INNER JOIN utilisateur u ON em.id_utilisateur = u.id
-                ORDER BY em.id DESC
+                INNER JOIN utilisateur u ON em.id_utilisateur = u.id';
+        if ($idUtilisateur !== null) {
+            $sql .= ' WHERE em.id_utilisateur = :id_utilisateur';
+        }
+        $sql .= ' ORDER BY em.id DESC
                 LIMIT :limit OFFSET :offset';
 
         $stmt = $this->db->prepare($sql);
+        if ($idUtilisateur !== null) {
+            $stmt->bindValue(':id_utilisateur', $idUtilisateur, PDO::PARAM_INT);
+        }
         $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
         $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
         $stmt->execute();
@@ -48,7 +63,7 @@ class EmpruntModel
     /**
      * @return array<string, mixed>|null
      */
-    public function getById(int $id): ?array
+    public function getById(int $id, ?int $idUtilisateur = null): ?array
     {
         if ($id <= 0) {
             return null;
@@ -59,11 +74,17 @@ class EmpruntModel
                 FROM emprunt em
                 INNER JOIN exemplaire ex ON em.id_exemplaire = ex.id
                 INNER JOIN utilisateur u ON em.id_utilisateur = u.id
-                WHERE em.id = :id
-                LIMIT 1';
+                WHERE em.id = :id';
+        if ($idUtilisateur !== null) {
+            $sql .= ' AND em.id_utilisateur = :id_utilisateur';
+        }
+        $sql .= ' LIMIT 1';
 
         $stmt = $this->db->prepare($sql);
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        if ($idUtilisateur !== null) {
+            $stmt->bindValue(':id_utilisateur', $idUtilisateur, PDO::PARAM_INT);
+        }
         $stmt->execute();
 
         $row = $stmt->fetch(PDO::FETCH_ASSOC);

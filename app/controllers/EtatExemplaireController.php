@@ -2,6 +2,8 @@
 
 namespace app\controllers;
 
+use app\utils\RoleView;
+
 use flight\Engine;
 use app\models\EtatExemplaireModel;
 
@@ -26,7 +28,7 @@ class EtatExemplaireController
         $total = $this->etatModel->countAll();
         $totalPages = ceil($total / $limit);
 
-        $this->app->render('etats-exemplaires/list', [
+        $this->app->render(RoleView::path('etats-exemplaires/list'), [
             'etats' => $etats,
             'currentPage' => $page,
             'totalPages' => $totalPages,
@@ -40,14 +42,14 @@ class EtatExemplaireController
             return;
         }
 
-        $this->app->render('etats-exemplaires/detail', [
+        $this->app->render(RoleView::path('etats-exemplaires/detail'), [
             'etat' => $etat,
         ]);
     }
 
     public function creerEtat(): void
     {
-        $this->app->render('etats-exemplaires/form', [
+        $this->app->render(RoleView::path('etats-exemplaires/form'), [
             'mode' => 'create',
             'actionUrl' => '/etats-exemplaires/creer',
             'errors' => [],
@@ -62,7 +64,7 @@ class EtatExemplaireController
 
         if (!empty($errors)) {
             $this->app->response()->status(422);
-            $this->app->render('etats-exemplaires/form', [
+            $this->app->render(RoleView::path('etats-exemplaires/form'), [
                 'mode' => 'create',
                 'actionUrl' => '/etats-exemplaires/creer',
                 'errors' => $errors,
@@ -82,7 +84,7 @@ class EtatExemplaireController
             return;
         }
 
-        $this->app->render('etats-exemplaires/form', [
+        $this->app->render(RoleView::path('etats-exemplaires/form'), [
             'mode' => 'edit',
             'actionUrl' => '/etats-exemplaires/' . (int) $etat['id'] . '/modifier',
             'errors' => [],
@@ -103,7 +105,7 @@ class EtatExemplaireController
 
         if (!empty($errors)) {
             $this->app->response()->status(422);
-            $this->app->render('etats-exemplaires/form', [
+            $this->app->render(RoleView::path('etats-exemplaires/form'), [
                 'mode' => 'edit',
                 'actionUrl' => '/etats-exemplaires/' . $etatId . '/modifier',
                 'errors' => $errors,
@@ -123,7 +125,7 @@ class EtatExemplaireController
             return;
         }
 
-        $this->app->render('etats-exemplaires/delete', [
+        $this->app->render(RoleView::path('etats-exemplaires/delete'), [
             'etat' => $etat,
         ]);
     }

@@ -2,6 +2,8 @@
 
 namespace app\controllers;
 
+use app\utils\RoleView;
+
 use flight\Engine;
 use app\models\CategorieModel;
 
@@ -26,7 +28,7 @@ class CategorieController
         $total = $this->categorieModel->countAll();
         $totalPages = ceil($total / $limit);
 
-        $this->app->render('categories/list', [
+        $this->app->render(RoleView::path('categories/list'), [
             'categories' => $categories,
             'currentPage' => $page,
             'totalPages' => $totalPages,
@@ -40,14 +42,14 @@ class CategorieController
             return;
         }
 
-        $this->app->render('categories/detail', [
+        $this->app->render(RoleView::path('categories/detail'), [
             'categorie' => $categorie,
         ]);
     }
 
     public function creerCategorie(): void
     {
-        $this->app->render('categories/form', [
+        $this->app->render(RoleView::path('categories/form'), [
             'mode' => 'create',
             'actionUrl' => '/categories/creer',
             'errors' => [],
@@ -62,7 +64,7 @@ class CategorieController
 
         if (!empty($errors)) {
             $this->app->response()->status(422);
-            $this->app->render('categories/form', [
+            $this->app->render(RoleView::path('categories/form'), [
                 'mode' => 'create',
                 'actionUrl' => '/categories/creer',
                 'errors' => $errors,
@@ -82,7 +84,7 @@ class CategorieController
             return;
         }
 
-        $this->app->render('categories/form', [
+        $this->app->render(RoleView::path('categories/form'), [
             'mode' => 'edit',
             'actionUrl' => '/categories/' . (int) $categorie['id'] . '/modifier',
             'errors' => [],
@@ -103,7 +105,7 @@ class CategorieController
 
         if (!empty($errors)) {
             $this->app->response()->status(422);
-            $this->app->render('categories/form', [
+            $this->app->render(RoleView::path('categories/form'), [
                 'mode' => 'edit',
                 'actionUrl' => '/categories/' . $categorieId . '/modifier',
                 'errors' => $errors,
@@ -123,7 +125,7 @@ class CategorieController
             return;
         }
 
-        $this->app->render('categories/delete', [
+        $this->app->render(RoleView::path('categories/delete'), [
             'categorie' => $categorie,
         ]);
     }

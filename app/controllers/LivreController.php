@@ -2,6 +2,8 @@
 
 namespace app\controllers;
 
+use app\utils\RoleView;
+
 use flight\Engine;
 use app\models\LivreModel;
 use app\models\CategorieModel;
@@ -31,7 +33,7 @@ class LivreController
         $totalPages = ceil($totalLivres / $limit);
 
         // Render the view with the list of livres and pagination info
-        $this->app->render('livres/list', [
+        $this->app->render(RoleView::path('livres/list'), [
             'livres' => $livres,
             'currentPage' => $page,
             'totalPages' => $totalPages,
@@ -45,7 +47,7 @@ class LivreController
             return;
         }
 
-        $this->app->render('livres/detail', [
+        $this->app->render(RoleView::path('livres/detail'), [
             'livre' => $livre,
         ]);
     }
@@ -55,7 +57,7 @@ class LivreController
      */
     public function creerLivre(): void
     {
-        $this->app->render('livres/form', [
+        $this->app->render(RoleView::path('livres/form'), [
             'mode' => 'create',
             'actionUrl' => '/livres/creer',
             'categories' => $this->categorieModel->getCategories(),
@@ -79,7 +81,7 @@ class LivreController
 
         if (!empty($errors)) {
             $this->app->response()->status(422);
-            $this->app->render('livres/form', [
+            $this->app->render(RoleView::path('livres/form'), [
                 'mode' => 'create',
                 'actionUrl' => '/livres/creer',
                 'categories' => $this->categorieModel->getCategories(),
@@ -114,7 +116,7 @@ class LivreController
             return;
         }
 
-        $this->app->render('livres/form', [
+        $this->app->render(RoleView::path('livres/form'), [
             'mode' => 'edit',
             'actionUrl' => '/livres/' . (int) $livre['id'] . '/modifier',
             'categories' => $this->categorieModel->getCategories(),
@@ -144,7 +146,7 @@ class LivreController
 
         if (!empty($errors)) {
             $this->app->response()->status(422);
-            $this->app->render('livres/form', [
+            $this->app->render(RoleView::path('livres/form'), [
                 'mode' => 'edit',
                 'actionUrl' => '/livres/' . $livreId . '/modifier',
                 'categories' => $this->categorieModel->getCategories(),
@@ -180,7 +182,7 @@ class LivreController
             return;
         }
 
-        $this->app->render('livres/delete', [
+        $this->app->render(RoleView::path('livres/delete'), [
             'livre' => $livre,
         ]);
     }
