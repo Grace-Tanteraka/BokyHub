@@ -5,7 +5,7 @@ declare(strict_types=1);
 use app\utils\Csrf;
 use app\utils\Menu;
 
-$utilisateur = $_SESSION['user'] ?? null;
+$utilisateurConnecte = $_SESSION['user'] ?? null;
 $chemin = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $estActif = fn(string $url): bool => $chemin === $url || str_starts_with($chemin, $url . '/');
 $titrePage = htmlspecialchars((string) ($titre ?? ($pageTitle ?? 'BokyHub')), ENT_QUOTES, 'UTF-8');
@@ -44,8 +44,8 @@ $errorMsg = $flashError ?? ($_GET['error'] ?? null);
 
         <div class="collapse navbar-collapse" id="bhNav">
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                <?php if ($utilisateur): ?>
-                    <?php foreach (Menu::items($utilisateur['role']) as [$libelle, $url]): ?>
+                <?php if ($utilisateurConnecte): ?>
+                    <?php foreach (Menu::items($utilisateurConnecte['role']) as [$libelle, $url]): ?>
                         <?php $actif = $estActif($url); ?>
                         <li class="nav-item">
                             <a class="nav-link<?= $actif ? ' active fw-semibold' : '' ?>"
@@ -67,11 +67,11 @@ $errorMsg = $flashError ?? ($_GET['error'] ?? null);
             </ul>
 
             <div class="d-flex align-items-center gap-2 compte">
-                <?php if ($utilisateur): ?>
+                <?php if ($utilisateurConnecte): ?>
                     <a href="/profil"
                        class="nav-link compte-nom<?= $estActif('/profil') ? ' active fw-semibold' : '' ?>"
                        <?= $estActif('/profil') ? 'aria-current="page"' : '' ?>>
-                        <i class="fa-regular fa-user me-1" aria-hidden="true"></i><?= htmlspecialchars((string) $utilisateur['nom'], ENT_QUOTES, 'UTF-8') ?>
+                        <i class="fa-regular fa-user me-1" aria-hidden="true"></i><?= htmlspecialchars((string) $utilisateurConnecte['nom'], ENT_QUOTES, 'UTF-8') ?>
                     </a>
                     <form method="post" action="/deconnexion" class="d-inline">
                         <input type="hidden" name="csrf" value="<?= htmlspecialchars(Csrf::token(), ENT_QUOTES, 'UTF-8') ?>">
