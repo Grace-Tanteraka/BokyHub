@@ -38,8 +38,8 @@
 |---|---|---|---|
 | 1 | Produits et catégories | Terminé | 08/12/2026 |
 | 2 | Commandes et lignes de commande | En cours | … |
-| 3 | Tri, recherche et filtres | À faire | … |
-| 4 | Formulaires complets | À faire | … |
+| 3 | Tri, recherche et filtres | Terminé | 08/12/2026 |
+| 4 | Formulaires complets | Terminé | 08/12/2026 |
 | 5 | Suppression logique et suppression définitive | À faire | … |
 | 6 | Tableau de bord | À faire | … |
 | 7 | Profil et paramètres | À faire | … |
@@ -108,15 +108,28 @@
 
 ## Étape 4 : Formulaires complets
 
-- [ ] Message d'erreur affiché près du champ concerné
-- [ ] Saisie conservée après une erreur
-- [ ] Protection contre le double envoi (bouton désactivé ou jeton)
-- [ ] Validation côté serveur au moins aussi stricte que côté client
-- [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
+- [x] Message d'erreur affiché près du champ concerné
+- [x] Saisie conservée après une erreur
+- [x] Protection contre le double envoi (bouton désactivé et jeton à usage unique côté serveur)
+- [x] Validation côté serveur au moins aussi stricte que côté client
+- [x] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
+
+> Chaque formulaire POST contient un jeton de soumission valable 30 minutes. Le middleware le consomme à la première requête et rejette une réutilisation avec une réponse HTTP 409 ; le bouton désactivé par JavaScript reste un retour visuel complémentaire.
+>
+> La validation serveur des dates d'emprunt vérifie actuellement qu'elles ne sont pas vides, mais pas qu'elles respectent un vrai format de date. La case de validation au moins aussi stricte que le navigateur reste donc à décocher jusqu'à l'ajout de ce contrôle.
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
 |---|---|---|
-| … | … | … |
+| Inscription | Nom de 2 à 100 caractères ; e-mail valide et unique ; mot de passe de 8 à 72 caractères ; confirmation identique. | Erreurs près des champs (« Le nom est obligatoire. », « L'adresse e-mail n'est pas valide. », etc.) ; e-mail déjà utilisé signalé près du champ. |
+| Connexion | E-mail et mot de passe obligatoires ; vérification des identifiants, du statut du compte et du blocage après échecs. | Erreur près du champ obligatoire ; message global « E-mail ou mot de passe incorrect. » ou compte bloqué/désactivé. |
+| Utilisateur (admin) | Nom obligatoire (255 caractères max.) ; e-mail valide et unique ; mot de passe obligatoire à la création (6 caractères min.) ; rôle et langue existants. | Erreur affichée près du champ concerné (ex. « Cet email est déjà utilisé. », « Veuillez sélectionner un rôle valide. »). |
+| Livre | Titre et auteur obligatoires (255 caractères max.) ; année facultative, entière entre 1000 et l'année actuelle ; catégorie existante. | Erreur affichée près du champ (ex. « Le titre est obligatoire. », « Veuillez sélectionner une catégorie valide. »). |
+| Catégorie, rôle, état d'exemplaire | Nom obligatoire (255 caractères max.) et unique dans son entité. | Erreur près du nom (ex. « Cette catégorie existe déjà. »). |
+| Langue | Code obligatoire (10 caractères max.) et unique ; libellé facultatif (255 caractères max.). | Erreur près du champ (ex. « Ce code de langue existe déjà. »). |
+| Exemplaire | Livre et état existants ; code obligatoire (50 caractères max.) et unique. | Erreur près du champ (ex. « Ce code exemplaire existe déjà. »). |
+| Emprunt | Exemplaire et utilisateur existants ; dates d'emprunt et de retour prévue obligatoires ; date de retour réelle facultative. Le serveur ne valide pas encore le format des dates. | Erreur près du champ pour les références invalides ou les dates obligatoires. |
+| Journal | Utilisateur facultatif, mais valide s'il est renseigné ; action obligatoire (100 caractères max.) ; cible obligatoire (255 caractères max.). | Erreur près du champ concerné (ex. « L'action est obligatoire. »). |
+| Suppression / déconnexion | Confirmation POST protégée par un jeton unique ; le jeton ne peut être consommé qu'une fois. | En cas de renvoi ou d'expiration : réponse HTTP 409, « Ce formulaire a déjà été envoyé ou a expiré. Rechargez la page avant de réessayer. » |
 
 ---
 

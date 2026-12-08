@@ -10,6 +10,7 @@ require __DIR__ . "/../../partials/header.php";
         <li><strong>Livre :</strong> <?= htmlspecialchars((string) $exemplaire['livre_titre'], ENT_QUOTES, 'UTF-8') ?></li>
     </ul>
     <form method="post" action="/exemplaires/<?= (int) $exemplaire['id'] ?>/supprimer">
+        <input type="hidden" name="submission_token" value="<?= htmlspecialchars(\app\utils\Csrf::submissionToken(), ENT_QUOTES, 'UTF-8') ?>">
         <button type="submit" class="btn btn-bh-primary">Oui, supprimer</button>
         <a href="/exemplaires/<?= (int) $exemplaire['id'] ?>">Non, annuler</a>
     </form>

@@ -19,6 +19,7 @@ require __DIR__ . '/../../partials/header.php';
     <?php endif; ?>
 
     <form method="post" action="<?= htmlspecialchars((string) $actionUrl, ENT_QUOTES, 'UTF-8') ?>">
+        <input type="hidden" name="submission_token" value="<?= htmlspecialchars(\app\utils\Csrf::submissionToken(), ENT_QUOTES, 'UTF-8') ?>">
         <div class="mb-3">
             <label for="titre" class="form-label">Titre <span class="text-danger">*</span></label>
             <input type="text" id="titre" name="titre" class="form-control <?= isset($errors['titre']) ? 'is-invalid' : '' ?>" value="<?= htmlspecialchars((string) ($formData['titre'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required>

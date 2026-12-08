@@ -15,6 +15,7 @@ require __DIR__ . "/../../partials/header.php";
     <?php endif; ?>
 
     <form method="post" action="<?= htmlspecialchars((string) $actionUrl, ENT_QUOTES, 'UTF-8') ?>">
+        <input type="hidden" name="submission_token" value="<?= htmlspecialchars(\app\utils\Csrf::submissionToken(), ENT_QUOTES, 'UTF-8') ?>">
         <div>
             <label for="id_exemplaire">Exemplaire :</label>
             <select id="id_exemplaire" name="id_exemplaire" required>

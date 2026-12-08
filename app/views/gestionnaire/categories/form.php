@@ -9,6 +9,7 @@ require __DIR__ . "/../../partials/header.php";
         <div class="alert alert-danger d-flex align-items-center" role="alert"><i class="fa-solid fa-circle-xmark me-2" aria-hidden="true"></i><span>Veuillez corriger les erreurs ci-dessous.</span></div>
     <?php endif; ?>
     <form method="post" action="<?= htmlspecialchars((string) $actionUrl, ENT_QUOTES, "UTF-8") ?>">
+        <input type="hidden" name="submission_token" value="<?= htmlspecialchars(\app\utils\Csrf::submissionToken(), ENT_QUOTES, 'UTF-8') ?>">
         <div class="mb-4">
             <label for="nom" class="form-label">Nom <span class="text-danger">*</span></label>
             <input type="text" id="nom" name="nom" class="form-control <?= isset($errors["nom"]) ? "is-invalid" : "" ?>" value="<?= htmlspecialchars((string) ($formData["nom"] ?? ""), ENT_QUOTES, "UTF-8") ?>" required>
