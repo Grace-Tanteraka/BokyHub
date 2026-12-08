@@ -48,13 +48,17 @@ class RoleMiddleware
                 // Le journal ne doit jamais empêcher le refus d'accès
             }
 
-            $this->app->response()->status(403);
+            // On capture la page dans une variable puis on l'envoie avec le code 403 :
+            // halt() écrit la réponse et arrête tout, sans dépendre de la mise en tampon de Flight
+            ob_start();
             $this->app->render('403', [
                 'titre' => 'Accès refusé',
                 'flash' => Flash::consume(),
                 'nonce' => $this->app->get('csp_nonce'),
             ]);
-            $this->app->stop();
+            $html = ob_get_clean();
+
+            $this->app->halt(403, $html);
         }
     }
 }
