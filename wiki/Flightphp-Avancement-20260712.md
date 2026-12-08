@@ -28,10 +28,10 @@
 | 3 | Premier « Hello » avec Flight | Terminé | 07/12/2026 |
 | 4 | Cahier des charges lu et note de recherche commencée | Terminé | 07/12/2026 |
 | 5 | Modèle de données et base SQLite | Terminé | 07/12/2026 |
-| 6 | Première entité de bout en bout (clients) | En cours | … |
-| 7 | Authentification et rôles | En cours | … |
-| 8 | Maquettes et retours visuels | À faire | … |
-| 9 | Jalon de fin de séance | À faire | … |
+| 6 | Première entité de bout en bout (clients) | Terminé | 08/12/2026 |
+| 7 | Authentification et rôles | Terminé | 07/12/2026 |
+| 8 | Maquettes et retours visuels | Terminé | 08/12/2026 |
+| 9 | Jalon de fin de séance | En cours | … |
 
 ---
 
@@ -232,12 +232,12 @@
 
 ## Étape 8 : Maquettes et retours visuels
 
-- [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt
-- [ ] Messages de succès et d'erreur présents
-- [ ] État « liste vide » présent
-- [ ] Indicateur de chargement ou retour après une action
+- [x] Croquis ou maquettes des écrans principaux ajoutés au dépôt (wiki/bokyhub.fig)
+- [x] Messages de succès et d'erreur présents
+- [x] État « liste vide » présent
+- [x] Indicateur de chargement ou retour après une action
 
-**Décisions de design prises (couleurs, polices, composants) :** …
+**Décisions de design prises (couleurs, polices, composants) :** palette claire avec vert bibliothèque (`#1E4D3B`), fond ivoire (`#FAF8F5`) et accent ambre (`#C87D28`); titres en Fraunces, texte en Plus Jakarta Sans; cartes sobres, formulaires lisibles, boutons contrastés, messages flash et états vides avec action claire.
 
 ---
 

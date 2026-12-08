@@ -261,6 +261,72 @@ a {
   margin-top: 0.25rem;
 }
 
+.bh-crud-form {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.bh-crud-form form > div:not(.d-flex) {
+  margin-bottom: 1.25rem;
+}
+
+.bh-crud-form label,
+.bh-crud-form .form-label {
+  display: block;
+  margin-bottom: 0.4rem;
+  color: var(--bh-text);
+  font-weight: 600;
+}
+
+.bh-crud-form input:not([type="checkbox"]):not([type="radio"]),
+.bh-crud-form select,
+.bh-crud-form textarea,
+.bh-crud-form .form-control,
+.bh-crud-form .form-select {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--bh-border);
+  border-radius: 7px;
+  background-color: var(--bh-surface);
+  color: var(--bh-text);
+  font: inherit;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.bh-crud-form input:not([type="checkbox"]):not([type="radio"]):focus,
+.bh-crud-form select:focus,
+.bh-crud-form textarea:focus,
+.bh-crud-form .form-control:focus,
+.bh-crud-form .form-select:focus {
+  outline: none;
+  border-color: var(--bh-primary);
+  box-shadow: 0 0 0 3px rgba(30, 77, 59, 0.14);
+}
+
+.bh-crud-form input[type="checkbox"],
+.bh-crud-form input[type="radio"] {
+  width: 1rem;
+  height: 1rem;
+  margin: 0 0.4rem 0 0;
+  accent-color: var(--bh-primary);
+  vertical-align: middle;
+}
+
+.bh-crud-form input[type="checkbox"] + label,
+.bh-crud-form input[type="radio"] + label {
+  display: inline;
+}
+
+.bh-crud-form .invalid-feedback {
+  display: block;
+}
+
+.bh-crud-form .alert ul {
+  margin-bottom: 0;
+}
+
 /* Badges, Alerts, Code, Empty State, Pagination */
 .badge {
   display: inline-flex;
