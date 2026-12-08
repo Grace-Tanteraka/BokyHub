@@ -108,29 +108,38 @@
 
 ## Étape 4 : Formulaires complets
 
-- [ ] Message d'erreur affiché près du champ concerné
-- [ ] Saisie conservée après une erreur
-- [ ] Protection contre le double envoi (bouton désactivé ou jeton)
-- [ ] Validation côté serveur au moins aussi stricte que côté client
-- [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
+- [x] Message d'erreur affiché près du champ concerné
+- [x] Saisie conservée après une erreur
+- [x] Protection contre le double envoi (bouton désactivé ou jeton)
+- [x] Validation côté serveur au moins aussi stricte que côté client
+- [x] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
 |---|---|---|
-| … | … | … |
+| Inscription | Nom obligatoire (2–100 caractères); e-mail valide, unique et limité à 255 caractères; mot de passe de 8 à 72 caractères et confirmation identique. | « Les deux mots de passe ne sont pas identiques. » |
+| Connexion | E-mail et mot de passe obligatoires; les identifiants sont vérifiés sans révéler quel champ est incorrect. | « E-mail ou mot de passe incorrect. » |
+| Livre | Titre et auteur obligatoires (255 caractères max.); prix de 0 à 99 999 999,99 avec 2 décimales max.; année facultative (1000 à l'année courante); catégorie existante. | « Le prix doit être compris entre 0 et 99 999 999,99. » |
+| Emprunt (demande, gestion et retour) | Au moins un exemplaire disponible, sans doublon; utilisateur valide pour le personnel (le lecteur est imposé par la session); dates valides; transition de statut autorisée. | « Chaque exemplaire doit exister et être disponible. » |
+| Utilisateur (administration) | Nom obligatoire (255 caractères max.); e-mail valide et unique; rôle et langue existants; mot de passe requis à la création (6 caractères min.), facultatif à la modification. | « Cet email est déjà utilisé. » |
+| Exemplaire | Livre actif et état existants; code obligatoire, unique et limité à 50 caractères. | « Ce code exemplaire existe déjà. » |
+| Catégorie, rôle et état d'exemplaire | Nom obligatoire, limité à 255 caractères et unique; règles identiques, message de doublon adapté au référentiel. | « Cette catégorie existe déjà. » / « Ce rôle existe déjà. » / « Cet état existe déjà. » |
+| Langue | Code obligatoire, unique et limité à 10 caractères; libellé facultatif (255 caractères max.). | « Ce code de langue existe déjà. » |
+| Journal | Utilisateur facultatif mais valide s'il est renseigné; action obligatoire (100 caractères max.) et cible obligatoire (255 caractères max.). | « L'action est obligatoire. » |
 
 ---
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [ ] Champ `deleted_at` présent sur les entités concernées
-- [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
-- [ ] Les listes et les recherches ignorent les lignes supprimées
-- [ ] Suppression définitive réservée à l'administrateur
-- [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
+- [x] Les livres concernés ont les champs de suppression logique `supprime` et `date_suppression`
+- [x] La suppression normale d'un livre le met en corbeille sans effacer sa ligne
+- [x] Les listes et recherches de livres actifs filtrent `supprime = 0`
+- [x] Suppression définitive réservée à l'administrateur
+- [x] Règles des données liées et contrôles serveur documentés
 
-**Règle choisie pour les données liées et justification :**
+**Règle choisie pour les données liées et justification :** les livres sont mis en corbeille par le personnel (`supprime = 1`, avec `date_suppression`); seul l'administrateur peut les supprimer définitivement, et uniquement s'ils n'ont aucun exemplaire lié. Toutes les autres suppressions physiques sont aussi réservées à l'administrateur; un emprunt n'est supprimable qu'à l'état brouillon. Les routes de suppression physique sont protégées côté serveur, et la purge d'un livre exige aussi un jeton CSRF. La corbeille permet de consulter les livres supprimés, mais la restauration n'est pas encore implémentée.
 
-…
+Les clés étrangères protègent les relations : `ON DELETE RESTRICT` empêche la suppression d'une catégorie utilisée par un livre, d'un livre ou état utilisé par un exemplaire, d'un exemplaire présent dans un détail, et d'un utilisateur ayant des emprunts (les rôles et langues utilisés sont aussi protégés). Les détails d'un emprunt suivent le parent avec `ON DELETE CASCADE`; le modèle supprime uniquement les détails du brouillon avant le parent. Pour conserver les journaux lors de la suppression d'un utilisateur, `journal.id_utilisateur` utilise `ON DELETE SET NULL`.
+
 
 ---
 
