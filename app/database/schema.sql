@@ -70,14 +70,25 @@ CREATE TABLE exemplaire
 CREATE TABLE emprunt
 (
     id                 INTEGER PRIMARY KEY AUTOINCREMENT,
-    id_exemplaire      INTEGER NOT NULL,
     id_utilisateur     INTEGER NOT NULL,
     date_emprunt       TEXT NOT NULL DEFAULT CURRENT_DATE,
     date_retour_prevue TEXT NOT NULL,
     date_retour_reelle TEXT,
-    unit_price         DECIMAL(10, 2) NOT NULL DEFAULT 0 CHECK (unit_price >= 0),
-    FOREIGN KEY (id_exemplaire)  REFERENCES exemplaire (id)  ON DELETE RESTRICT,
+    status             VARCHAR(20) NOT NULL DEFAULT 'draft'
+                       CHECK (status IN ('draft', 'validated', 'delivered', 'cancelled')),
+    total_price        DECIMAL(10, 2) NOT NULL DEFAULT 0 CHECK (total_price >= 0),
     FOREIGN KEY (id_utilisateur) REFERENCES utilisateur (id) ON DELETE RESTRICT
+);
+
+CREATE TABLE detail_emprunt
+(
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_emprunt    INTEGER NOT NULL,
+    id_exemplaire INTEGER NOT NULL,
+    unit_price    DECIMAL(10, 2) NOT NULL DEFAULT 0 CHECK (unit_price >= 0),
+    UNIQUE (id_emprunt, id_exemplaire),
+    FOREIGN KEY (id_emprunt)    REFERENCES emprunt (id)     ON DELETE CASCADE,
+    FOREIGN KEY (id_exemplaire) REFERENCES exemplaire (id) ON DELETE RESTRICT
 );
 
 CREATE TABLE journal
@@ -94,5 +105,6 @@ CREATE INDEX idx_livre_titre         ON livre (titre);
 CREATE INDEX idx_livre_categorie     ON livre (id_categorie);
 CREATE INDEX idx_exemplaire_livre    ON exemplaire (id_livre);
 CREATE INDEX idx_emprunt_utilisateur ON emprunt (id_utilisateur);
-CREATE INDEX idx_emprunt_exemplaire  ON emprunt (id_exemplaire);
 CREATE INDEX idx_emprunt_retour      ON emprunt (date_retour_prevue);
+CREATE INDEX idx_detail_emprunt_emprunt    ON detail_emprunt (id_emprunt);
+CREATE INDEX idx_detail_emprunt_exemplaire ON detail_emprunt (id_exemplaire);
