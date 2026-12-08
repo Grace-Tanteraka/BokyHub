@@ -30,17 +30,17 @@ INSERT INTO categorie (id, nom) VALUES
 (4, 'Informatique'),
 (5, 'Jeunesse');
 
-INSERT INTO livre (id, titre, auteur, annee, id_categorie, supprime, date_suppression) VALUES
-(1,  'Les Misérables',               'Victor Hugo',           1862, 1, 0, NULL),
-(2,  'L''Étranger',                  'Albert Camus',          1942, 1, 0, NULL),
-(3,  'Dune',                         'Frank Herbert',         1965, 2, 0, NULL),
-(4,  'Fondation',                    'Isaac Asimov',          1951, 2, 0, NULL),
-(5,  'Sapiens',                      'Yuval Noah Harari',     2011, 3, 0, NULL),
-(6,  'Histoire de Madagascar',       'Hubert Deschamps',      1960, 3, 0, NULL),
-(7,  'Clean Code',                   'Robert C. Martin',      2008, 4, 0, NULL),
-(8,  'Introduction à l''algorithmique', 'Thomas H. Cormen',   1990, 4, 0, NULL),
-(9,  'Le Petit Prince',              'Antoine de Saint-Exupéry', 1943, 5, 0, NULL),
-(10, 'Vendredi ou la Vie sauvage',   'Michel Tournier',       1971, 5, 1, date('now', '-10 days'));
+INSERT INTO livre (id, titre, auteur, annee, prix, id_categorie, supprime, date_suppression) VALUES
+(1,  'Les Misérables',                  'Victor Hugo',              1862, 25000.00, 1, 0, NULL),
+(2,  'L''Étranger',                     'Albert Camus',             1942, 18000.00, 1, 0, NULL),
+(3,  'Dune',                            'Frank Herbert',            1965, 30000.00, 2, 0, NULL),
+(4,  'Fondation',                       'Isaac Asimov',             1951, 28000.00, 2, 0, NULL),
+(5,  'Sapiens',                         'Yuval Noah Harari',        2011, 32000.00, 3, 0, NULL),
+(6,  'Histoire de Madagascar',          'Hubert Deschamps',         1960, 27000.00, 3, 0, NULL),
+(7,  'Clean Code',                      'Robert C. Martin',         2008, 45000.00, 4, 0, NULL),
+(8,  'Introduction à l''algorithmique', 'Thomas H. Cormen',         1990, 50000.00, 4, 0, NULL),
+(9,  'Le Petit Prince',                 'Antoine de Saint-Exupéry', 1943, 15000.00, 5, 0, NULL),
+(10, 'Vendredi ou la Vie sauvage',      'Michel Tournier',          1971, 16000.00, 5, 1, date('now', '-10 days'));
 
 -- ------------------------------------------------------------
 -- Exemplaires
@@ -62,13 +62,13 @@ INSERT INTO exemplaire (id, id_livre, code, id_etat) VALUES
 (13, 9,  'BK-0013', 1),
 (14, 10, 'BK-0014', 3);
 
-INSERT INTO emprunt (id, id_exemplaire, id_utilisateur, date_emprunt, date_retour_prevue, date_retour_reelle) VALUES
-(1, 4,  3, date('now', '-20 days'), date('now', '-6 days'),  NULL),
-(2, 1,  4, date('now', '-3 days'),  date('now', '+11 days'), NULL),
-(3, 9,  3, date('now', '-5 days'),  date('now', '+9 days'),  NULL),
-(4, 12, 4, date('now', '-1 days'),  date('now', '+13 days'), NULL),
-(5, 3,  3, date('now', '-30 days'), date('now', '-16 days'), date('now', '-18 days')),
-(6, 7,  4, date('now', '-40 days'), date('now', '-26 days'), date('now', '-27 days'));
+INSERT INTO emprunt (id, id_exemplaire, id_utilisateur, date_emprunt, date_retour_prevue, date_retour_reelle, unit_price) VALUES
+(1, 4,  3, date('now', '-20 days'), date('now', '-6 days'),  NULL, 30000.00),
+(2, 1,  4, date('now', '-3 days'),  date('now', '+11 days'), NULL, 25000.00),
+(3, 9,  3, date('now', '-5 days'),  date('now', '+9 days'),  NULL, 45000.00),
+(4, 12, 4, date('now', '-1 days'),  date('now', '+13 days'), NULL, 15000.00),
+(5, 3,  3, date('now', '-30 days'), date('now', '-16 days'), date('now', '-18 days'), 18000.00),
+(6, 7,  4, date('now', '-40 days'), date('now', '-26 days'), date('now', '-27 days'), 32000.00);
 
 INSERT INTO journal (id_utilisateur, action, cible, date_action) VALUES
 (2, 'suppression_logique', 'livre #10', datetime('now', '-10 days'));

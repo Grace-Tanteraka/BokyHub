@@ -50,6 +50,7 @@ CREATE TABLE livre
     titre            VARCHAR(255) NOT NULL,
     auteur           VARCHAR(255) NOT NULL,
     annee            INTEGER,                        -- année vérifiée côté PHP
+    prix             DECIMAL(10, 2) NOT NULL DEFAULT 0 CHECK (prix >= 0),
     id_categorie     INTEGER NOT NULL,
     supprime         INTEGER NOT NULL DEFAULT 0,     -- suppression logique : 1 = dans la corbeille
     date_suppression TEXT,
@@ -74,6 +75,7 @@ CREATE TABLE emprunt
     date_emprunt       TEXT NOT NULL DEFAULT CURRENT_DATE,
     date_retour_prevue TEXT NOT NULL,
     date_retour_reelle TEXT,
+    unit_price         DECIMAL(10, 2) NOT NULL DEFAULT 0 CHECK (unit_price >= 0),
     FOREIGN KEY (id_exemplaire)  REFERENCES exemplaire (id)  ON DELETE RESTRICT,
     FOREIGN KEY (id_utilisateur) REFERENCES utilisateur (id) ON DELETE RESTRICT
 );
