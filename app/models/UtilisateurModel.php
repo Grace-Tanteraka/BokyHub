@@ -1,0 +1,208 @@
+<?php
+
+declare(strict_types=1);
+
+namespace app\models;
+
+use PDO;
+
+class UtilisateurModel
+{
+    private PDO $db;
+
+    public function __construct(PDO $db)
+    {
+        $this->db = $db;
+    }
+
+    public function countAll(): int
+    {
+        $stmt = $this->db->query('SELECT COUNT(*) FROM utilisateur');
+        return (int) $stmt->fetchColumn();
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function getAll(): array
+    {
+        $stmt = $this->db->query('SELECT id, nom, email FROM utilisateur ORDER BY nom ASC');
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function getPaginated(int $limit, int $offset): array
+    {
+        $limit = max(1, $limit);
+        $offset = max(0, $offset);
+
+        $sql = 'SELECT u.id, u.nom, u.email, u.id_role, u.id_langue, u.notifications, u.actif, u.date_creation,
+                       r.nom AS role_nom, l.code AS langue_code
+                FROM utilisateur u
+                INNER JOIN role r ON u.id_role = r.id
+                INNER JOIN langue l ON u.id_langue = l.id
+                ORDER BY u.id DESC
+                LIMIT :limit OFFSET :offset';
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function getById(int $id): ?array
+    {
+        if ($id <= 0) {
+            return null;
+        }
+
+        $sql = 'SELECT u.id, u.nom, u.email, u.id_role, u.id_langue, u.notifications, u.actif, u.tentatives_echec, u.date_creation,
+                       r.nom AS role_nom, l.code AS langue_code
+                FROM utilisateur u
+                INNER JOIN role r ON u.id_role = r.id
+                INNER JOIN langue l ON u.id_langue = l.id
+                WHERE u.id = :id
+                LIMIT 1';
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        $stmt->execute();
+
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row !== false ? $row : null;
+    }
+
+    public function create(string $nom, string $email, string $motDePasse, int $idRole, int $idLangue, int $notifications, int $actif): int
+    {
+        $sql = 'INSERT INTO utilisateur (nom, email, mot_de_passe, id_role, id_langue, notifications, actif)
+                VALUES (:nom, :email, :mot_de_passe, :id_role, :id_langue, :notifications, :actif)';
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->bindValue(':nom', $nom, PDO::PARAM_STR);
+        $stmt->bindValue(':email', $email, PDO::PARAM_STR);
+        $stmt->bindValue(':mot_de_passe', password_hash($motDePasse, PASSWORD_DEFAULT), PDO::PARAM_STR);
+        $stmt->bindValue(':id_role', $idRole, PDO::PARAM_INT);
+        $stmt->bindValue(':id_langue', $idLangue, PDO::PARAM_INT);
+        $stmt->bindValue(':notifications', $notifications, PDO::PARAM_INT);
+        $stmt->bindValue(':actif', $actif, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return (int) $this->db->lastInsertId();
+    }
+
+    public function update(int $id, string $nom, string $email, ?string $motDePasse, int $idRole, int $idLangue, int $notifications, int $actif): bool
+    {
+        if ($motDePasse !== null && $motDePasse !== '') {
+            $sql = 'UPDATE utilisateur
+                    SET nom = :nom, email = :email, mot_de_passe = :mot_de_passe, id_role = :id_role, id_langue = :id_langue, notifications = :notifications, actif = :actif
+                    WHERE id = :id';
+        } else {
+            $sql = 'UPDATE utilisateur
+                    SET nom = :nom, email = :email, id_role = :id_role, id_langue = :id_langue, notifications = :notifications, actif = :actif
+                    WHERE id = :id';
+        }
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->bindValue(':nom', $nom, PDO::PARAM_STR);
+        $stmt->bindValue(':email', $email, PDO::PARAM_STR);
+        if ($motDePasse !== null && $motDePasse !== '') {
+            $stmt->bindValue(':mot_de_passe', password_hash($motDePasse, PASSWORD_DEFAULT), PDO::PARAM_STR);
+        }
+        $stmt->bindValue(':id_role', $idRole, PDO::PARAM_INT);
+        $stmt->bindValue(':id_langue', $idLangue, PDO::PARAM_INT);
+        $stmt->bindValue(':notifications', $notifications, PDO::PARAM_INT);
+        $stmt->bindValue(':actif', $actif, PDO::PARAM_INT);
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+
+        return $stmt->execute();
+    }
+
+    public function delete(int $id): bool
+    {
+        $stmt = $this->db->prepare('DELETE FROM utilisateur WHERE id = :id');
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+
+        return $stmt->execute();
+    }
+
+    /**
+     * @param array<string, mixed> $input
+     * @return array{0: array{nom: string, email: string, mot_de_passe: string, id_role: int, id_langue: int, notifications: int, actif: int}, 1: array<string, string>}
+     */
+    public function validateInput(array $input, bool $isCreate = true, ?int $excludeId = null): array
+    {
+        $nom = trim((string) ($input['nom'] ?? ''));
+        $email = trim((string) ($input['email'] ?? ''));
+        $motDePasse = (string) ($input['mot_de_passe'] ?? '');
+        $idRole = (int) filter_var($input['id_role'] ?? '', FILTER_VALIDATE_INT);
+        $idLangue = (int) filter_var($input['id_langue'] ?? '', FILTER_VALIDATE_INT);
+        $notifications = isset($input['notifications']) && (string) $input['notifications'] === '1' ? 1 : 0;
+        $actif = isset($input['actif']) && (string) $input['actif'] === '1' ? 1 : 0;
+
+        $errors = [];
+
+        if ($nom === '') {
+            $errors['nom'] = 'Le nom est obligatoire.';
+        } elseif (mb_strlen($nom) > 255) {
+            $errors['nom'] = 'Le nom ne doit pas dépasser 255 caractères.';
+        }
+
+        if ($email === '') {
+            $errors['email'] = "L'email est obligatoire.";
+        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $errors['email'] = "L'email n'est pas valide.";
+        } elseif (mb_strlen($email) > 255) {
+            $errors['email'] = "L'email ne doit pas dépasser 255 caractères.";
+        } else {
+            $sql = 'SELECT id FROM utilisateur WHERE email = :email';
+            if ($excludeId !== null) {
+                $sql .= ' AND id != :id';
+            }
+            $stmt = $this->db->prepare($sql . ' LIMIT 1');
+            $stmt->bindValue(':email', $email, PDO::PARAM_STR);
+            if ($excludeId !== null) {
+                $stmt->bindValue(':id', $excludeId, PDO::PARAM_INT);
+            }
+            $stmt->execute();
+            if ($stmt->fetch() !== false) {
+                $errors['email'] = 'Cet email est déjà utilisé.';
+            }
+        }
+
+        if ($isCreate && $motDePasse === '') {
+            $errors['mot_de_passe'] = 'Le mot de passe est obligatoire.';
+        } elseif ($motDePasse !== '' && mb_strlen($motDePasse) < 6) {
+            $errors['mot_de_passe'] = 'Le mot de passe doit contenir au moins 6 caractères.';
+        }
+
+        $roleModel = new RoleModel($this->db);
+        if ($idRole <= 0 || $roleModel->getById($idRole) === null) {
+            $errors['id_role'] = 'Veuillez sélectionner un rôle valide.';
+        }
+
+        $langueModel = new LangueModel($this->db);
+        if ($idLangue <= 0 || $langueModel->getById($idLangue) === null) {
+            $errors['id_langue'] = 'Veuillez sélectionner une langue valide.';
+        }
+
+        return [
+            [
+                'nom' => $nom,
+                'email' => $email,
+                'mot_de_passe' => $motDePasse,
+                'id_role' => $idRole,
+                'id_langue' => $idLangue,
+                'notifications' => $notifications,
+                'actif' => $actif,
+            ],
+            $errors,
+        ];
+    }
+}
