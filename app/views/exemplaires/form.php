@@ -3,10 +3,11 @@ $pageTitle = "BokyHub - Exemplaires";
 require __DIR__ . "/../partials/header.php";
 ?>
 <p><a href="/exemplaires">&laquo; Retour à la liste</a></p>
+<div class="bh-card bh-crud-form p-4">
     <h1><?= $mode === 'edit' ? 'Modifier un exemplaire' : 'Créer un exemplaire' ?></h1>
 
     <?php if (!empty($errors)): ?>
-        <ul style="color: red;">
+        <ul class="alert alert-danger">
             <?php foreach ($errors as $error): ?>
                 <li><?= htmlspecialchars((string) $error, ENT_QUOTES, 'UTF-8') ?></li>
             <?php endforeach; ?>
@@ -25,11 +26,11 @@ require __DIR__ . "/../partials/header.php";
                 <?php endforeach; ?>
             </select>
         </div>
-        <div style="margin-top: 8px;">
+        <div>
             <label for="code">Code :</label>
             <input type="text" id="code" name="code" value="<?= htmlspecialchars((string) ($formData['code'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required>
         </div>
-        <div style="margin-top: 8px;">
+        <div>
             <label for="id_etat">État :</label>
             <select id="id_etat" name="id_etat" required>
                 <option value="">-- Sélectionner --</option>
@@ -40,9 +41,10 @@ require __DIR__ . "/../partials/header.php";
                 <?php endforeach; ?>
             </select>
         </div>
-        <div style="margin-top: 10px;">
+        <div class="d-flex gap-2">
             <button type="submit" class="btn btn-bh-primary"><?= $mode === 'edit' ? 'Enregistrer' : 'Créer' ?></button>
             <a href="/exemplaires">Annuler</a>
         </div>
     </form>
+</div>
 <?php require __DIR__ . "/../partials/footer.php"; ?>

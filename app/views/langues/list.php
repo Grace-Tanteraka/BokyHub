@@ -8,7 +8,11 @@ require __DIR__ . "/../partials/header.php";
 </div>
 
     <?php if (empty($langues)): ?>
-        <p>Aucune langue trouvée.</p>
+        <div class="bh-empty-state">
+            <div class="bh-empty-icon"><i class="fa-solid fa-box-open" aria-hidden="true"></i></div>
+            <p class="mb-3">Aucune langue enregistrée pour le moment.</p>
+            <a href="/langues/creer" class="btn btn-bh-primary">Ajouter une langue</a>
+        </div>
     <?php else: ?>
         <div class="bh-card overflow-hidden"><div class="table-responsive"><table class="table table-hover align-middle mb-0 bh-table">
             <thead>

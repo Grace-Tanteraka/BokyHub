@@ -3,7 +3,7 @@ $pageTitle = "BokyHub - " . ($mode === "edit" ? "Modifier" : "Créer");
 require __DIR__ . "/../partials/header.php";
 ?>
 <p class="mb-3"><a href="/roles" class="text-decoration-none"><i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i> Retour à la liste</a></p>
-<div class="bh-card p-4">
+<div class="bh-card bh-crud-form p-4">
     <h1 class="mb-4"><?= $mode === "edit" ? "Modifier" : "Créer" ?></h1>
     <?php if (!empty($errors)): ?>
         <div class="alert alert-danger d-flex align-items-center" role="alert"><i class="fa-solid fa-circle-xmark me-2" aria-hidden="true"></i><span>Veuillez corriger les erreurs ci-dessous.</span></div>

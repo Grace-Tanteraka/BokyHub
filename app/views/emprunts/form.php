@@ -3,10 +3,11 @@ $pageTitle = "BokyHub - Emprunts";
 require __DIR__ . "/../partials/header.php";
 ?>
 <p><a href="/emprunts">&laquo; Retour à la liste</a></p>
+<div class="bh-card bh-crud-form p-4">
     <h1><?= $mode === 'edit' ? 'Modifier un emprunt' : 'Créer un emprunt' ?></h1>
 
     <?php if (!empty($errors)): ?>
-        <ul style="color: red;">
+        <ul class="alert alert-danger">
             <?php foreach ($errors as $error): ?>
                 <li><?= htmlspecialchars((string) $error, ENT_QUOTES, 'UTF-8') ?></li>
             <?php endforeach; ?>
@@ -25,7 +26,7 @@ require __DIR__ . "/../partials/header.php";
                 <?php endforeach; ?>
             </select>
         </div>
-        <div style="margin-top: 8px;">
+        <div>
             <label for="id_utilisateur">Utilisateur :</label>
             <select id="id_utilisateur" name="id_utilisateur" required>
                 <option value="">-- Sélectionner --</option>
@@ -36,21 +37,22 @@ require __DIR__ . "/../partials/header.php";
                 <?php endforeach; ?>
             </select>
         </div>
-        <div style="margin-top: 8px;">
+        <div>
             <label for="date_emprunt">Date d'emprunt :</label>
             <input type="date" id="date_emprunt" name="date_emprunt" value="<?= htmlspecialchars((string) ($formData['date_emprunt'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required>
         </div>
-        <div style="margin-top: 8px;">
+        <div>
             <label for="date_retour_prevue">Date de retour prévue :</label>
             <input type="date" id="date_retour_prevue" name="date_retour_prevue" value="<?= htmlspecialchars((string) ($formData['date_retour_prevue'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required>
         </div>
-        <div style="margin-top: 8px;">
+        <div>
             <label for="date_retour_reelle">Date de retour réelle :</label>
             <input type="date" id="date_retour_reelle" name="date_retour_reelle" value="<?= htmlspecialchars((string) ($formData['date_retour_reelle'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
         </div>
-        <div style="margin-top: 10px;">
+        <div class="d-flex gap-2">
             <button type="submit" class="btn btn-bh-primary"><?= $mode === 'edit' ? 'Enregistrer' : 'Créer' ?></button>
             <a href="/emprunts">Annuler</a>
         </div>
     </form>
+</div>
 <?php require __DIR__ . "/../partials/footer.php"; ?>

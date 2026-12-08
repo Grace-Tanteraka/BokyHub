@@ -8,7 +8,11 @@ require __DIR__ . "/../partials/header.php";
 </div>
 
     <?php if (empty($exemplaires)): ?>
-        <p>Aucun exemplaire trouvé.</p>
+        <div class="bh-empty-state">
+            <div class="bh-empty-icon"><i class="fa-solid fa-box-open" aria-hidden="true"></i></div>
+            <p class="mb-3">Aucun exemplaire enregistré pour le moment.</p>
+            <a href="/exemplaires/creer" class="btn btn-bh-primary">Ajouter un exemplaire</a>
+        </div>
     <?php else: ?>
         <div class="bh-card overflow-hidden"><div class="table-responsive"><table class="table table-hover align-middle mb-0 bh-table">
             <thead>

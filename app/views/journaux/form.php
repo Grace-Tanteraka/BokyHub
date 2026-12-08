@@ -3,10 +3,11 @@ $pageTitle = "BokyHub - Journaux";
 require __DIR__ . "/../partials/header.php";
 ?>
 <p><a href="/journaux">&laquo; Retour à la liste</a></p>
+<div class="bh-card bh-crud-form p-4">
     <h1><?= $mode === 'edit' ? 'Modifier une entrée' : 'Créer une entrée' ?></h1>
 
     <?php if (!empty($errors)): ?>
-        <ul style="color: red;">
+        <ul class="alert alert-danger">
             <?php foreach ($errors as $error): ?>
                 <li><?= htmlspecialchars((string) $error, ENT_QUOTES, 'UTF-8') ?></li>
             <?php endforeach; ?>
@@ -25,17 +26,18 @@ require __DIR__ . "/../partials/header.php";
                 <?php endforeach; ?>
             </select>
         </div>
-        <div style="margin-top: 8px;">
+        <div>
             <label for="action">Action :</label>
             <input type="text" id="action" name="action" value="<?= htmlspecialchars((string) ($formData['action'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required>
         </div>
-        <div style="margin-top: 8px;">
+        <div>
             <label for="cible">Cible :</label>
             <input type="text" id="cible" name="cible" value="<?= htmlspecialchars((string) ($formData['cible'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required>
         </div>
-        <div style="margin-top: 10px;">
+        <div class="d-flex gap-2">
             <button type="submit" class="btn btn-bh-primary"><?= $mode === 'edit' ? 'Enregistrer' : 'Créer' ?></button>
             <a href="/journaux">Annuler</a>
         </div>
     </form>
+</div>
 <?php require __DIR__ . "/../partials/footer.php"; ?>
