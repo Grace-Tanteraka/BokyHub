@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= Html::e($titre) ?> · BokyHub</title>
-    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/assets/css/bokyhub.css">
 </head>
 <body>
 <header class="entete"><a href="/" class="logo">BokyHub</a></header>
