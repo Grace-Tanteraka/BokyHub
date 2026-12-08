@@ -174,7 +174,7 @@ class UtilisateurController
             $data['actif']
         );
 
-        $this->app->redirect('/utilisateurs/' . Id . '?success=Utilisateur+modifi%C3%A9+avec+succ%C3%A8s.');
+        $this->app->redirect('/utilisateurs/' . $utilisateurId . '?success=Utilisateur+modifi%C3%A9+avec+succ%C3%A8s.');
     }
 
     public function deleteUtilisateur($id = null): void

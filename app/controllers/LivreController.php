@@ -167,7 +167,7 @@ class LivreController
             $data['id_categorie']
         );
 
-        $this->app->redirect('/livres/' . Id . '?success=Livre+modifi%C3%A9+avec+succ%C3%A8s.');
+        $this->app->redirect('/livres/' . $livreId . '?success=Livre+modifi%C3%A9+avec+succ%C3%A8s.');
     }
 
     /**

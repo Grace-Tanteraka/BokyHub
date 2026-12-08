@@ -113,7 +113,7 @@ class CategorieController
         }
 
         $this->categorieModel->update($categorieId, $data['nom']);
-        $this->app->redirect('/categories/' . Id . '?success=Cat%C3%A9gorie+modifi%C3%A9e+avec+succ%C3%A8s.');
+        $this->app->redirect('/categories/' . $categorieId . '?success=Cat%C3%A9gorie+modifi%C3%A9e+avec+succ%C3%A8s.');
     }
 
     public function deleteCategorie($id = null): void

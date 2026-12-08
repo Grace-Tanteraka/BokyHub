@@ -122,7 +122,7 @@ class LangueController
         }
 
         $this->langueModel->update($langueId, $data['code'], $data['libelle']);
-        $this->app->redirect('/langues/' . Id . '?success=Langue+modifi%C3%A9e+avec+succ%C3%A8s.');
+        $this->app->redirect('/langues/' . $langueId . '?success=Langue+modifi%C3%A9e+avec+succ%C3%A8s.');
     }
 
     public function deleteLangue($id = null): void

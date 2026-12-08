@@ -166,7 +166,7 @@ class EmpruntController
             $data['date_retour_reelle']
         );
 
-        $this->app->redirect('/emprunts/' . Id . '?success=Emprunt+modifi%C3%A9+avec+succ%C3%A8s.');
+        $this->app->redirect('/emprunts/' . $empruntId . '?success=Emprunt+modifi%C3%A9+avec+succ%C3%A8s.');
     }
 
     public function deleteEmprunt($id = null): void

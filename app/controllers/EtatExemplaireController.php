@@ -113,7 +113,7 @@ class EtatExemplaireController
         }
 
         $this->etatModel->update($etatId, $data['nom']);
-        $this->app->redirect('/etats-exemplaires/' . Id . '?success=%C3%89tat+modifi%C3%A9+avec+succ%C3%A8s.');
+        $this->app->redirect('/etats-exemplaires/' . $etatId . '?success=%C3%89tat+modifi%C3%A9+avec+succ%C3%A8s.');
     }
 
     public function deleteEtat($id = null): void

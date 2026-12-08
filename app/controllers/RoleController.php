@@ -113,7 +113,7 @@ class RoleController
         }
 
         $this->roleModel->update($roleId, $data['nom']);
-        $this->app->redirect('/roles/' . Id . '?success=R%C3%B4le+modifi%C3%A9+avec+succ%C3%A8s.');
+        $this->app->redirect('/roles/' . $roleId . '?success=R%C3%B4le+modifi%C3%A9+avec+succ%C3%A8s.');
     }
 
     public function deleteRole($id = null): void

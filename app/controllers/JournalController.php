@@ -147,7 +147,7 @@ class JournalController
             $data['cible']
         );
 
-        $this->app->redirect('/journaux/' . Id . '?success=Entr%C3%A9e+modifi%C3%A9e+avec+succ%C3%A8s.');
+        $this->app->redirect('/journaux/' . $journalId . '?success=Entr%C3%A9e+modifi%C3%A9e+avec+succ%C3%A8s.');
     }
 
     public function deleteJournal($id = null): void
