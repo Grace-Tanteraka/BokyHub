@@ -71,8 +71,6 @@ $router->group('', function (Router $router) use ($app, $commun) {
 
         $router->get('/emprunts/@id/modifier',  [EmpruntController::class, 'editEmprunt']);
         $router->post('/emprunts/@id/modifier', [EmpruntController::class, 'updateEmprunt']);
-        $router->get('/emprunts/@id/supprimer', [EmpruntController::class, 'deleteEmprunt']);
-        $router->post('/emprunts/@id/supprimer',[EmpruntController::class, 'confirmDeleteEmprunt']);
         $router->post('/emprunts/@id/statut', [EmpruntController::class, 'changeStatus']);
         $router->post('/emprunts/@id/retour', [EmpruntController::class, 'recordReturn']);
     }, [new RoleMiddleware($app, RoleModel::PERSONNEL)]);
@@ -82,7 +80,7 @@ $router->group('', function (Router $router) use ($app, $commun) {
     // Gestion des ressources de la bibliothèque
     $router->group('', function (Router $router) {
         $router->get('/tableau-de-bord', [PageController::class, 'tableauDeBord']);
-        $router->get('/corbeille',       [PageController::class, 'corbeille']);
+        $router->get('/corbeille',       [LivreController::class, 'listCorbeille']);
 
         // Catégories
         $router->get('/categories',               [CategorieController::class, 'listCategories']);
@@ -91,8 +89,6 @@ $router->group('', function (Router $router) use ($app, $commun) {
         $router->get('/categories/@id',           [CategorieController::class, 'showCategorie']);
         $router->get('/categories/@id/modifier',  [CategorieController::class, 'editCategorie']);
         $router->post('/categories/@id/modifier', [CategorieController::class, 'updateCategorie']);
-        $router->get('/categories/@id/supprimer', [CategorieController::class, 'deleteCategorie']);
-        $router->post('/categories/@id/supprimer',[CategorieController::class, 'confirmDeleteCategorie']);
 
         // États d'exemplaire
         $router->get('/etats-exemplaires',               [EtatExemplaireController::class, 'listEtats']);
@@ -101,8 +97,6 @@ $router->group('', function (Router $router) use ($app, $commun) {
         $router->get('/etats-exemplaires/@id',           [EtatExemplaireController::class, 'showEtat']);
         $router->get('/etats-exemplaires/@id/modifier',  [EtatExemplaireController::class, 'editEtat']);
         $router->post('/etats-exemplaires/@id/modifier', [EtatExemplaireController::class, 'updateEtat']);
-        $router->get('/etats-exemplaires/@id/supprimer', [EtatExemplaireController::class, 'deleteEtat']);
-        $router->post('/etats-exemplaires/@id/supprimer',[EtatExemplaireController::class, 'confirmDeleteEtat']);
 
         // Exemplaires
         $router->get('/exemplaires',               [ExemplaireController::class, 'listExemplaires']);
@@ -111,8 +105,6 @@ $router->group('', function (Router $router) use ($app, $commun) {
         $router->get('/exemplaires/@id',           [ExemplaireController::class, 'showExemplaire']);
         $router->get('/exemplaires/@id/modifier',  [ExemplaireController::class, 'editExemplaire']);
         $router->post('/exemplaires/@id/modifier', [ExemplaireController::class, 'updateExemplaire']);
-        $router->get('/exemplaires/@id/supprimer', [ExemplaireController::class, 'deleteExemplaire']);
-        $router->post('/exemplaires/@id/supprimer',[ExemplaireController::class, 'confirmDeleteExemplaire']);
 
         // Langues
         $router->get('/langues',               [LangueController::class, 'listLangues']);
@@ -121,12 +113,29 @@ $router->group('', function (Router $router) use ($app, $commun) {
         $router->get('/langues/@id',           [LangueController::class, 'showLangue']);
         $router->get('/langues/@id/modifier',  [LangueController::class, 'editLangue']);
         $router->post('/langues/@id/modifier', [LangueController::class, 'updateLangue']);
-        $router->get('/langues/@id/supprimer', [LangueController::class, 'deleteLangue']);
-        $router->post('/langues/@id/supprimer',[LangueController::class, 'confirmDeleteLangue']);
     }, [new RoleMiddleware($app, RoleModel::PERSONNEL)]);
 
     // Admin seulement
     $router->group('', function (Router $router) {
+        // Toute suppression physique est réservée à l'administrateur.
+        $router->get('/corbeille/livres/@id/supprimer-definitivement', [LivreController::class, 'deleteLivrePermanently']);
+        $router->post('/corbeille/livres/@id/supprimer-definitivement', [LivreController::class, 'confirmDeleteLivrePermanently']);
+
+        $router->get('/emprunts/@id/supprimer', [EmpruntController::class, 'deleteEmprunt']);
+        $router->post('/emprunts/@id/supprimer', [EmpruntController::class, 'confirmDeleteEmprunt']);
+
+        $router->get('/categories/@id/supprimer', [CategorieController::class, 'deleteCategorie']);
+        $router->post('/categories/@id/supprimer', [CategorieController::class, 'confirmDeleteCategorie']);
+
+        $router->get('/etats-exemplaires/@id/supprimer', [EtatExemplaireController::class, 'deleteEtat']);
+        $router->post('/etats-exemplaires/@id/supprimer', [EtatExemplaireController::class, 'confirmDeleteEtat']);
+
+        $router->get('/exemplaires/@id/supprimer', [ExemplaireController::class, 'deleteExemplaire']);
+        $router->post('/exemplaires/@id/supprimer', [ExemplaireController::class, 'confirmDeleteExemplaire']);
+
+        $router->get('/langues/@id/supprimer', [LangueController::class, 'deleteLangue']);
+        $router->post('/langues/@id/supprimer', [LangueController::class, 'confirmDeleteLangue']);
+
         $router->get('/utilisateurs',               [UtilisateurController::class, 'listUtilisateurs']);
         $router->get('/utilisateurs/creer',         [UtilisateurController::class, 'creerUtilisateur']);
         $router->post('/utilisateurs/creer',        [UtilisateurController::class, 'storeUtilisateur']);
