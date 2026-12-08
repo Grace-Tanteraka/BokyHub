@@ -22,21 +22,71 @@ class LivreController
         $this->categorieModel = new CategorieModel($app->db());
     }
 
-    public function listLivres($page = 1, $limit = 10)
+    /**
+     * Liste des livres avec recherche, filtres, tri et pagination.
+     * Tout vient de l'adresse (GET), par exemple :
+     * /livres?q=dune&categorie=2&statut=disponible&tri=titre&ordre=asc&page=2
+     */
+    public function listLivres(): void
     {
-        $page = max(1, (int) $page);
-        $limit = max(1, (int) $limit);
-        $offset = ($page - 1) * $limit;
+        $limit = 10;
+        $requete = $this->app->request()->query->getData();
+        $requete = is_array($requete) ? $requete : [];
 
-        $livres = $this->livreModel->getPaginated($limit, $offset);
-        $totalLivres = $this->livreModel->countAll();
-        $totalPages = ceil($totalLivres / $limit);
+        // 1. Lecture et validation des paramètres (on ne fait jamais confiance à l'adresse)
+        $anneeMax = (int) date('Y');
+        $entierOuNull = static function ($valeur, int $min, int $max): ?int {
+            $nombre = filter_var($valeur, FILTER_VALIDATE_INT, ['options' => ['min_range' => $min, 'max_range' => $max]]);
+            return $nombre === false ? null : (int) $nombre;
+        };
 
-        // Render the view with the list of livres and pagination info
+        $criteres = [
+            'q'            => mb_substr(trim((string) ($requete['q'] ?? '')), 0, 100),
+            'id_categorie' => $entierOuNull($requete['categorie'] ?? null, 1, PHP_INT_MAX),
+            'statut'       => in_array($requete['statut'] ?? '', ['disponible', 'indisponible'], true) ? $requete['statut'] : '',
+            'annee_min'    => $entierOuNull($requete['annee_min'] ?? null, 1000, $anneeMax),
+            'annee_max'    => $entierOuNull($requete['annee_max'] ?? null, 1000, $anneeMax),
+        ];
+
+        // Bornes inversées : on les remet dans l'ordre plutôt que d'afficher une liste vide
+        if ($criteres['annee_min'] !== null && $criteres['annee_max'] !== null && $criteres['annee_min'] > $criteres['annee_max']) {
+            [$criteres['annee_min'], $criteres['annee_max']] = [$criteres['annee_max'], $criteres['annee_min']];
+        }
+
+        $tri = in_array($requete['tri'] ?? '', ['titre', 'auteur', 'annee', 'categorie'], true) ? $requete['tri'] : '';
+        $ordre = ($requete['ordre'] ?? '') === 'desc' ? 'desc' : 'asc';
+
+        // 2. Requêtes SQL : le total d'abord, pour borner la page demandée
+        $total = $this->livreModel->countSearch($criteres);
+        $totalPages = max(1, (int) ceil($total / $limit));
+        $page = min(max(1, (int) ($requete['page'] ?? 1)), $totalPages);
+
+        $livres = $this->livreModel->search($criteres, $tri, $ordre, $limit, ($page - 1) * $limit);
+
+        // 3. Paramètres à conserver dans les liens (tri, pagination) et dans le formulaire
+        $params = [
+            'q'         => $criteres['q'],
+            'categorie' => $criteres['id_categorie'],
+            'statut'    => $criteres['statut'],
+            'annee_min' => $criteres['annee_min'],
+            'annee_max' => $criteres['annee_max'],
+            'tri'       => $tri,
+            'ordre'     => $tri !== '' ? $ordre : '',
+        ];
+        $filtresActifs = ($criteres['q'] !== '' || $criteres['id_categorie'] !== null || $criteres['statut'] !== ''
+            || $criteres['annee_min'] !== null || $criteres['annee_max'] !== null);
+
         $this->app->render(RoleView::path('livres/list'), [
-            'livres' => $livres,
-            'currentPage' => $page,
-            'totalPages' => $totalPages,
+            'livres'        => $livres,
+            'total'         => $total,
+            'currentPage'   => $page,
+            'totalPages'    => $totalPages,
+            'categories'    => $this->categorieModel->getCategories(),
+            'filtres'       => $criteres,
+            'params'        => $params,
+            'tri'           => $tri,
+            'ordre'         => $ordre,
+            'filtresActifs' => $filtresActifs,
         ]);
     }
 
