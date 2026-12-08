@@ -874,6 +874,64 @@ a:hover {
   font-size: clamp(2rem, 5vw, 2.7rem);
 }
 
+.comptes-test {
+  margin-top: 2rem;
+  padding: 1.1rem;
+  border: 1px solid var(--ligne);
+  border-radius: 12px;
+  background: var(--fond-doux);
+}
+
+.comptes-test h2 {
+  margin-bottom: 0.35rem;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.comptes-test > p {
+  margin-bottom: 0.9rem;
+  color: var(--doux);
+  font-size: 0.9rem;
+}
+
+.comptes-test-actions {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.compte-test {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--ligne);
+  border-radius: 8px;
+  background: var(--blanc);
+  color: var(--encre);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.compte-test:hover,
+.compte-test:focus-visible {
+  border-color: var(--vert);
+  background: #fafffb;
+}
+
+.compte-test span {
+  font-weight: 700;
+}
+
+.compte-test small {
+  color: var(--doux);
+  font-size: 0.8rem;
+}
+
 .fil-ariane {
   font-size: 0.95rem;
   color: var(--doux);
