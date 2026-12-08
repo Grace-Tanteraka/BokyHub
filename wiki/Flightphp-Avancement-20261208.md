@@ -36,7 +36,7 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Produits et catégories | À faire | … |
+| 1 | Produits et catégories | En cours | … |
 | 2 | Commandes et lignes de commande | À faire | … |
 | 3 | Tri, recherche et filtres | À faire | … |
 | 4 | Formulaires complets | À faire | … |
@@ -53,9 +53,9 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Category` et `Product` ajoutées au schéma | [ ] | … | … |
-| Liste des produits avec leur catégorie | [ ] | … | … |
-| Détail d'un produit | [ ] | … | … |
+| Tables `Category` et `Product` ajoutées au schéma | [x] | 07/12/2026 | ETU 1 |
+| Liste des produits avec leur catégorie | [x] | 07/12/2026 | ETU 2 |
+| Détail d'un produit | [x] | 08/12/2026 | ETU 2 |
 | Création et modification d'un produit (prix, stock, catégorie) | [ ] | … | … |
 | Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | … | … |
 

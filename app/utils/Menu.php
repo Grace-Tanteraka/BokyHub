@@ -18,15 +18,27 @@ class Menu
             return $items;
         }
 
+        if (!in_array($role, [RoleModel::LECTEUR, RoleModel::GESTIONNAIRE, RoleModel::ADMIN], true)) {
+            return $items;
+        }
+
+        $items[] = ['Livres', '/livres', 'Consulter et gérer les livres du catalogue.'];
+
         if (in_array($role, [RoleModel::LECTEUR, RoleModel::GESTIONNAIRE], true)) {
             $items[] = ['Emprunts', '/emprunts', 'Les emprunts en cours et leurs dates de retour.'];
         }
         if (in_array($role, RoleModel::PERSONNEL, true)) {
             $items[] = ['Tableau de bord', '/tableau-de-bord', 'Les retards et l\'activité de la bibliothèque.'];
             $items[] = ['Corbeille', '/corbeille', 'Les livres supprimés, que l\'on peut restaurer.'];
+            $items[] = ['Catégories', '/categories', 'Organiser les livres par catégorie.'];
+            $items[] = ['États des exemplaires', '/etats-exemplaires', 'Gérer les états disponibles pour les exemplaires.'];
+            $items[] = ['Exemplaires', '/exemplaires', 'Gérer les copies physiques des livres.'];
+            $items[] = ['Langues', '/langues', 'Gérer les langues des livres.'];
         }
         if ($role === RoleModel::ADMIN) {
             $items[] = ['Utilisateurs', '/utilisateurs', 'Les comptes et leurs rôles.'];
+            $items[] = ['Rôles', '/roles', 'Gérer les rôles et les permissions des comptes.'];
+            $items[] = ['Journaux', '/journaux', 'Consulter le journal des actions.'];
         }
         return $items;
     }

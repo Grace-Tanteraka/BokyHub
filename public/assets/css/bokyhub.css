@@ -107,6 +107,9 @@ a {
 .navbar-collapse {
   display: flex;
   flex-grow: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1rem;
 }
 
 .navbar-nav {
@@ -115,23 +118,72 @@ a {
   padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 0.75rem;
+  flex: 1 1 720px;
+  gap: 0.25rem 0.35rem;
 }
 
 .nav-link {
   text-decoration: none;
   color: var(--bh-text);
   font-weight: 500;
-  font-size: 0.92rem;
-  padding: 0.35rem 0.55rem;
+  font-size: 0.86rem;
+  padding: 0.42rem 0.62rem;
   border-radius: 6px;
   display: inline-flex;
   align-items: center;
+  white-space: nowrap;
+}
+
+.bh-navbar .navbar-nav .nav-link.active {
+  color: var(--bh-primary);
+  background: var(--bh-surface-alt);
 }
 
 .nav-link:hover {
   background-color: var(--bh-surface-alt);
   color: var(--bh-primary);
+}
+
+.bh-navbar .compte {
+  flex: 0 0 auto;
+  gap: 0.35rem;
+  margin-left: auto;
+}
+
+@media (max-width: 900px) {
+  .navbar-nav {
+    flex-basis: 100%;
+  }
+
+  .bh-navbar .compte {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 520px) {
+  .navbar-collapse {
+    align-items: stretch;
+  }
+
+  .navbar-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.25rem;
+  }
+
+  .navbar-nav .nav-item,
+  .navbar-nav .nav-link {
+    width: 100%;
+  }
+
+  .navbar-nav .nav-link {
+    white-space: normal;
+  }
+
+  .bh-navbar .compte {
+    width: 100%;
+    justify-content: flex-start;
+  }
 }
 
 /* Cards & Tables */
