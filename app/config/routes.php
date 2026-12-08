@@ -5,6 +5,7 @@ use app\controllers\AuthController;
 use app\controllers\CategorieController;
 use app\controllers\EmpruntController;
 use app\controllers\EtatExemplaireController;
+use app\controllers\ExemplaireController;
 use app\controllers\HomeController;
 use app\controllers\JournalController;
 use app\controllers\LangueController;

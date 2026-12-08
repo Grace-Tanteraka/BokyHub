@@ -154,7 +154,7 @@ class ExemplaireController
             $data['id_etat']
         );
 
-        $this->app->redirect('/exemplaires/' . Id . '?success=Exemplaire+modifi%C3%A9+avec+succ%C3%A8s.');
+        $this->app->redirect('/exemplaires/' . $id . '?success=Exemplaire+modifi%C3%A9+avec+succ%C3%A8s.');
     }
 
     public function deleteExemplaire($id = null): void
