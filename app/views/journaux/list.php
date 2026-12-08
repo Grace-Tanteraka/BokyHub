@@ -8,7 +8,11 @@ require __DIR__ . "/../partials/header.php";
 </div>
 
     <?php if (empty($journaux)): ?>
-        <p>Aucune entrée trouvée.</p>
+        <div class="bh-empty-state">
+            <div class="bh-empty-icon"><i class="fa-solid fa-box-open" aria-hidden="true"></i></div>
+            <p class="mb-3">Aucune entrée enregistrée pour le moment.</p>
+            <a href="/journaux/creer" class="btn btn-bh-primary">Créer une entrée</a>
+        </div>
     <?php else: ?>
         <div class="bh-card overflow-hidden"><div class="table-responsive"><table class="table table-hover align-middle mb-0 bh-table">
             <thead>

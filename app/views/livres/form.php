@@ -8,7 +8,7 @@ require __DIR__ . '/../partials/header.php';
     </a>
 </p>
 
-<div class="bh-card p-4">
+<div class="bh-card bh-crud-form p-4">
     <h1 class="mb-4"><?= $mode === 'edit' ? 'Modifier un livre' : 'Ajouter un livre' ?></h1>
 
     <?php if (!empty($errors)): ?>

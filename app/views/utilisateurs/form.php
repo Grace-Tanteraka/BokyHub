@@ -3,10 +3,11 @@ $pageTitle = "BokyHub - Utilisateurs";
 require __DIR__ . "/../partials/header.php";
 ?>
 <p><a href="/utilisateurs">&laquo; Retour à la liste</a></p>
+<div class="bh-card bh-crud-form p-4">
     <h1><?= $mode === 'edit' ? 'Modifier un utilisateur' : 'Créer un utilisateur' ?></h1>
 
     <?php if (!empty($errors)): ?>
-        <ul style="color: red;">
+        <ul class="alert alert-danger">
             <?php foreach ($errors as $error): ?>
                 <li><?= htmlspecialchars((string) $error, ENT_QUOTES, 'UTF-8') ?></li>
             <?php endforeach; ?>
@@ -18,15 +19,15 @@ require __DIR__ . "/../partials/header.php";
             <label for="nom">Nom :</label>
             <input type="text" id="nom" name="nom" value="<?= htmlspecialchars((string) ($formData['nom'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required>
         </div>
-        <div style="margin-top: 8px;">
+        <div>
             <label for="email">Email :</label>
             <input type="email" id="email" name="email" value="<?= htmlspecialchars((string) ($formData['email'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required>
         </div>
-        <div style="margin-top: 8px;">
+        <div>
             <label for="mot_de_passe">Mot de passe<?= $mode === 'edit' ? ' (laisser vide pour ne pas changer)' : '' ?> :</label>
             <input type="password" id="mot_de_passe" name="mot_de_passe" <?= $mode === 'create' ? 'required' : '' ?>>
         </div>
-        <div style="margin-top: 8px;">
+        <div>
             <label for="id_role">Rôle :</label>
             <select id="id_role" name="id_role" required>
                 <option value="">-- Sélectionner --</option>
@@ -37,7 +38,7 @@ require __DIR__ . "/../partials/header.php";
                 <?php endforeach; ?>
             </select>
         </div>
-        <div style="margin-top: 8px;">
+        <div>
             <label for="id_langue">Langue :</label>
             <select id="id_langue" name="id_langue" required>
                 <option value="">-- Sélectionner --</option>
@@ -48,15 +49,16 @@ require __DIR__ . "/../partials/header.php";
                 <?php endforeach; ?>
             </select>
         </div>
-        <div style="margin-top: 8px;">
+        <div>
             <label><input type="checkbox" name="notifications" value="1" <?= ($formData['notifications'] ?? '1') === '1' ? 'checked' : '' ?>> Notifications</label>
         </div>
         <div style="margin-top: 8px;">
             <label><input type="checkbox" name="actif" value="1" <?= ($formData['actif'] ?? '1') === '1' ? 'checked' : '' ?>> Actif</label>
         </div>
-        <div style="margin-top: 10px;">
+        <div class="d-flex gap-2">
             <button type="submit" class="btn btn-bh-primary"><?= $mode === 'edit' ? 'Enregistrer' : 'Créer' ?></button>
             <a href="/utilisateurs">Annuler</a>
         </div>
     </form>
+</div>
 <?php require __DIR__ . "/../partials/footer.php"; ?>
