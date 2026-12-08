@@ -48,3 +48,32 @@ document.querySelectorAll('.champ-mdp').forEach(function (bloc) {
     });
     bloc.appendChild(bouton);
 });
+
+// Recherche automatique : la liste se met à jour 400 ms après la dernière frappe
+// (le délai évite d'envoyer une requête à chaque lettre). Sans JavaScript,
+// le bouton « Rechercher » fonctionne toujours.
+document.querySelectorAll('form[data-recherche-auto]').forEach(function (form) {
+    var champRecherche = form.querySelector('input[name="q"]');
+    var minuteur = null;
+
+    if (champRecherche) {
+        champRecherche.addEventListener('input', function () {
+            clearTimeout(minuteur);
+            minuteur = setTimeout(function () { form.submit(); }, 400);
+        });
+
+        // Après le rechargement, on remet le curseur à la fin du texte tapé
+        if (new URLSearchParams(window.location.search).has('q') && champRecherche.value !== '') {
+            champRecherche.focus();
+            champRecherche.setSelectionRange(champRecherche.value.length, champRecherche.value.length);
+        }
+    }
+
+    // Les listes déroulantes et les années s'appliquent tout de suite
+    form.querySelectorAll('select').forEach(function (liste) {
+        liste.addEventListener('change', function () { form.submit(); });
+    });
+    form.querySelectorAll('input[type="number"]').forEach(function (champ) {
+        champ.addEventListener('change', function () { form.submit(); });
+    });
+});

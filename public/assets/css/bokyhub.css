@@ -1200,3 +1200,285 @@ a:hover {
     width: 100%;
   }
 }
+/* ============================================================
+   Liste des livres : recherche, filtres, tri, pagination
+   ============================================================ */
+
+/* Barre de recherche et de filtres */
+.bh-filtres {
+    padding: 1.1rem 1.25rem 1.25rem;
+    margin-bottom: 1.25rem;
+    border-top: 3px solid var(--bh-primary);
+}
+
+.bh-filtres-grille {
+    display: grid;
+    grid-template-columns: 2.2fr 1fr 1fr 0.8fr 0.8fr;
+    gap: 1rem;
+    align-items: end;
+}
+
+.bh-champ-filtre label {
+    display: block;
+    margin-bottom: 0.3rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--bh-text-muted);
+}
+
+.bh-filtres .form-control,
+.bh-filtres .form-select {
+    height: 2.6rem;
+    background-color: var(--bh-surface);
+    border: 1px solid var(--bh-border);
+    border-radius: 8px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.bh-filtres .form-control:hover,
+.bh-filtres .form-select:hover {
+    border-color: #c9c3b6;
+}
+
+.bh-filtres .form-control:focus,
+.bh-filtres .form-select:focus {
+    outline: none;
+    border-color: var(--bh-primary);
+    box-shadow: 0 0 0 3px rgba(30, 77, 59, 0.15);
+}
+
+/* Liste déroulante avec flèche dessinée (sans image externe) */
+.bh-filtres .form-select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 2.25rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%235C6660' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.85rem center;
+    cursor: pointer;
+}
+
+/* Champ de recherche : loupe à gauche, bouton « effacer » à droite */
+.bh-recherche {
+    position: relative;
+}
+
+.bh-recherche .bh-recherche-icone {
+    position: absolute;
+    top: 50%;
+    left: 0.85rem;
+    width: 18px;
+    height: 18px;
+    transform: translateY(-50%);
+    color: var(--bh-text-muted);
+    pointer-events: none;
+}
+
+.bh-recherche .form-control {
+    padding-left: 2.6rem;
+    padding-right: 2.4rem;
+}
+
+.bh-recherche .form-control::placeholder {
+    color: #9a9f98;
+}
+
+.bh-recherche:focus-within .bh-recherche-icone {
+    color: var(--bh-primary);
+}
+
+/* Retire la croix native des navigateurs : on a la nôtre */
+.bh-recherche input[type="search"]::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.bh-recherche-effacer {
+    position: absolute;
+    top: 50%;
+    right: 0.45rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.7rem;
+    height: 1.7rem;
+    transform: translateY(-50%);
+    border-radius: 50%;
+    color: var(--bh-text-muted);
+    text-decoration: none;
+}
+
+.bh-recherche-effacer:hover {
+    background: var(--bh-surface-alt);
+    color: var(--bh-danger);
+}
+
+.bh-recherche-effacer svg {
+    width: 14px;
+    height: 14px;
+}
+
+/* Ligne d'actions sous les filtres */
+.bh-filtres-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 1rem;
+}
+
+.bh-filtres-actions .btn svg {
+    width: 16px;
+    height: 16px;
+    margin-right: 0.4rem;
+}
+
+/* Compteur de résultats */
+.bh-resultat {
+    margin: 0 0 0.6rem;
+    font-size: 0.9rem;
+    color: var(--bh-text-muted);
+}
+
+.bh-resultat strong {
+    color: var(--bh-text);
+}
+
+/* Colonnes triables : flèches haut/bas, celle du sens actif est colorée */
+.bh-table thead th .bh-tri {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.bh-table thead th .bh-tri:hover {
+    color: var(--bh-primary);
+}
+
+.bh-tri-icone {
+    width: 10px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+.bh-tri-icone path {
+    fill: #c9c3b6;
+    transition: fill 0.15s ease;
+}
+
+.bh-table thead th .bh-tri:hover .bh-tri-icone path {
+    fill: #a9a291;
+}
+
+.bh-table thead th[aria-sort="ascending"] .bh-tri-icone .haut,
+.bh-table thead th[aria-sort="descending"] .bh-tri-icone .bas {
+    fill: var(--bh-primary);
+}
+
+.bh-table thead th[aria-sort="ascending"],
+.bh-table thead th[aria-sort="descending"] {
+    color: var(--bh-primary);
+    background-color: #e8efe9;
+    box-shadow: inset 0 -2px 0 var(--bh-primary);
+}
+
+/* Badges de statut (texte + icône : jamais la couleur seule) */
+.bh-statut {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.22rem 0.6rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    white-space: nowrap;
+}
+
+.bh-statut svg {
+    width: 12px;
+    height: 12px;
+}
+
+.bh-statut-ok {
+    background: #edf7ed;
+    border-color: #c8e6c9;
+    color: var(--bh-success);
+}
+
+.bh-statut-off {
+    background: var(--bh-surface-alt);
+    border-color: var(--bh-border);
+    color: var(--bh-text-muted);
+}
+
+/* Boutons d'action du tableau */
+.bh-table .btn-sm svg {
+    width: 15px;
+    height: 15px;
+}
+
+/* Pagination */
+.pagination {
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.page-link {
+    min-width: 2.2rem;
+    text-align: center;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.page-item:not(.active):not(.disabled) .page-link:hover {
+    background: var(--bh-surface-alt);
+    border-color: var(--bh-primary);
+    color: var(--bh-primary);
+}
+
+.page-item.disabled .page-link {
+    opacity: 0.45;
+    pointer-events: none;
+    background: var(--bh-surface-alt);
+}
+
+/* Écrans moyens et petits */
+@media (max-width: 992px) {
+    .bh-filtres-grille {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .bh-champ-recherche {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 520px) {
+    .bh-filtres-grille {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .bh-champ-large {
+        grid-column: 1 / -1;
+    }
+
+    .bh-filtres-actions .btn {
+        flex: 1 1 auto;
+    }
+}
+
+/* Le nom de la catégorie reste sur une seule ligne dans le tableau */
+.bh-table .bh-badge-category {
+    white-space: nowrap;
+}
+
+/* Message « aucun résultat » : texte centré dans son cadre */
+.bh-empty-state p {
+    margin-left: auto;
+    margin-right: auto;
+}
