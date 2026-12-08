@@ -37,6 +37,16 @@ php app/database/init_db.php
 
 > Cette commande recrée la base de données. Ne la relancez pas si vous souhaitez conserver les données existantes.
 
+Pour ajouter les colonnes de prix à une base existante sans la recréer, exécutez la migration :
+
+```bash
+php app/database/migrate.php
+```
+
+Le chemin de la base peut être fourni en argument si `DB_PATH` pointe vers un autre fichier.
+
+Les livres existants reçoivent `0` pour `prix`, car aucun ancien prix n'est disponible pour les reconstituer; les emprunts existants sont remplis avec le prix courant de leur livre. À la création ou à la modification d'un emprunt, `unit_price` est copié depuis le livre associé à l'exemplaire dans la même requête. Les changements ultérieurs du prix du livre ne réécrivent pas l'historique des emprunts.
+
 ## Lancement
 
 Démarrez le serveur de développement depuis la racine du projet :
