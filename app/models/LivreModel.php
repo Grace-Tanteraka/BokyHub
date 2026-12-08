@@ -58,6 +58,48 @@ class LivreModel
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function getDeletedBooks(): array
+    {
+        $sql = 'SELECT l.id, l.titre, l.auteur, l.prix, l.date_suppression,
+                       c.nom AS categorie_nom,
+                       (SELECT COUNT(*) FROM exemplaire e WHERE e.id_livre = l.id) AS nombre_exemplaires
+                FROM livre l
+                INNER JOIN categorie c ON c.id = l.id_categorie
+                WHERE l.supprime = 1
+                ORDER BY l.date_suppression DESC, l.id DESC';
+
+        return $this->db->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function findDeletedById(int $id): ?array
+    {
+        if ($id <= 0) {
+            return null;
+        }
+
+        $stmt = $this->db->prepare(
+            'SELECT l.id, l.titre, l.auteur, l.annee, l.prix, l.date_suppression,
+                    c.nom AS categorie_nom,
+                    (SELECT COUNT(*) FROM exemplaire e WHERE e.id_livre = l.id) AS nombre_exemplaires
+             FROM livre l
+             INNER JOIN categorie c ON c.id = l.id_categorie
+             WHERE l.id = :id AND l.supprime = 1
+             LIMIT 1'
+        );
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        $stmt->execute();
+
+        $livre = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $livre !== false ? $livre : null;
+    }
+
 
     /**
      * Colonnes de tri autorisées (liste blanche) : la clé vient de l'adresse,
@@ -298,5 +340,23 @@ class LivreModel
         $stmt->execute();
 
         return $stmt->rowCount() > 0;
+    }
+
+    public function deletePermanently(int $id): bool
+    {
+        $stmt = $this->db->prepare(
+            'DELETE FROM livre
+             WHERE id = :id
+               AND supprime = 1
+               AND NOT EXISTS (
+                   SELECT 1
+                   FROM exemplaire e
+                   WHERE e.id_livre = livre.id
+               )'
+        );
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->rowCount() === 1;
     }
 }

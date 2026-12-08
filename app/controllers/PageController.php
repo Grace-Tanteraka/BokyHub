@@ -24,7 +24,6 @@ class PageController
     public function utilisateurs(): void  { $this->page('Gestion des utilisateurs'); }
     public function emprunts(): void      { $this->page('Emprunts'); }
     public function profil(): void        { $this->page('Mon profil'); }
-    public function corbeille(): void     { $this->page('Corbeille'); }
 
     private function page(string $titre): void
     {

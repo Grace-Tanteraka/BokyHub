@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\utils\RoleView;
+use app\utils\Csrf;
 use flight\Engine;
 use app\models\LivreModel;
 use app\models\CategorieModel;
@@ -98,6 +99,13 @@ class LivreController
 
         $this->app->render(RoleView::path('livres/detail'), [
             'livre' => $livre,
+        ]);
+    }
+
+    public function listCorbeille(): void
+    {
+        $this->app->render(RoleView::path('corbeille'), [
+            'livres' => $this->livreModel->getDeletedBooks(),
         ]);
     }
 
@@ -256,6 +264,39 @@ class LivreController
         $this->app->redirect('/livres?success=Livre+supprim%C3%A9+avec+succ%C3%A8s.');
     }
 
+    public function deleteLivrePermanently($id = null): void
+    {
+        $livre = $this->findDeletedLivreOr404($id);
+        if ($livre === null) {
+            return;
+        }
+
+        $this->app->render(RoleView::path('livres/delete-permanently'), [
+            'livre' => $livre,
+        ]);
+    }
+
+    public function confirmDeleteLivrePermanently($id = null): void
+    {
+        $csrfToken = $this->app->request()->data->csrf ?? null;
+        if (!is_string($csrfToken) || !Csrf::verify($csrfToken)) {
+            $this->app->redirect('/corbeille?error=Jeton+de+s%C3%A9curit%C3%A9+invalide.+R%C3%A9essayez.');
+            return;
+        }
+
+        $livre = $this->findDeletedLivreOr404($id);
+        if ($livre === null) {
+            return;
+        }
+
+        if (!$this->livreModel->deletePermanently((int) $livre['id'])) {
+            $this->app->redirect('/corbeille?error=Suppression+impossible+tant+que+des+exemplaires+sont+li%C3%A9s+%C3%A0+ce+livre.');
+            return;
+        }
+
+        $this->app->redirect('/corbeille?success=Livre+supprim%C3%A9+d%C3%A9finitivement.');
+    }
+
     /**
      * Valide un ID et retourne le livre actif ou rend une 404.
      *
@@ -270,6 +311,25 @@ class LivreController
             $this->app->response()->status(404);
             $this->app->render('errors/404', [
                 'message' => 'Livre introuvable ou déjà supprimé.',
+            ]);
+            return null;
+        }
+
+        return $livre;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function findDeletedLivreOr404($id): ?array
+    {
+        $idInt = filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $livre = $idInt !== false ? $this->livreModel->findDeletedById((int) $idInt) : null;
+
+        if ($livre === null) {
+            $this->app->response()->status(404);
+            $this->app->render('errors/404', [
+                'message' => 'Livre introuvable dans la corbeille.',
             ]);
             return null;
         }

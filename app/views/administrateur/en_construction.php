@@ -1,4 +1,4 @@
-<?php include __DIR__ . '../partials/header.php'; ?>
+<?php include __DIR__ . '/../partials/header.php'; ?>
 
     <section class="page-message">
         <h1><?= htmlspecialchars($titre, ENT_QUOTES) ?></h1>
@@ -6,4 +6,4 @@
         <div class="actions"><a href="/" class="bouton">Retour à l'accueil</a></div>
     </section>
 
-<?php include __DIR__ . '../partials/footer.php'; ?>
+<?php include __DIR__ . '/../partials/footer.php'; ?>

@@ -13,7 +13,6 @@ require __DIR__ . "/../../partials/header.php";
     
     <div class="d-flex gap-2">
         <a href="/langues/<?= (int) $langue['id'] ?>/modifier" class="btn btn-outline-primary">Modifier</a>
-        <a href="/langues/<?= (int) $langue['id'] ?>/supprimer" class="btn btn-outline-danger">Supprimer</a>
     </div>
 </div>
 <?php require __DIR__ . "/../../partials/footer.php"; ?>

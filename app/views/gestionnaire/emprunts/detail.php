@@ -42,7 +42,6 @@ require __DIR__ . "/../../partials/header.php";
     <div class="d-flex flex-wrap gap-2 mt-3">
         <?php if ($emprunt['status'] === 'draft'): ?>
             <a href="/emprunts/<?= (int) $emprunt['id'] ?>/modifier" class="btn btn-outline-primary">Modifier le brouillon</a>
-            <a href="/emprunts/<?= (int) $emprunt['id'] ?>/supprimer" class="btn btn-outline-danger">Supprimer le brouillon</a>
             <form method="post" action="/emprunts/<?= (int) $emprunt['id'] ?>/statut">
                 <input type="hidden" name="status" value="validated">
                 <button type="submit" class="btn btn-bh-primary">Valider la demande</button>

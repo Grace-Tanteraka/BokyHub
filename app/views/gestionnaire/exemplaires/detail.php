@@ -15,7 +15,6 @@ require __DIR__ . "/../../partials/header.php";
     
     <div class="d-flex gap-2">
         <a href="/exemplaires/<?= (int) $exemplaire['id'] ?>/modifier" class="btn btn-outline-primary">Modifier</a>
-        <a href="/exemplaires/<?= (int) $exemplaire['id'] ?>/supprimer" class="btn btn-outline-danger">Supprimer</a>
     </div>
 </div>
 <?php require __DIR__ . "/../../partials/footer.php"; ?>

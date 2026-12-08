@@ -29,7 +29,7 @@ class Menu
         }
         if (in_array($role, RoleModel::PERSONNEL, true)) {
             $items[] = ['Tableau de bord', '/tableau-de-bord', 'Les retards et l\'activité de la bibliothèque.'];
-            $items[] = ['Corbeille', '/corbeille', 'Les livres supprimés, que l\'on peut restaurer.'];
+            $items[] = ['Corbeille', '/corbeille', 'Livres mis à la corbeille; suppression définitive réservée à l\'administrateur.'];
             $items[] = ['Catégories', '/categories', 'Organiser les livres par catégorie.'];
             $items[] = ['États des exemplaires', '/etats-exemplaires', 'Gérer les états disponibles pour les exemplaires.'];
             $items[] = ['Exemplaires', '/exemplaires', 'Gérer les copies physiques des livres.'];

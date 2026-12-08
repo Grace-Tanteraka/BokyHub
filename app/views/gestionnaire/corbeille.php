@@ -1,0 +1,39 @@
+<?php
+$pageTitle = 'BokyHub - Corbeille';
+require __DIR__ . '/../partials/header.php';
+?>
+<p class="mb-3"><a href="/livres" class="text-decoration-none">&laquo; Retour au catalogue</a></p>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0">Corbeille des livres</h1>
+</div>
+<p>La suppression définitive est réservée à l'administrateur. Les livres avec des exemplaires liés sont conservés pour protéger l'historique des emprunts.</p>
+
+<?php if (empty($livres)): ?>
+    <div class="bh-empty-state">
+        <div class="bh-empty-icon"><i class="fa-solid fa-box-open" aria-hidden="true"></i></div>
+        <p class="mb-0">Aucun livre dans la corbeille.</p>
+    </div>
+<?php else: ?>
+    <div class="bh-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 bh-table">
+                <thead>
+                    <tr><th>ID</th><th>Titre</th><th>Auteur</th><th>Catégorie</th><th>Date de suppression</th><th>Exemplaires liés</th></tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($livres as $livre): ?>
+                        <tr>
+                            <td class="bh-code">#<?= (int) $livre['id'] ?></td>
+                            <td><?= htmlspecialchars((string) $livre['titre'], ENT_QUOTES, 'UTF-8') ?></td>
+                            <td><?= htmlspecialchars((string) $livre['auteur'], ENT_QUOTES, 'UTF-8') ?></td>
+                            <td><?= htmlspecialchars((string) $livre['categorie_nom'], ENT_QUOTES, 'UTF-8') ?></td>
+                            <td><?= htmlspecialchars((string) $livre['date_suppression'], ENT_QUOTES, 'UTF-8') ?></td>
+                            <td><?= (int) $livre['nombre_exemplaires'] ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+<?php endif; ?>
+<?php require __DIR__ . '/../partials/footer.php'; ?>

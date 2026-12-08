@@ -11,7 +11,6 @@ require __DIR__ . "/../../partials/header.php";
     </dl>
     <div class="d-flex gap-2">
         <a href="/categories/<?= (int) $categorie["id"] ?>/modifier" class="btn btn-outline-primary"><i class="fa-solid fa-pen-to-square me-1" aria-hidden="true"></i> Modifier</a>
-        <a href="/categories/<?= (int) $categorie["id"] ?>/supprimer" class="btn btn-outline-danger"><i class="fa-solid fa-trash me-1" aria-hidden="true"></i> Supprimer</a>
     </div>
 </div>
 <?php require __DIR__ . "/../../partials/footer.php"; ?>
