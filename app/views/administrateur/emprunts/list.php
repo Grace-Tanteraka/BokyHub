@@ -20,6 +20,7 @@ require __DIR__ . "/../../partials/header.php";
                     <th>ID</th>
                     <th>Exemplaire</th>
                     <th>Utilisateur</th>
+                    <th>Prix unitaire (MGA)</th>
                     <th>Date emprunt</th>
                     <th>Retour prévu</th>
                     <th>Retour réel</th>
@@ -32,6 +33,7 @@ require __DIR__ . "/../../partials/header.php";
                         <td><?= (int) $em['id'] ?></td>
                         <td><?= htmlspecialchars((string) $em['exemplaire_code'], ENT_QUOTES, 'UTF-8') ?></td>
                         <td><?= htmlspecialchars((string) $em['utilisateur_nom'], ENT_QUOTES, 'UTF-8') ?></td>
+                        <td><?= number_format((float) $em['unit_price'], 2, ',', ' ') ?></td>
                         <td><?= htmlspecialchars((string) $em['date_emprunt'], ENT_QUOTES, 'UTF-8') ?></td>
                         <td><?= htmlspecialchars((string) $em['date_retour_prevue'], ENT_QUOTES, 'UTF-8') ?></td>
                         <td><?= htmlspecialchars((string) ($em['date_retour_reelle'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>

@@ -38,7 +38,7 @@ class EmpruntModel
         $limit = max(1, $limit);
         $offset = max(0, $offset);
 
-        $sql = 'SELECT em.id, em.id_exemplaire, em.id_utilisateur, em.date_emprunt, em.date_retour_prevue, em.date_retour_reelle,
+        $sql = 'SELECT em.id, em.id_exemplaire, em.id_utilisateur, em.date_emprunt, em.date_retour_prevue, em.date_retour_reelle, em.unit_price,
                        ex.code AS exemplaire_code, u.nom AS utilisateur_nom
                 FROM emprunt em
                 INNER JOIN exemplaire ex ON em.id_exemplaire = ex.id
@@ -69,7 +69,7 @@ class EmpruntModel
             return null;
         }
 
-        $sql = 'SELECT em.id, em.id_exemplaire, em.id_utilisateur, em.date_emprunt, em.date_retour_prevue, em.date_retour_reelle,
+        $sql = 'SELECT em.id, em.id_exemplaire, em.id_utilisateur, em.date_emprunt, em.date_retour_prevue, em.date_retour_reelle, em.unit_price,
                        ex.code AS exemplaire_code, u.nom AS utilisateur_nom
                 FROM emprunt em
                 INNER JOIN exemplaire ex ON em.id_exemplaire = ex.id
@@ -93,8 +93,11 @@ class EmpruntModel
 
     public function create(int $idExemplaire, int $idUtilisateur, string $dateEmprunt, string $dateRetourPrevue, ?string $dateRetourReelle): int
     {
-        $sql = 'INSERT INTO emprunt (id_exemplaire, id_utilisateur, date_emprunt, date_retour_prevue, date_retour_reelle)
-                VALUES (:id_exemplaire, :id_utilisateur, :date_emprunt, :date_retour_prevue, :date_retour_reelle)';
+        $sql = 'INSERT INTO emprunt (id_exemplaire, id_utilisateur, date_emprunt, date_retour_prevue, date_retour_reelle, unit_price)
+                SELECT :id_exemplaire, :id_utilisateur, :date_emprunt, :date_retour_prevue, :date_retour_reelle, l.prix
+                FROM exemplaire e
+                INNER JOIN livre l ON l.id = e.id_livre
+                WHERE e.id = :exemplaire_price_id';
 
         $stmt = $this->db->prepare($sql);
         $stmt->bindValue(':id_exemplaire', $idExemplaire, PDO::PARAM_INT);
@@ -102,6 +105,7 @@ class EmpruntModel
         $stmt->bindValue(':date_emprunt', $dateEmprunt, PDO::PARAM_STR);
         $stmt->bindValue(':date_retour_prevue', $dateRetourPrevue, PDO::PARAM_STR);
         $stmt->bindValue(':date_retour_reelle', $dateRetourReelle, $dateRetourReelle === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
+        $stmt->bindValue(':exemplaire_price_id', $idExemplaire, PDO::PARAM_INT);
         $stmt->execute();
 
         return (int) $this->db->lastInsertId();
@@ -111,7 +115,13 @@ class EmpruntModel
     {
         $sql = 'UPDATE emprunt
                 SET id_exemplaire = :id_exemplaire, id_utilisateur = :id_utilisateur, date_emprunt = :date_emprunt,
-                    date_retour_prevue = :date_retour_prevue, date_retour_reelle = :date_retour_reelle
+                    date_retour_prevue = :date_retour_prevue, date_retour_reelle = :date_retour_reelle,
+                    unit_price = (
+                        SELECT l.prix
+                        FROM exemplaire e
+                        INNER JOIN livre l ON l.id = e.id_livre
+                        WHERE e.id = :exemplaire_price_id
+                    )
                 WHERE id = :id';
 
         $stmt = $this->db->prepare($sql);
@@ -120,6 +130,7 @@ class EmpruntModel
         $stmt->bindValue(':date_emprunt', $dateEmprunt, PDO::PARAM_STR);
         $stmt->bindValue(':date_retour_prevue', $dateRetourPrevue, PDO::PARAM_STR);
         $stmt->bindValue(':date_retour_reelle', $dateRetourReelle, $dateRetourReelle === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
+        $stmt->bindValue(':exemplaire_price_id', $idExemplaire, PDO::PARAM_INT);
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
 
         return $stmt->execute();

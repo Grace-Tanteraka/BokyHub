@@ -8,6 +8,7 @@ require __DIR__ . "/../../partials/header.php";
     <ul>
         <li><strong>Exemplaire :</strong> <?= htmlspecialchars((string) $emprunt['exemplaire_code'], ENT_QUOTES, 'UTF-8') ?></li>
         <li><strong>Utilisateur :</strong> <?= htmlspecialchars((string) $emprunt['utilisateur_nom'], ENT_QUOTES, 'UTF-8') ?></li>
+        <li><strong>Prix unitaire (MGA) :</strong> <?= number_format((float) $emprunt['unit_price'], 2, ',', ' ') ?></li>
     </ul>
     <form method="post" action="/emprunts/<?= (int) $emprunt['id'] ?>/supprimer">
         <button type="submit" class="btn btn-bh-primary">Oui, supprimer</button>

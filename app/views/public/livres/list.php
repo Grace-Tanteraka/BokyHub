@@ -20,6 +20,7 @@ require __DIR__ . '/../../partials/header.php';
                         <th>Titre</th>
                         <th>Auteur</th>
                         <th>Année</th>
+                        <th>Prix (MGA)</th>
                         <th>Catégorie</th>
                         <th class="text-end">Détail</th>
                     </tr>
@@ -34,6 +35,7 @@ require __DIR__ . '/../../partials/header.php';
                             </td>
                             <td><?= htmlspecialchars((string) $livre['auteur'], ENT_QUOTES, 'UTF-8') ?></td>
                             <td class="text-muted"><?= htmlspecialchars((string) ($livre['annee'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
+                            <td><?= number_format((float) $livre['prix'], 2, ',', ' ') ?></td>
                             <td>
                                 <span class="badge bh-badge-category">
                                     <i class="fa-solid fa-tag me-1" aria-hidden="true"></i>

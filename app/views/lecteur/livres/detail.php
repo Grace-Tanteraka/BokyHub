@@ -19,6 +19,7 @@ require __DIR__ . '/../../partials/header.php';
     <dl class="bh-detail-grid">
         <div class="bh-detail-item"><dt>Auteur</dt><dd><?= htmlspecialchars((string) $livre['auteur'], ENT_QUOTES, 'UTF-8') ?></dd></div>
         <div class="bh-detail-item"><dt>Année</dt><dd><?= htmlspecialchars((string) ($livre['annee'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></dd></div>
+        <div class="bh-detail-item"><dt>Prix (MGA)</dt><dd><?= number_format((float) $livre['prix'], 2, ',', ' ') ?></dd></div>
     </dl>
 </div>
 <?php require __DIR__ . '/../../partials/footer.php'; ?>

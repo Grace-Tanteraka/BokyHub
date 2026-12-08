@@ -16,6 +16,7 @@ require __DIR__ . '/../../partials/header.php';
     <ul>
         <li><strong>Titre :</strong> <?= htmlspecialchars((string) $livre['titre'], ENT_QUOTES, 'UTF-8') ?></li>
         <li><strong>Auteur :</strong> <?= htmlspecialchars((string) $livre['auteur'], ENT_QUOTES, 'UTF-8') ?></li>
+        <li><strong>Prix (MGA) :</strong> <?= number_format((float) $livre['prix'], 2, ',', ' ') ?></li>
         <li><strong>Catégorie :</strong> <?= htmlspecialchars((string) $livre['categorie_nom'], ENT_QUOTES, 'UTF-8') ?></li>
     </ul>
     <form method="post" action="/livres/<?= (int) $livre['id'] ?>/supprimer" class="d-flex gap-2 mt-4">

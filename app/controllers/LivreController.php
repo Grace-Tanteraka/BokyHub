@@ -3,7 +3,6 @@
 namespace app\controllers;
 
 use app\utils\RoleView;
-
 use flight\Engine;
 use app\models\LivreModel;
 use app\models\CategorieModel;
@@ -66,6 +65,7 @@ class LivreController
                 'titre' => '',
                 'auteur' => '',
                 'annee' => '',
+                'prix' => '0.00',
                 'id_categorie' => '',
             ],
         ]);
@@ -90,6 +90,7 @@ class LivreController
                     'titre' => $data['titre'],
                     'auteur' => $data['auteur'],
                     'annee' => $data['annee'] !== null ? (string) $data['annee'] : '',
+                    'prix' => $data['prix'],
                     'id_categorie' => $data['id_categorie'] > 0 ? (string) $data['id_categorie'] : '',
                 ],
             ]);
@@ -100,6 +101,7 @@ class LivreController
             $data['titre'],
             $data['auteur'],
             $data['annee'],
+            $data['prix'],
             $data['id_categorie']
         );
 
@@ -125,6 +127,7 @@ class LivreController
                 'titre' => (string) $livre['titre'],
                 'auteur' => (string) $livre['auteur'],
                 'annee' => $livre['annee'] !== null ? (string) $livre['annee'] : '',
+                'prix' => (string) $livre['prix'],
                 'id_categorie' => (string) $livre['id_categorie'],
             ],
         ]);
@@ -155,6 +158,7 @@ class LivreController
                     'titre' => $data['titre'],
                     'auteur' => $data['auteur'],
                     'annee' => $data['annee'] !== null ? (string) $data['annee'] : '',
+                    'prix' => $data['prix'],
                     'id_categorie' => $data['id_categorie'] > 0 ? (string) $data['id_categorie'] : '',
                 ],
             ]);
@@ -166,6 +170,7 @@ class LivreController
             $data['titre'],
             $data['auteur'],
             $data['annee'],
+            $data['prix'],
             $data['id_categorie']
         );
 
@@ -226,13 +231,15 @@ class LivreController
      * Validation côté serveur des champs d'un livre.
      *
      * @param array<string, mixed> $input
-     * @return array{0: array{titre: string, auteur: string, annee: ?int, id_categorie: int}, 1: array<string, string>}
+     * @return array{0: array{titre: string, auteur: string, annee: ?int, prix: string, id_categorie: int}, 1: array<string, string>}
      */
     private function validateLivreInput(array $input): array
     {
         $titre = trim((string) ($input['titre'] ?? ''));
         $auteur = trim((string) ($input['auteur'] ?? ''));
         $anneeRaw = trim((string) ($input['annee'] ?? ''));
+        $prixInput = $input['prix'] ?? '';
+        $prixRaw = is_scalar($prixInput) ? trim((string) $prixInput) : '';
         $catRaw = $input['id_categorie'] ?? '';
 
         $errors = [];
@@ -247,6 +254,16 @@ class LivreController
             $errors['auteur'] = "L'auteur est obligatoire.";
         } elseif (mb_strlen($auteur) > 255) {
             $errors['auteur'] = "L'auteur ne doit pas dépasser 255 caractères.";
+        }
+
+        $prix = $prixRaw;
+        if (!preg_match('/^\d{1,8}(?:[.,]\d{1,2})?$/D', $prixRaw)) {
+            $errors['prix'] = 'Le prix doit être compris entre 0 et 99 999 999,99.';
+        } else {
+            $prixParts = explode('.', str_replace(',', '.', $prixRaw), 2);
+            $partieEntiere = ltrim($prixParts[0], '0');
+            $partieEntiere = $partieEntiere !== '' ? $partieEntiere : '0';
+            $prix = $partieEntiere . '.' . str_pad($prixParts[1] ?? '', 2, '0');
         }
 
         $annee = null;
@@ -270,6 +287,7 @@ class LivreController
                 'titre' => $titre,
                 'auteur' => $auteur,
                 'annee' => $annee,
+                'prix' => $prix,
                 'id_categorie' => $idCategorie,
             ],
             $errors,

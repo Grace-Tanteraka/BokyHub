@@ -26,7 +26,7 @@ class ExemplaireModel
      */
     public function getAll(): array
     {
-        $sql = 'SELECT e.id, e.code, l.titre AS livre_titre
+        $sql = 'SELECT e.id, e.code, l.titre AS livre_titre, l.prix AS livre_prix
                 FROM exemplaire e
                 INNER JOIN livre l ON e.id_livre = l.id
                 ORDER BY e.code ASC';
@@ -43,7 +43,7 @@ class ExemplaireModel
         $offset = max(0, $offset);
 
         $sql = 'SELECT e.id, e.id_livre, e.code, e.id_etat,
-                       l.titre AS livre_titre, ee.nom AS etat_nom
+                       l.titre AS livre_titre, l.prix AS livre_prix, ee.nom AS etat_nom
                 FROM exemplaire e
                 INNER JOIN livre l ON e.id_livre = l.id
                 INNER JOIN etat_exemplaire ee ON e.id_etat = ee.id
@@ -68,7 +68,7 @@ class ExemplaireModel
         }
 
         $sql = 'SELECT e.id, e.id_livre, e.code, e.id_etat,
-                       l.titre AS livre_titre, ee.nom AS etat_nom
+                       l.titre AS livre_titre, l.prix AS livre_prix, ee.nom AS etat_nom
                 FROM exemplaire e
                 INNER JOIN livre l ON e.id_livre = l.id
                 INNER JOIN etat_exemplaire ee ON e.id_etat = ee.id

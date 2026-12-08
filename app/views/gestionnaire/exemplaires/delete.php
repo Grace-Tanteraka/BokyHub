@@ -8,6 +8,7 @@ require __DIR__ . "/../../partials/header.php";
     <ul>
         <li><strong>Code :</strong> <?= htmlspecialchars((string) $exemplaire['code'], ENT_QUOTES, 'UTF-8') ?></li>
         <li><strong>Livre :</strong> <?= htmlspecialchars((string) $exemplaire['livre_titre'], ENT_QUOTES, 'UTF-8') ?></li>
+        <li><strong>Prix du livre (MGA) :</strong> <?= number_format((float) $exemplaire['livre_prix'], 2, ',', ' ') ?></li>
     </ul>
     <form method="post" action="/exemplaires/<?= (int) $exemplaire['id'] ?>/supprimer">
         <button type="submit" class="btn btn-bh-primary">Oui, supprimer</button>

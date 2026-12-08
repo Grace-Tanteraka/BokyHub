@@ -43,6 +43,14 @@ require __DIR__ . '/../../partials/header.php';
             <?php endif; ?>
         </div>
 
+        <div class="mb-3">
+            <label for="prix" class="form-label">Prix (MGA) <span class="text-danger">*</span></label>
+            <input type="number" id="prix" name="prix" min="0" max="99999999.99" step="0.01" class="form-control <?= isset($errors['prix']) ? 'is-invalid' : '' ?>" value="<?= htmlspecialchars((string) ($formData['prix'] ?? '0.00'), ENT_QUOTES, 'UTF-8') ?>" required>
+            <?php if (isset($errors['prix'])): ?>
+                <div class="invalid-feedback"><i class="fa-solid fa-circle-xmark me-1" aria-hidden="true"></i><?= htmlspecialchars((string) $errors['prix'], ENT_QUOTES, 'UTF-8') ?></div>
+            <?php endif; ?>
+        </div>
+
         <div class="mb-4">
             <label for="id_categorie" class="form-label">Catégorie <span class="text-danger">*</span></label>
             <select id="id_categorie" name="id_categorie" class="form-select <?= isset($errors['id_categorie']) ? 'is-invalid' : '' ?>" required>

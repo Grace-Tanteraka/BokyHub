@@ -21,11 +21,12 @@ require __DIR__ . "/../../partials/header.php";
                 <option value="">-- Sélectionner --</option>
                 <?php foreach ($exemplaires as $ex): ?>
                     <option value="<?= (int) $ex['id'] ?>" <?= (string) ($formData['id_exemplaire'] ?? '') === (string) $ex['id'] ? 'selected' : '' ?>>
-                        <?= htmlspecialchars((string) $ex['code'] . ' (' . $ex['livre_titre'] . ')', ENT_QUOTES, 'UTF-8') ?>
+                        <?= htmlspecialchars((string) $ex['code'] . ' (' . $ex['livre_titre'] . ', ' . number_format((float) $ex['livre_prix'], 2, ',', ' ') . ' MGA)', ENT_QUOTES, 'UTF-8') ?>
                     </option>
                 <?php endforeach; ?>
             </select>
         </div>
+        <p>Le prix unitaire est enregistré depuis le prix courant du livre lors de la création ou modification de l'emprunt.</p>
         <div>
             <label for="id_utilisateur">Utilisateur :</label>
             <select id="id_utilisateur" name="id_utilisateur" required>

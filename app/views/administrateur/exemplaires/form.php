@@ -21,7 +21,7 @@ require __DIR__ . "/../../partials/header.php";
                 <option value="">-- Sélectionner --</option>
                 <?php foreach ($livres as $livre): ?>
                     <option value="<?= (int) $livre['id'] ?>" <?= (string) ($formData['id_livre'] ?? '') === (string) $livre['id'] ? 'selected' : '' ?>>
-                        <?= htmlspecialchars((string) $livre['titre'], ENT_QUOTES, 'UTF-8') ?>
+                        <?= htmlspecialchars((string) $livre['titre'] . ' — ' . number_format((float) $livre['prix'], 2, ',', ' ') . ' MGA', ENT_QUOTES, 'UTF-8') ?>
                     </option>
                 <?php endforeach; ?>
             </select>

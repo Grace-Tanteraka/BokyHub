@@ -9,6 +9,7 @@ require __DIR__ . "/../../partials/header.php";
         <div class="bh-detail-item"><dt>ID</dt><dd><?= (int) $exemplaire['id'] ?></dd></div>
         <div class="bh-detail-item"><dt>Code</dt><dd><?= htmlspecialchars((string) $exemplaire['code'], ENT_QUOTES, 'UTF-8') ?></dd></div>
         <div class="bh-detail-item"><dt>Livre</dt><dd><?= htmlspecialchars((string) $exemplaire['livre_titre'], ENT_QUOTES, 'UTF-8') ?></dd></div>
+        <div class="bh-detail-item"><dt>Prix du livre (MGA)</dt><dd><?= number_format((float) $exemplaire['livre_prix'], 2, ',', ' ') ?></dd></div>
         <div class="bh-detail-item"><dt>État</dt><dd><?= htmlspecialchars((string) $exemplaire['etat_nom'], ENT_QUOTES, 'UTF-8') ?></dd></div>
     </dl>
     

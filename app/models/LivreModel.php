@@ -41,6 +41,7 @@ class LivreModel
                     l.titre,
                     l.auteur,
                     l.annee,
+                    l.prix,
                     l.id_categorie,
                     c.nom AS categorie_nom
                 FROM livre l
@@ -74,6 +75,7 @@ class LivreModel
                 l.titre,
                 l.auteur,
                 l.annee,
+                l.prix,
                 l.id_categorie,
                 c.nom AS categorie_nom
             FROM livre l
@@ -94,10 +96,10 @@ class LivreModel
     /**
      * Insère un nouveau livre actif et retourne son ID.
      */
-    public function create(string $titre, string $auteur, ?int $annee, int $idCategorie): int
+    public function create(string $titre, string $auteur, ?int $annee, string $prix, int $idCategorie): int
     {
-        $sql = 'INSERT INTO livre (titre, auteur, annee, id_categorie, supprime, date_suppression)
-            VALUES (:titre, :auteur, :annee, :id_categorie, 0, NULL)';
+        $sql = 'INSERT INTO livre (titre, auteur, annee, prix, id_categorie, supprime, date_suppression)
+            VALUES (:titre, :auteur, :annee, :prix, :id_categorie, 0, NULL)';
 
         $stmt = $this->db->prepare($sql);
         $stmt->bindValue(':titre', $titre, PDO::PARAM_STR);
@@ -109,6 +111,7 @@ class LivreModel
             $stmt->bindValue(':annee', $annee, PDO::PARAM_INT);
         }
 
+        $stmt->bindValue(':prix', $prix, PDO::PARAM_STR);
         $stmt->bindValue(':id_categorie', $idCategorie, PDO::PARAM_INT);
         $stmt->execute();
 
@@ -118,12 +121,13 @@ class LivreModel
     /**
      * Met à jour un livre actif existant.
      */
-    public function update(int $id, string $titre, string $auteur, ?int $annee, int $idCategorie): bool
+    public function update(int $id, string $titre, string $auteur, ?int $annee, string $prix, int $idCategorie): bool
     {
         $sql = 'UPDATE livre
             SET titre = :titre,
                 auteur = :auteur,
                 annee = :annee,
+                prix = :prix,
                 id_categorie = :id_categorie
             WHERE id = :id AND supprime = 0';
 
@@ -138,6 +142,7 @@ class LivreModel
             $stmt->bindValue(':annee', $annee, PDO::PARAM_INT);
         }
 
+        $stmt->bindValue(':prix', $prix, PDO::PARAM_STR);
         $stmt->bindValue(':id_categorie', $idCategorie, PDO::PARAM_INT);
         $stmt->execute();
 
