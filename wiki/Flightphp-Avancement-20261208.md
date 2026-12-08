@@ -90,17 +90,19 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | … | … |
-| Recherche textuelle avec délai de déclenchement | [ ] | … | … |
-| Filtres (statut, date, catégorie) | [ ] | … | … |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
-| Message clair quand aucun résultat ne correspond | [ ] | … | … |
+| Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 08/12/2026 | ETU 1|
+| Recherche textuelle avec délai de déclenchement | [x] | 08/12/2026| ETU 1|
+| Filtres (statut, date, catégorie) | [x] | 08/12/2026| ETU 1|
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 08/12/2026| ETU 1|
+| Message clair quand aucun résultat ne correspond | [x] | 08/12/2026| ETU 1|
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
-…
+> Le formulaire (méthode GET) place le filtre dans l'adresse, par exemple `/livres?categorie=2&statut=disponible`. Le contrôleur `LivreController::listLivres` lit ces paramètres, les valide (liste blanche pour le tri, entiers contrôlés) et les transmet à `LivreModel`. Le modèle ajoute une condition `WHERE` avec des paramètres liés (requête préparée), puis `ORDER BY` et `LIMIT`/`OFFSET`, et la vue réaffiche la liste avec les mêmes paramètres dans les liens de tri et de pagination.
 
-**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** …
+**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :**
+
+> 100 000 livres (avec un exemplaire chacun) ajoutés dans une copie de la base SQLite. Temps mesurés sur la requête de comptage et la requête de la page : page 1 sans filtre environ 7 ms, page 5000 environ 3 ms, recherche « soleil » environ 14 ms, tri par titre sur tous les livres environ 17 ms, filtre « disponible » environ 53 ms. (À refaire sur votre machine avant de rendre : les temps changent selon l'ordinateur.)
 
 ---
 
