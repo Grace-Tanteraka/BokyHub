@@ -52,10 +52,13 @@ $router->group('', function (Router $router) use ($app, $commun) {
     }, [new AuthMiddleware($app)]);
 
     // ───────── 3. Routes réservées par rôle ─────────
-    // Lecture des emprunts pour les lecteurs et le personnel
+    // Lecture des emprunts et dépôt d'une demande par le lecteur
     $router->group('', function (Router $router) {
         $router->get('/emprunts', [EmpruntController::class, 'listEmprunts']);
-    }, [new RoleMiddleware($app, [RoleModel::LECTEUR, RoleModel::GESTIONNAIRE])]);
+        $router->get('/emprunts/creer', [EmpruntController::class, 'creerEmprunt']);
+        $router->post('/emprunts/creer', [EmpruntController::class, 'storeEmprunt']);
+        $router->get('/emprunts/@id', [EmpruntController::class, 'showEmprunt']);
+    }, [new RoleMiddleware($app, array_merge([RoleModel::LECTEUR], RoleModel::PERSONNEL))]);
 
     // Écriture réservée au personnel
     $router->group('', function (Router $router) {
@@ -66,20 +69,16 @@ $router->group('', function (Router $router) use ($app, $commun) {
         $router->get('/livres/@id/supprimer', [LivreController::class, 'deleteLivre']);
         $router->post('/livres/@id/supprimer',[LivreController::class, 'confirmDeleteLivre']);
 
-        $router->get('/emprunts/creer',         [EmpruntController::class, 'creerEmprunt']);
-        $router->post('/emprunts/creer',        [EmpruntController::class, 'storeEmprunt']);
         $router->get('/emprunts/@id/modifier',  [EmpruntController::class, 'editEmprunt']);
         $router->post('/emprunts/@id/modifier', [EmpruntController::class, 'updateEmprunt']);
         $router->get('/emprunts/@id/supprimer', [EmpruntController::class, 'deleteEmprunt']);
         $router->post('/emprunts/@id/supprimer',[EmpruntController::class, 'confirmDeleteEmprunt']);
+        $router->post('/emprunts/@id/statut', [EmpruntController::class, 'changeStatus']);
+        $router->post('/emprunts/@id/retour', [EmpruntController::class, 'recordReturn']);
     }, [new RoleMiddleware($app, RoleModel::PERSONNEL)]);
 
     // Les routes statiques précèdent les identifiants dynamiques.
     $router->get('/livres/@id', [LivreController::class, 'showLivre']);
-    $router->group('', function (Router $router) {
-        $router->get('/emprunts/@id', [EmpruntController::class, 'showEmprunt']);
-    }, [new RoleMiddleware($app, [RoleModel::LECTEUR, RoleModel::GESTIONNAIRE])]);
-
     // Gestion des ressources de la bibliothèque
     $router->group('', function (Router $router) {
         $router->get('/tableau-de-bord', [PageController::class, 'tableauDeBord']);
