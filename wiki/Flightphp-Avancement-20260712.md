@@ -243,10 +243,10 @@
 
 ## Étape 9 : Jalon de fin de séance
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` expliquant comment installer et lancer le projet
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` expliquant comment installer et lancer le projet
 - [x] Base SQLite créée par script
-- [ ] Liste des clients affichée depuis la base
+- [x] Liste des clients affichée depuis la base
 
 **Adresse du dernier commit : …**
 
@@ -257,26 +257,25 @@
 Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
-|---|---|---|---|---|
-| … | … | … | … | … |
-
----
+|---|---:|---|---|---|
+| 07/12/2026 | Environ 8 min | Rédaction des instructions d’installation et de lancement dans le [README.md](README.md) : prérequis, dépendances Composer, configuration et initialisation SQLite, démarrage du serveur. | Rien pour cette séance. Pour le projet : compléter les pages provisoires et prévoir des tests automatisés. | Aucun |
 
 ## Répartition globale du travail
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 | … |
-| Membre 2 | … |
+| Ju4n-tamby | Mise en place initiale de FlightPHP; schéma et données SQLite, script d’initialisation et connexion PDO; premières fonctionnalités d’authentification, de session et de gestion des rôles; page d’accueil, ajustements de styles et documentation. |
+| Grace-Tanteraka | Modèles métier et singleton PDO; contrôleurs et vues CRUD pour les livres, utilisateurs, rôles, langues, journaux, exemplaires, états et emprunts; intégration des routes; styles, design system, maquettes et README de lancement. |
+
 
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** Style cohérent, validation côté serveur, sécurité des routes et des données, suppression logique, journalisation des actions, paginations.
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** Gestion de temps, connexions internet.
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** Middlewares, validation côté serveur, sécurité des routes et des données, suppression logique, journalisation des actions, pagination.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** Middlewares.
