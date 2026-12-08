@@ -1,19 +1,17 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>BokyHub - Détail de l'état</title>
-</head>
-<body>
-    <p><a href="/etats-exemplaires">&laquo; Retour à la liste</a></p>
-    <h1>État #<?= (int) $etat['id'] ?></h1>
-    <ul>
-        <li><strong>ID :</strong> <?= (int) $etat['id'] ?></li>
-        <li><strong>Nom :</strong> <?= htmlspecialchars((string) $etat['nom'], ENT_QUOTES, 'UTF-8') ?></li>
-    </ul>
-    <p>
-        <a href="/etats-exemplaires/<?= (int) $etat['id'] ?>/modifier">Modifier</a> |
-        <a href="/etats-exemplaires/<?= (int) $etat['id'] ?>/supprimer">Supprimer</a>
-    </p>
-</body>
-</html>
+<?php
+$pageTitle = "BokyHub - Détail";
+require __DIR__ . "/../partials/header.php";
+?>
+<p class="mb-3"><a href="/etats-exemplaires" class="text-decoration-none"><i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i> Retour à la liste</a></p>
+<div class="bh-card p-4">
+    <h1 class="mb-3"><?= htmlspecialchars((string) $etat["nom"], ENT_QUOTES, "UTF-8") ?></h1>
+    <dl class="row mb-4">
+        <dt class="col-sm-3 text-muted">ID</dt><dd class="col-sm-9"><span class="bh-code">#<?= (int) $etat["id"] ?></span></dd>
+        <dt class="col-sm-3 text-muted">Nom</dt><dd class="col-sm-9"><?= htmlspecialchars((string) $etat["nom"], ENT_QUOTES, "UTF-8") ?></dd>
+    </dl>
+    <div class="d-flex gap-2">
+        <a href="/etats-exemplaires/<?= (int) $etat["id"] ?>/modifier" class="btn btn-outline-primary"><i class="fa-solid fa-pen-to-square me-1" aria-hidden="true"></i> Modifier</a>
+        <a href="/etats-exemplaires/<?= (int) $etat["id"] ?>/supprimer" class="btn btn-outline-danger"><i class="fa-solid fa-trash me-1" aria-hidden="true"></i> Supprimer</a>
+    </div>
+</div>
+<?php require __DIR__ . "/../partials/footer.php"; ?>

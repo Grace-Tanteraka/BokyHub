@@ -1,11 +1,8 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>BokyHub - Détail du journal</title>
-</head>
-<body>
-    <p><a href="/journaux">&laquo; Retour à la liste</a></p>
+<?php
+$pageTitle = "BokyHub - Journaux";
+require __DIR__ . "/../partials/header.php";
+?>
+<p><a href="/journaux">&laquo; Retour à la liste</a></p>
     <h1>Journal #<?= (int) $journal['id'] ?></h1>
     <ul>
         <li><strong>ID :</strong> <?= (int) $journal['id'] ?></li>
@@ -18,5 +15,4 @@
         <a href="/journaux/<?= (int) $journal['id'] ?>/modifier">Modifier</a> |
         <a href="/journaux/<?= (int) $journal['id'] ?>/supprimer">Supprimer</a>
     </p>
-</body>
-</html>
+<?php require __DIR__ . "/../partials/footer.php"; ?>

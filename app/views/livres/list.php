@@ -1,76 +1,79 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>BokyHub - Liste des livres</title>
-</head>
-<body>
+<?php
+$pageTitle = 'BokyHub - Catalogue des livres';
+require __DIR__ . '/../partials/header.php';
+?>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0">Catalogue des livres</h1>
+    <a href="/livres/creer" class="btn btn-bh-primary">
+        <svg class="me-1" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Ajouter un livre
+    </a>
+</div>
 
-    <h1>Liste des livres</h1>
-
-    <p>
-        <a href="/admin/livre/nouveau">+ Ajouter un livre</a> |
-        <a href="/admin">Gestion de toutes les tables</a>
-    </p>
-
-    <?php if (empty($livres)): ?>
-        <p>Aucun livre enregistré pour le moment.</p>
-    <?php else: ?>
-        <table border="1" cellpadding="6" cellspacing="0">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Titre</th>
-                    <th>Auteur</th>
-                    <th>Année</th>
-                    <th>Catégorie</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($livres as $livre): ?>
+<?php if (empty($livres)): ?>
+    <div class="bh-empty-state">
+        <div class="bh-empty-icon"><i class="fa-solid fa-box-open" aria-hidden="true"></i></div>
+        <p class="mb-3">Aucun livre enregistré pour le moment.</p>
+        <a href="/livres/creer" class="btn btn-bh-primary">
+            <svg class="me-1" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Ajouter un livre
+        </a>
+    </div>
+<?php else: ?>
+    <div class="bh-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 bh-table">
+                <thead>
                     <tr>
-                        <td><?= (int) $livre['id'] ?></td>
-                        <td><?= htmlspecialchars((string) $livre['titre'], ENT_QUOTES, 'UTF-8') ?></td>
-                        <td><?= htmlspecialchars((string) $livre['auteur'], ENT_QUOTES, 'UTF-8') ?></td>
-                        <td><?= $livre['annee'] !== null ? (int) $livre['annee'] : '—' ?></td>
-                        <td><?= htmlspecialchars((string) $livre['categorie_nom'], ENT_QUOTES, 'UTF-8') ?></td>
-                        <td>
-                            <a href="/livres/<?= (int) $livre['id'] ?>">Détail</a> |
-                            <a href="/admin/livre/<?= (int) $livre['id'] ?>/modifier">Modifier</a> |
-                            <form method="post" action="/admin/livre/<?= (int) $livre['id'] ?>/supprimer" style="display:inline" onsubmit="return confirm('Mettre ce livre dans la corbeille ?')">
-                                <button type="submit">Supprimer</button>
-                            </form>
-                        </td>
+                        <th>Titre</th>
+                        <th>Auteur</th>
+                        <th>Année</th>
+                        <th>Catégorie</th>
+                        <th class="text-end">Actions</th>
                     </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    <?php foreach ($livres as $livre): ?>
+                        <tr>
+                            <td class="fw-semibold">
+                                <a href="/livres/<?= (int) $livre['id'] ?>" class="text-decoration-none text-dark">
+                                    <?= htmlspecialchars((string) $livre['titre'], ENT_QUOTES, 'UTF-8') ?>
+                                </a>
+                            </td>
+                            <td><?= htmlspecialchars((string) $livre['auteur'], ENT_QUOTES, 'UTF-8') ?></td>
+                            <td class="text-muted"><?= htmlspecialchars((string) ($livre['annee'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
+                            <td>
+                                <span class="badge bh-badge-category">
+                                    <i class="fa-solid fa-tag me-1" aria-hidden="true"></i>
+                                    <?= htmlspecialchars((string) $livre['categorie_nom'], ENT_QUOTES, 'UTF-8') ?>
+                                </span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a href="/livres/<?= (int) $livre['id'] ?>" class="btn btn-sm btn-outline-secondary" title="Détail">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                </a>
+                                <a href="/livres/<?= (int) $livre['id'] ?>/modifier" class="btn btn-sm btn-outline-primary" title="Modifier">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                                </a>
+                                <a href="/livres/<?= (int) $livre['id'] ?>/supprimer" class="btn btn-sm btn-outline-danger" title="Supprimer">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                                </a>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
 
-        <?php if ($totalPages > 1): ?>
-            <nav aria-label="Pagination">
-                <p>
-                    Page <?= (int) $currentPage ?> sur <?= (int) $totalPages ?>
-                </p>
-
-                <?php if ($currentPage > 1): ?>
-                    <a href="/livres?page=<?= $currentPage - 1 ?>">&laquo; Précédent</a>
-                <?php endif; ?>
-
+    <?php if (($totalPages ?? 1) > 1): ?>
+        <nav class="mt-4" aria-label="Pagination">
+            <ul class="pagination justify-content-center">
                 <?php for ($p = 1; $p <= $totalPages; $p++): ?>
-                    <?php if ($p === (int) $currentPage): ?>
-                        <strong>[<?= $p ?>]</strong>
-                    <?php else: ?>
-                        <a href="/livres?page=<?= $p ?>"><?= $p ?></a>
-                    <?php endif; ?>
+                    <li class="page-item <?= $p === (int) ($currentPage ?? 1) ? 'active' : '' ?>">
+                        <a class="page-link" href="/livres?page=<?= $p ?>"><?= $p ?></a>
+                    </li>
                 <?php endfor; ?>
-
-                <?php if ($currentPage < $totalPages): ?>
-                    <a href="/livres?page=<?= $currentPage + 1 ?>">Suivant &raquo;</a>
-                <?php endif; ?>
-            </nav>
-        <?php endif; ?>
+            </ul>
+        </nav>
     <?php endif; ?>
-
-</body>
-</html>
+<?php endif; ?>
+<?php require __DIR__ . '/../partials/footer.php'; ?>

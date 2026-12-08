@@ -1,30 +1,34 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>BokyHub - <?= htmlspecialchars((string) $livre['titre'], ENT_QUOTES, 'UTF-8') ?></title>
-</head>
-<body>
+<?php
+$pageTitle = 'BokyHub - Détail du livre';
+require __DIR__ . '/../partials/header.php';
+?>
+<p class="mb-3">
+    <a href="/livres" class="text-decoration-none">
+        <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i> Retour à la liste
+    </a>
+</p>
 
-    <p>
-        <a href="/livres">&laquo; Retour à la liste</a>
-    </p>
-
-    <h1><?= htmlspecialchars((string) $livre['titre'], ENT_QUOTES, 'UTF-8') ?></h1>
-
-    <ul>
-        <li><strong>ID :</strong> <?= (int) $livre['id'] ?></li>
-        <li><strong>Auteur :</strong> <?= htmlspecialchars((string) $livre['auteur'], ENT_QUOTES, 'UTF-8') ?></li>
-        <li><strong>Année :</strong> <?= $livre['annee'] !== null ? (int) $livre['annee'] : 'Non renseignée' ?></li>
-        <li><strong>Catégorie :</strong> <?= htmlspecialchars((string) $livre['categorie_nom'], ENT_QUOTES, 'UTF-8') ?></li>
-    </ul>
-
-    <p>
-        <a href="/admin/livre/<?= (int) $livre['id'] ?>/modifier">Modifier</a> |
-        <form method="post" action="/admin/livre/<?= (int) $livre['id'] ?>/supprimer" style="display:inline" onsubmit="return confirm('Mettre ce livre dans la corbeille ?')">
-            <button type="submit">Supprimer</button>
-        </form>
-    </p>
-
-</body>
-</html>
+<div class="bh-card p-4">
+    <div class="d-flex justify-content-between align-items-start mb-3">
+        <h1 class="mb-0"><?= htmlspecialchars((string) $livre['titre'], ENT_QUOTES, 'UTF-8') ?></h1>
+        <span class="badge bh-badge-category">
+            <i class="fa-solid fa-tag me-1" aria-hidden="true"></i>
+            <?= htmlspecialchars((string) $livre['categorie_nom'], ENT_QUOTES, 'UTF-8') ?>
+        </span>
+    </div>
+    <dl class="row mb-4">
+        <dt class="col-sm-3 text-muted">Auteur</dt>
+        <dd class="col-sm-9"><?= htmlspecialchars((string) $livre['auteur'], ENT_QUOTES, 'UTF-8') ?></dd>
+        <dt class="col-sm-3 text-muted">Année</dt>
+        <dd class="col-sm-9"><?= htmlspecialchars((string) ($livre['annee'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></dd>
+    </dl>
+    <div class="d-flex gap-2">
+        <a href="/livres/<?= (int) $livre['id'] ?>/modifier" class="btn btn-outline-primary">
+            <i class="fa-solid fa-pen-to-square me-1" aria-hidden="true"></i> Modifier
+        </a>
+        <a href="/livres/<?= (int) $livre['id'] ?>/supprimer" class="btn btn-outline-danger">
+            <i class="fa-solid fa-trash me-1" aria-hidden="true"></i> Supprimer
+        </a>
+    </div>
+</div>
+<?php require __DIR__ . '/../partials/footer.php'; ?>

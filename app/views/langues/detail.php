@@ -1,11 +1,8 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>BokyHub - Détail de la langue</title>
-</head>
-<body>
-    <p><a href="/langues">&laquo; Retour à la liste</a></p>
+<?php
+$pageTitle = "BokyHub - Langues";
+require __DIR__ . "/../partials/header.php";
+?>
+<p><a href="/langues">&laquo; Retour à la liste</a></p>
     <h1>Langue #<?= (int) $langue['id'] ?></h1>
     <ul>
         <li><strong>ID :</strong> <?= (int) $langue['id'] ?></li>
@@ -16,5 +13,4 @@
         <a href="/langues/<?= (int) $langue['id'] ?>/modifier">Modifier</a> |
         <a href="/langues/<?= (int) $langue['id'] ?>/supprimer">Supprimer</a>
     </p>
-</body>
-</html>
+<?php require __DIR__ . "/../partials/footer.php"; ?>

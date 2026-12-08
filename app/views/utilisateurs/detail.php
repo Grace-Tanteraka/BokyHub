@@ -1,11 +1,8 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>BokyHub - Détail de l'utilisateur</title>
-</head>
-<body>
-    <p><a href="/utilisateurs">&laquo; Retour à la liste</a></p>
+<?php
+$pageTitle = "BokyHub - Utilisateurs";
+require __DIR__ . "/../partials/header.php";
+?>
+<p><a href="/utilisateurs">&laquo; Retour à la liste</a></p>
     <h1>Utilisateur #<?= (int) $utilisateur['id'] ?></h1>
     <ul>
         <li><strong>ID :</strong> <?= (int) $utilisateur['id'] ?></li>
@@ -21,5 +18,4 @@
         <a href="/utilisateurs/<?= (int) $utilisateur['id'] ?>/modifier">Modifier</a> |
         <a href="/utilisateurs/<?= (int) $utilisateur['id'] ?>/supprimer">Supprimer</a>
     </p>
-</body>
-</html>
+<?php require __DIR__ . "/../partials/footer.php"; ?>

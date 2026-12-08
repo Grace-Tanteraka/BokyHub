@@ -1,11 +1,8 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>BokyHub - <?= $mode === 'edit' ? 'Modifier un exemplaire' : 'Créer un exemplaire' ?></title>
-</head>
-<body>
-    <p><a href="/exemplaires">&laquo; Retour à la liste</a></p>
+<?php
+$pageTitle = "BokyHub - Exemplaires";
+require __DIR__ . "/../partials/header.php";
+?>
+<p><a href="/exemplaires">&laquo; Retour à la liste</a></p>
     <h1><?= $mode === 'edit' ? 'Modifier un exemplaire' : 'Créer un exemplaire' ?></h1>
 
     <?php if (!empty($errors)): ?>
@@ -44,9 +41,8 @@
             </select>
         </div>
         <div style="margin-top: 10px;">
-            <button type="submit"><?= $mode === 'edit' ? 'Enregistrer' : 'Créer' ?></button>
+            <button type="submit" class="btn btn-bh-primary"><?= $mode === 'edit' ? 'Enregistrer' : 'Créer' ?></button>
             <a href="/exemplaires">Annuler</a>
         </div>
     </form>
-</body>
-</html>
+<?php require __DIR__ . "/../partials/footer.php"; ?>

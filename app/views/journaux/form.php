@@ -1,11 +1,8 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>BokyHub - <?= $mode === 'edit' ? 'Modifier une entrée' : 'Créer une entrée' ?></title>
-</head>
-<body>
-    <p><a href="/journaux">&laquo; Retour à la liste</a></p>
+<?php
+$pageTitle = "BokyHub - Journaux";
+require __DIR__ . "/../partials/header.php";
+?>
+<p><a href="/journaux">&laquo; Retour à la liste</a></p>
     <h1><?= $mode === 'edit' ? 'Modifier une entrée' : 'Créer une entrée' ?></h1>
 
     <?php if (!empty($errors)): ?>
@@ -37,9 +34,8 @@
             <input type="text" id="cible" name="cible" value="<?= htmlspecialchars((string) ($formData['cible'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required>
         </div>
         <div style="margin-top: 10px;">
-            <button type="submit"><?= $mode === 'edit' ? 'Enregistrer' : 'Créer' ?></button>
+            <button type="submit" class="btn btn-bh-primary"><?= $mode === 'edit' ? 'Enregistrer' : 'Créer' ?></button>
             <a href="/journaux">Annuler</a>
         </div>
     </form>
-</body>
-</html>
+<?php require __DIR__ . "/../partials/footer.php"; ?>

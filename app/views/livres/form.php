@@ -1,91 +1,69 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>BokyHub - <?= ($mode ?? 'create') === 'edit' ? 'Modifier un livre' : 'Créer un livre' ?></title>
-</head>
-<body>
+<?php
+$pageTitle = 'BokyHub - ' . ($mode === 'edit' ? 'Modifier un livre' : 'Ajouter un livre');
+require __DIR__ . '/../partials/header.php';
+?>
+<p class="mb-3">
+    <a href="/livres" class="text-decoration-none">
+        <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i> Retour à la liste
+    </a>
+</p>
 
-    <p><a href="/livres">&laquo; Retour à la liste</a></p>
-
-    <h1><?= ($mode ?? 'create') === 'edit' ? 'Modifier le livre' : 'Ajouter un livre' ?></h1>
+<div class="bh-card p-4">
+    <h1 class="mb-4"><?= $mode === 'edit' ? 'Modifier un livre' : 'Ajouter un livre' ?></h1>
 
     <?php if (!empty($errors)): ?>
-        <div>
-            <p><strong>Veuillez corriger les erreurs suivantes :</strong></p>
-            <ul>
-                <?php foreach ($errors as $error): ?>
-                    <li><?= htmlspecialchars((string) $error, ENT_QUOTES, 'UTF-8') ?></li>
-                <?php endforeach; ?>
-            </ul>
+        <div class="alert alert-danger d-flex align-items-center" role="alert">
+            <i class="fa-solid fa-circle-xmark me-2" aria-hidden="true"></i>
+            <span>Veuillez corriger les erreurs ci-dessous.</span>
         </div>
     <?php endif; ?>
 
     <form method="post" action="<?= htmlspecialchars((string) $actionUrl, ENT_QUOTES, 'UTF-8') ?>">
-        <p>
-            <label for="titre">Titre *</label><br>
-            <input
-                type="text"
-                id="titre"
-                name="titre"
-                value="<?= htmlspecialchars((string) ($formData['titre'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
-                required
-            >
-            <?php if (!empty($errors['titre'])): ?>
-                <br><small><?= htmlspecialchars((string) $errors['titre'], ENT_QUOTES, 'UTF-8') ?></small>
+        <div class="mb-3">
+            <label for="titre" class="form-label">Titre <span class="text-danger">*</span></label>
+            <input type="text" id="titre" name="titre" class="form-control <?= isset($errors['titre']) ? 'is-invalid' : '' ?>" value="<?= htmlspecialchars((string) ($formData['titre'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required>
+            <?php if (isset($errors['titre'])): ?>
+                <div class="invalid-feedback"><i class="fa-solid fa-circle-xmark me-1" aria-hidden="true"></i><?= htmlspecialchars((string) $errors['titre'], ENT_QUOTES, 'UTF-8') ?></div>
             <?php endif; ?>
-        </p>
+        </div>
 
-        <p>
-            <label for="auteur">Auteur *</label><br>
-            <input
-                type="text"
-                id="auteur"
-                name="auteur"
-                value="<?= htmlspecialchars((string) ($formData['auteur'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
-                required
-            >
-            <?php if (!empty($errors['auteur'])): ?>
-                <br><small><?= htmlspecialchars((string) $errors['auteur'], ENT_QUOTES, 'UTF-8') ?></small>
+        <div class="mb-3">
+            <label for="auteur" class="form-label">Auteur <span class="text-danger">*</span></label>
+            <input type="text" id="auteur" name="auteur" class="form-control <?= isset($errors['auteur']) ? 'is-invalid' : '' ?>" value="<?= htmlspecialchars((string) ($formData['auteur'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required>
+            <?php if (isset($errors['auteur'])): ?>
+                <div class="invalid-feedback"><i class="fa-solid fa-circle-xmark me-1" aria-hidden="true"></i><?= htmlspecialchars((string) $errors['auteur'], ENT_QUOTES, 'UTF-8') ?></div>
             <?php endif; ?>
-        </p>
+        </div>
 
-        <p>
-            <label for="annee">Année de publication</label><br>
-            <input
-                type="number"
-                id="annee"
-                name="annee"
-                value="<?= htmlspecialchars((string) ($formData['annee'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
-            >
-            <?php if (!empty($errors['annee'])): ?>
-                <br><small><?= htmlspecialchars((string) $errors['annee'], ENT_QUOTES, 'UTF-8') ?></small>
+        <div class="mb-3">
+            <label for="annee" class="form-label">Année</label>
+            <input type="number" id="annee" name="annee" class="form-control <?= isset($errors['annee']) ? 'is-invalid' : '' ?>" value="<?= htmlspecialchars((string) ($formData['annee'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+            <?php if (isset($errors['annee'])): ?>
+                <div class="invalid-feedback"><i class="fa-solid fa-circle-xmark me-1" aria-hidden="true"></i><?= htmlspecialchars((string) $errors['annee'], ENT_QUOTES, 'UTF-8') ?></div>
             <?php endif; ?>
-        </p>
+        </div>
 
-        <p>
-            <label for="id_categorie">Catégorie *</label><br>
-            <select id="id_categorie" name="id_categorie" required>
-                <option value="">-- Choisir une catégorie --</option>
+        <div class="mb-4">
+            <label for="id_categorie" class="form-label">Catégorie <span class="text-danger">*</span></label>
+            <select id="id_categorie" name="id_categorie" class="form-select <?= isset($errors['id_categorie']) ? 'is-invalid' : '' ?>" required>
+                <option value="">-- Sélectionner --</option>
                 <?php foreach ($categories as $cat): ?>
-                    <?php $selected = (string) ($formData['id_categorie'] ?? '') === (string) $cat['id']; ?>
-                    <option value="<?= (int) $cat['id'] ?>" <?= $selected ? 'selected' : '' ?>>
+                    <option value="<?= (int) $cat['id'] ?>" <?= (string) ($formData['id_categorie'] ?? '') === (string) $cat['id'] ? 'selected' : '' ?>>
                         <?= htmlspecialchars((string) $cat['nom'], ENT_QUOTES, 'UTF-8') ?>
                     </option>
                 <?php endforeach; ?>
             </select>
-            <?php if (!empty($errors['id_categorie'])): ?>
-                <br><small><?= htmlspecialchars((string) $errors['id_categorie'], ENT_QUOTES, 'UTF-8') ?></small>
+            <?php if (isset($errors['id_categorie'])): ?>
+                <div class="invalid-feedback"><i class="fa-solid fa-circle-xmark me-1" aria-hidden="true"></i><?= htmlspecialchars((string) $errors['id_categorie'], ENT_QUOTES, 'UTF-8') ?></div>
             <?php endif; ?>
-        </p>
+        </div>
 
-        <p>
-            <button type="submit">
-                <?= ($mode ?? 'create') === 'edit' ? 'Enregistrer les modifications' : 'Créer le livre' ?>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-bh-primary">
+                <i class="fa-solid fa-circle-check me-1" aria-hidden="true"></i> <?= $mode === 'edit' ? 'Enregistrer' : 'Créer' ?>
             </button>
-            <a href="/livres">Annuler</a>
-        </p>
+            <a href="/livres" class="btn btn-outline-secondary">Annuler</a>
+        </div>
     </form>
-
-</body>
-</html>
+</div>
+<?php require __DIR__ . '/../partials/footer.php'; ?>

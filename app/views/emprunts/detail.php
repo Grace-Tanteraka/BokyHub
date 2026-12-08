@@ -1,11 +1,8 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>BokyHub - Détail de l'emprunt</title>
-</head>
-<body>
-    <p><a href="/emprunts">&laquo; Retour à la liste</a></p>
+<?php
+$pageTitle = "BokyHub - Emprunts";
+require __DIR__ . "/../partials/header.php";
+?>
+<p><a href="/emprunts">&laquo; Retour à la liste</a></p>
     <h1>Emprunt #<?= (int) $emprunt['id'] ?></h1>
     <ul>
         <li><strong>ID :</strong> <?= (int) $emprunt['id'] ?></li>
@@ -19,5 +16,4 @@
         <a href="/emprunts/<?= (int) $emprunt['id'] ?>/modifier">Modifier</a> |
         <a href="/emprunts/<?= (int) $emprunt['id'] ?>/supprimer">Supprimer</a>
     </p>
-</body>
-</html>
+<?php require __DIR__ . "/../partials/footer.php"; ?>

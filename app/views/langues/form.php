@@ -1,11 +1,8 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>BokyHub - <?= $mode === 'edit' ? 'Modifier une langue' : 'Créer une langue' ?></title>
-</head>
-<body>
-    <p><a href="/langues">&laquo; Retour à la liste</a></p>
+<?php
+$pageTitle = "BokyHub - Langues";
+require __DIR__ . "/../partials/header.php";
+?>
+<p><a href="/langues">&laquo; Retour à la liste</a></p>
     <h1><?= $mode === 'edit' ? 'Modifier une langue' : 'Créer une langue' ?></h1>
 
     <?php if (!empty($errors)): ?>
@@ -26,9 +23,8 @@
             <input type="text" id="libelle" name="libelle" value="<?= htmlspecialchars((string) ($formData['libelle'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
         </div>
         <div style="margin-top: 10px;">
-            <button type="submit"><?= $mode === 'edit' ? 'Enregistrer' : 'Créer' ?></button>
+            <button type="submit" class="btn btn-bh-primary"><?= $mode === 'edit' ? 'Enregistrer' : 'Créer' ?></button>
             <a href="/langues">Annuler</a>
         </div>
     </form>
-</body>
-</html>
+<?php require __DIR__ . "/../partials/footer.php"; ?>

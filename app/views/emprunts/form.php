@@ -1,11 +1,8 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>BokyHub - <?= $mode === 'edit' ? 'Modifier un emprunt' : 'Créer un emprunt' ?></title>
-</head>
-<body>
-    <p><a href="/emprunts">&laquo; Retour à la liste</a></p>
+<?php
+$pageTitle = "BokyHub - Emprunts";
+require __DIR__ . "/../partials/header.php";
+?>
+<p><a href="/emprunts">&laquo; Retour à la liste</a></p>
     <h1><?= $mode === 'edit' ? 'Modifier un emprunt' : 'Créer un emprunt' ?></h1>
 
     <?php if (!empty($errors)): ?>
@@ -52,9 +49,8 @@
             <input type="date" id="date_retour_reelle" name="date_retour_reelle" value="<?= htmlspecialchars((string) ($formData['date_retour_reelle'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
         </div>
         <div style="margin-top: 10px;">
-            <button type="submit"><?= $mode === 'edit' ? 'Enregistrer' : 'Créer' ?></button>
+            <button type="submit" class="btn btn-bh-primary"><?= $mode === 'edit' ? 'Enregistrer' : 'Créer' ?></button>
             <a href="/emprunts">Annuler</a>
         </div>
     </form>
-</body>
-</html>
+<?php require __DIR__ . "/../partials/footer.php"; ?>

@@ -1,11 +1,8 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>BokyHub - <?= $mode === 'edit' ? 'Modifier un utilisateur' : 'Créer un utilisateur' ?></title>
-</head>
-<body>
-    <p><a href="/utilisateurs">&laquo; Retour à la liste</a></p>
+<?php
+$pageTitle = "BokyHub - Utilisateurs";
+require __DIR__ . "/../partials/header.php";
+?>
+<p><a href="/utilisateurs">&laquo; Retour à la liste</a></p>
     <h1><?= $mode === 'edit' ? 'Modifier un utilisateur' : 'Créer un utilisateur' ?></h1>
 
     <?php if (!empty($errors)): ?>
@@ -58,9 +55,8 @@
             <label><input type="checkbox" name="actif" value="1" <?= ($formData['actif'] ?? '1') === '1' ? 'checked' : '' ?>> Actif</label>
         </div>
         <div style="margin-top: 10px;">
-            <button type="submit"><?= $mode === 'edit' ? 'Enregistrer' : 'Créer' ?></button>
+            <button type="submit" class="btn btn-bh-primary"><?= $mode === 'edit' ? 'Enregistrer' : 'Créer' ?></button>
             <a href="/utilisateurs">Annuler</a>
         </div>
     </form>
-</body>
-</html>
+<?php require __DIR__ . "/../partials/footer.php"; ?>
