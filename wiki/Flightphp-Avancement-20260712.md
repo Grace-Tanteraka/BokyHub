@@ -249,7 +249,7 @@
 - [x] Liste des clients affichée depuis la base
 
 **Adresse du dernier commit : …**
-
+[https://github.com/Grace-Tanteraka/BokyHub/commit/16794dc1547107a045a1bf1f058202b4776b88cf](https://github.com/Grace-Tanteraka/BokyHub/commit/16794dc1547107a045a1bf1f058202b4776b88cf)
 ---
 
 ## Journal de séance
@@ -261,7 +261,6 @@ Une ligne par séance de travail.
 | 07/12/2026 | Environ 8 min | Rédaction des instructions d’installation et de lancement dans le [README.md](README.md) : prérequis, dépendances Composer, configuration et initialisation SQLite, démarrage du serveur. | Rien pour cette séance. Pour le projet : compléter les pages provisoires et prévoir des tests automatisés. | Aucun |
 
 ## Répartition globale du travail
-
 | Membre | Principales contributions |
 |---|---|
 | Ju4n-tamby | Mise en place initiale de FlightPHP; schéma et données SQLite, script d’initialisation et connexion PDO; premières fonctionnalités d’authentification, de session et de gestion des rôles; page d’accueil, ajustements de styles et documentation. |
