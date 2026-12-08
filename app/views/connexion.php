@@ -1,4 +1,5 @@
 <?php include __DIR__ . '/partials/header.php'; ?>
+<?php $afficherComptesTest = in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true); ?>
 
     <section class="auth">
         <nav class="fil-ariane" aria-label="Fil d'Ariane">
@@ -14,7 +15,7 @@
             <div class="champ <?= isset($erreurs['email']) ? 'champ-erreur' : '' ?>">
                 <label for="email">Adresse e-mail</label>
                 <input type="email" id="email" name="email" required maxlength="255"
-                       autocomplete="email" value="<?= htmlspecialchars($email, ENT_QUOTES) ?>">
+                       autocomplete="username" value="<?= htmlspecialchars($email, ENT_QUOTES) ?>">
                 <?php if (isset($erreurs['email'])): ?>
                     <p class="message-erreur"><span aria-hidden="true">!</span> <?= htmlspecialchars($erreurs['email'], ENT_QUOTES) ?></p>
                 <?php endif; ?>
@@ -38,6 +39,28 @@
 
             <p class="lien-bas">Pas encore de compte ? <a href="/inscription">Créer un compte</a></p>
         </form>
+
+        <?php if ($afficherComptesTest): ?>
+            <aside class="comptes-test" aria-labelledby="titre-comptes-test">
+                <h2 id="titre-comptes-test">Accès de test</h2>
+                <p>Cliquez sur un rôle pour préremplir les identifiants, puis connectez-vous.</p>
+                <div class="comptes-test-actions">
+                    <button type="button" class="compte-test"
+                            data-email="rakoto@bokyhub.mg" data-password="user123">
+                        <span>Lecteur</span><small>rakoto@bokyhub.mg</small>
+                    </button>
+                    <button type="button" class="compte-test"
+                            data-email="rasoa@bokyhub.mg" data-password="gest123">
+                        <span>Bibliothécaire</span><small>rasoa@bokyhub.mg</small>
+                    </button>
+                    <button type="button" class="compte-test"
+                            data-email="admin@bokyhub.mg" data-password="admin123">
+                        <span>Administrateur</span><small>admin@bokyhub.mg</small>
+                    </button>
+                </div>
+                <p class="visually-hidden" id="compte-test-status" aria-live="polite"></p>
+            </aside>
+        <?php endif; ?>
     </section>
 
 <?php include __DIR__ . '/partials/footer.php'; ?>
