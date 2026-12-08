@@ -101,7 +101,7 @@ class EmpruntController
             $data['date_retour_reelle']
         );
 
-        $this->app->redirect('/emprunts/' . $newId);
+        $this->app->redirect('/emprunts/' . $newId . '?success=Emprunt+ajout%C3%A9+avec+succ%C3%A8s.');
     }
 
     public function editEmprunt($id = null): void
@@ -166,7 +166,7 @@ class EmpruntController
             $data['date_retour_reelle']
         );
 
-        $this->app->redirect('/emprunts/' . $empruntId);
+        $this->app->redirect('/emprunts/' . Id . '?success=Emprunt+modifi%C3%A9+avec+succ%C3%A8s.');
     }
 
     public function deleteEmprunt($id = null): void
@@ -189,7 +189,7 @@ class EmpruntController
         }
 
         $this->empruntModel->delete((int) $emprunt['id']);
-        $this->app->redirect('/emprunts');
+        $this->app->redirect('/emprunts?success=Emprunt+supprim%C3%A9+avec+succ%C3%A8s.');
     }
 
     private function findOr404($id): ?array

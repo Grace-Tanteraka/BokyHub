@@ -105,7 +105,7 @@ class UtilisateurController
             $data['actif']
         );
 
-        $this->app->redirect('/utilisateurs/' . $newId);
+        $this->app->redirect('/utilisateurs/' . $newId . '?success=Utilisateur+ajout%C3%A9+avec+succ%C3%A8s.');
     }
 
     public function editUtilisateur($id = null): void
@@ -174,7 +174,7 @@ class UtilisateurController
             $data['actif']
         );
 
-        $this->app->redirect('/utilisateurs/' . $utilisateurId);
+        $this->app->redirect('/utilisateurs/' . Id . '?success=Utilisateur+modifi%C3%A9+avec+succ%C3%A8s.');
     }
 
     public function deleteUtilisateur($id = null): void
@@ -197,7 +197,7 @@ class UtilisateurController
         }
 
         $this->utilisateurModel->delete((int) $utilisateur['id']);
-        $this->app->redirect('/utilisateurs');
+        $this->app->redirect('/utilisateurs?success=Utilisateur+supprim%C3%A9+avec+succ%C3%A8s.');
     }
 
     private function findOr404($id): ?array

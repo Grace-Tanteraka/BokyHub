@@ -4,16 +4,16 @@ require __DIR__ . "/../partials/header.php";
 ?>
 <p><a href="/utilisateurs">&laquo; Retour à la liste</a></p>
     <h1>Utilisateur #<?= (int) $utilisateur['id'] ?></h1>
-    <ul>
-        <li><strong>ID :</strong> <?= (int) $utilisateur['id'] ?></li>
-        <li><strong>Nom :</strong> <?= htmlspecialchars((string) $utilisateur['nom'], ENT_QUOTES, 'UTF-8') ?></li>
-        <li><strong>Email :</strong> <?= htmlspecialchars((string) $utilisateur['email'], ENT_QUOTES, 'UTF-8') ?></li>
-        <li><strong>Rôle :</strong> <?= htmlspecialchars((string) $utilisateur['role_nom'], ENT_QUOTES, 'UTF-8') ?></li>
-        <li><strong>Langue :</strong> <?= htmlspecialchars((string) $utilisateur['langue_code'], ENT_QUOTES, 'UTF-8') ?></li>
-        <li><strong>Notifications :</strong> <?= (int) $utilisateur['notifications'] === 1 ? 'Oui' : 'Non' ?></li>
-        <li><strong>Actif :</strong> <?= (int) $utilisateur['actif'] === 1 ? 'Oui' : 'Non' ?></li>
-        <li><strong>Date de création :</strong> <?= htmlspecialchars((string) $utilisateur['date_creation'], ENT_QUOTES, 'UTF-8') ?></li>
-    </ul>
+    <dl class="bh-detail-grid">
+        <div class="bh-detail-item"><dt>ID</dt><dd><?= (int) $utilisateur['id'] ?></dd></div>
+        <div class="bh-detail-item"><dt>Nom</dt><dd><?= htmlspecialchars((string) $utilisateur['nom'], ENT_QUOTES, 'UTF-8') ?></dd></div>
+        <div class="bh-detail-item"><dt>Email</dt><dd><?= htmlspecialchars((string) $utilisateur['email'], ENT_QUOTES, 'UTF-8') ?></dd></div>
+        <div class="bh-detail-item"><dt>Rôle</dt><dd><?= htmlspecialchars((string) $utilisateur['role_nom'], ENT_QUOTES, 'UTF-8') ?></dd></div>
+        <div class="bh-detail-item"><dt>Langue</dt><dd><?= htmlspecialchars((string) $utilisateur['langue_code'], ENT_QUOTES, 'UTF-8') ?></dd></div>
+        <div class="bh-detail-item"><dt>Notifications</dt><dd><?= (int) $utilisateur['notifications'] === 1 ? 'Oui' : 'Non' ?></dd></div>
+        <div class="bh-detail-item"><dt>Actif</dt><dd><?= (int) $utilisateur['actif'] === 1 ? 'Oui' : 'Non' ?></dd></div>
+        <div class="bh-detail-item"><dt>Date de création</dt><dd><?= htmlspecialchars((string) $utilisateur['date_creation'], ENT_QUOTES, 'UTF-8') ?></dd></div>
+    </dl>
     <p>
         <a href="/utilisateurs/<?= (int) $utilisateur['id'] ?>/modifier">Modifier</a> |
         <a href="/utilisateurs/<?= (int) $utilisateur['id'] ?>/supprimer">Supprimer</a>

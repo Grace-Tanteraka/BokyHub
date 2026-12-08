@@ -72,7 +72,7 @@ class RoleController
         }
 
         $newId = $this->roleModel->create($data['nom']);
-        $this->app->redirect('/roles/' . $newId);
+        $this->app->redirect('/roles/' . $newId . '?success=R%C3%B4le+ajout%C3%A9+avec+succ%C3%A8s.');
     }
 
     public function editRole($id = null): void
@@ -113,7 +113,7 @@ class RoleController
         }
 
         $this->roleModel->update($roleId, $data['nom']);
-        $this->app->redirect('/roles/' . $roleId);
+        $this->app->redirect('/roles/' . Id . '?success=R%C3%B4le+modifi%C3%A9+avec+succ%C3%A8s.');
     }
 
     public function deleteRole($id = null): void
@@ -136,7 +136,7 @@ class RoleController
         }
 
         $this->roleModel->delete((int) $role['id']);
-        $this->app->redirect('/roles');
+        $this->app->redirect('/roles?success=R%C3%B4le+supprim%C3%A9+avec+succ%C3%A8s.');
     }
 
     private function findOr404($id): ?array

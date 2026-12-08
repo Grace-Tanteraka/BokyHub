@@ -41,14 +41,14 @@
     $errorMsg = $flashError ?? ($_GET['error'] ?? null);
     ?>
     <?php if (!empty($successMsg)): ?>
-        <div class="alert alert-success d-flex align-items-center" role="alert">
-            <i class="fa-solid fa-circle-check me-2" aria-hidden="true"></i>
+        <div class="alert alert-success d-flex align-items-center bh-auto-dismiss" role="alert">
+            <svg class="me-2" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
             <span><?= htmlspecialchars((string) $successMsg, ENT_QUOTES, 'UTF-8') ?></span>
         </div>
     <?php endif; ?>
     <?php if (!empty($errorMsg)): ?>
-        <div class="alert alert-danger d-flex align-items-center" role="alert">
-            <i class="fa-solid fa-circle-xmark me-2" aria-hidden="true"></i>
+        <div class="alert alert-danger d-flex align-items-center bh-auto-dismiss" role="alert">
+            <svg class="me-2" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
             <span><?= htmlspecialchars((string) $errorMsg, ENT_QUOTES, 'UTF-8') ?></span>
         </div>
     <?php endif; ?>

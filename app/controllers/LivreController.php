@@ -101,7 +101,7 @@ class LivreController
             $data['id_categorie']
         );
 
-        $this->app->redirect('/livres/' . $newId);
+        $this->app->redirect('/livres/' . $newId . '?success=Livre+ajout%C3%A9+avec+succ%C3%A8s.');
     }
 
     /**
@@ -167,7 +167,7 @@ class LivreController
             $data['id_categorie']
         );
 
-        $this->app->redirect('/livres/' . $livreId);
+        $this->app->redirect('/livres/' . Id . '?success=Livre+modifi%C3%A9+avec+succ%C3%A8s.');
     }
 
     /**
@@ -196,7 +196,7 @@ class LivreController
         }
 
         $this->livreModel->softDelete((int) $livre['id']);
-        $this->app->redirect('/livres');
+        $this->app->redirect('/livres?success=Livre+supprim%C3%A9+avec+succ%C3%A8s.');
     }
 
     /**

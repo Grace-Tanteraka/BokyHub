@@ -75,7 +75,7 @@ class LangueController
         }
 
         $newId = $this->langueModel->create($data['code'], $data['libelle']);
-        $this->app->redirect('/langues/' . $newId);
+        $this->app->redirect('/langues/' . $newId . '?success=Langue+ajout%C3%A9e+avec+succ%C3%A8s.');
     }
 
     public function editLangue($id = null): void
@@ -122,7 +122,7 @@ class LangueController
         }
 
         $this->langueModel->update($langueId, $data['code'], $data['libelle']);
-        $this->app->redirect('/langues/' . $langueId);
+        $this->app->redirect('/langues/' . Id . '?success=Langue+modifi%C3%A9e+avec+succ%C3%A8s.');
     }
 
     public function deleteLangue($id = null): void
@@ -145,7 +145,7 @@ class LangueController
         }
 
         $this->langueModel->delete((int) $langue['id']);
-        $this->app->redirect('/langues');
+        $this->app->redirect('/langues?success=Langue+supprim%C3%A9e+avec+succ%C3%A8s.');
     }
 
     private function findOr404($id): ?array

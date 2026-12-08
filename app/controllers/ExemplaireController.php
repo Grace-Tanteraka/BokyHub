@@ -95,7 +95,7 @@ class ExemplaireController
             $data['id_etat']
         );
 
-        $this->app->redirect('/exemplaires/' . $newId);
+        $this->app->redirect('/exemplaires/' . $newId . '?success=Exemplaire+ajout%C3%A9+avec+succ%C3%A8s.');
     }
 
     public function editExemplaire($id = null): void
@@ -154,7 +154,7 @@ class ExemplaireController
             $data['id_etat']
         );
 
-        $this->app->redirect('/exemplaires/' . $exemplaireId);
+        $this->app->redirect('/exemplaires/' . Id . '?success=Exemplaire+modifi%C3%A9+avec+succ%C3%A8s.');
     }
 
     public function deleteExemplaire($id = null): void
@@ -177,7 +177,7 @@ class ExemplaireController
         }
 
         $this->exemplaireModel->delete((int) $exemplaire['id']);
-        $this->app->redirect('/exemplaires');
+        $this->app->redirect('/exemplaires?success=Exemplaire+supprim%C3%A9+avec+succ%C3%A8s.');
     }
 
     private function findOr404($id): ?array

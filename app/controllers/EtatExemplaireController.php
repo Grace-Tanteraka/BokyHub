@@ -72,7 +72,7 @@ class EtatExemplaireController
         }
 
         $newId = $this->etatModel->create($data['nom']);
-        $this->app->redirect('/etats-exemplaires/' . $newId);
+        $this->app->redirect('/etats-exemplaires/' . $newId . '?success=%C3%89tat+ajout%C3%A9+avec+succ%C3%A8s.');
     }
 
     public function editEtat($id = null): void
@@ -113,7 +113,7 @@ class EtatExemplaireController
         }
 
         $this->etatModel->update($etatId, $data['nom']);
-        $this->app->redirect('/etats-exemplaires/' . $etatId);
+        $this->app->redirect('/etats-exemplaires/' . Id . '?success=%C3%89tat+modifi%C3%A9+avec+succ%C3%A8s.');
     }
 
     public function deleteEtat($id = null): void
@@ -136,7 +136,7 @@ class EtatExemplaireController
         }
 
         $this->etatModel->delete((int) $etat['id']);
-        $this->app->redirect('/etats-exemplaires');
+        $this->app->redirect('/etats-exemplaires?success=%C3%89tat+supprim%C3%A9+avec+succ%C3%A8s.');
     }
 
     private function findOr404($id): ?array

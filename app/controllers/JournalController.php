@@ -90,7 +90,7 @@ class JournalController
             $data['cible']
         );
 
-        $this->app->redirect('/journaux/' . $newId);
+        $this->app->redirect('/journaux/' . $newId . '?success=Entr%C3%A9e+ajout%C3%A9e+avec+succ%C3%A8s.');
     }
 
     public function editJournal($id = null): void
@@ -147,7 +147,7 @@ class JournalController
             $data['cible']
         );
 
-        $this->app->redirect('/journaux/' . $journalId);
+        $this->app->redirect('/journaux/' . Id . '?success=Entr%C3%A9e+modifi%C3%A9e+avec+succ%C3%A8s.');
     }
 
     public function deleteJournal($id = null): void
@@ -170,7 +170,7 @@ class JournalController
         }
 
         $this->journalModel->delete((int) $journal['id']);
-        $this->app->redirect('/journaux');
+        $this->app->redirect('/journaux?success=Entr%C3%A9e+supprim%C3%A9e+avec+succ%C3%A8s.');
     }
 
     private function findOr404($id): ?array

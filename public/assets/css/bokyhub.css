@@ -342,4 +342,54 @@ a {
   color: #fff;
 }
 
+/* Detail grid (3 columns on desktop) */
+.bh-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem 1.5rem;
+  margin: 0 0 1.5rem 0;
+}
+
+@media (max-width: 768px) {
+  .bh-detail-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.bh-detail-item dt {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--bh-text-muted);
+  margin-bottom: 0.2rem;
+}
+
+.bh-detail-item dd {
+  margin: 0;
+  font-weight: 500;
+}
+
+/* Auto-dismiss alert after 5 seconds (CSS-only, CSP-safe) */
+@keyframes bhFadeOut {
+  0%, 85% {
+    opacity: 1;
+    max-height: 120px;
+    margin-bottom: 1rem;
+  }
+  100% {
+    opacity: 0;
+    max-height: 0;
+    margin-bottom: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-width: 0;
+    overflow: hidden;
+    visibility: hidden;
+  }
+}
+
+.bh-auto-dismiss {
+  animation: bhFadeOut 5s forwards;
+}
+
 /* Font Awesome icons */

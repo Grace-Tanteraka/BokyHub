@@ -72,7 +72,7 @@ class CategorieController
         }
 
         $newId = $this->categorieModel->create($data['nom']);
-        $this->app->redirect('/categories/' . $newId);
+        $this->app->redirect('/categories/' . $newId . '?success=Cat%C3%A9gorie+ajout%C3%A9e+avec+succ%C3%A8s.');
     }
 
     public function editCategorie($id = null): void
@@ -113,7 +113,7 @@ class CategorieController
         }
 
         $this->categorieModel->update($categorieId, $data['nom']);
-        $this->app->redirect('/categories/' . $categorieId);
+        $this->app->redirect('/categories/' . Id . '?success=Cat%C3%A9gorie+modifi%C3%A9e+avec+succ%C3%A8s.');
     }
 
     public function deleteCategorie($id = null): void
@@ -136,7 +136,7 @@ class CategorieController
         }
 
         $this->categorieModel->delete((int) $categorie['id']);
-        $this->app->redirect('/categories');
+        $this->app->redirect('/categories?success=Cat%C3%A9gorie+supprim%C3%A9e+avec+succ%C3%A8s.');
     }
 
     private function findOr404($id): ?array

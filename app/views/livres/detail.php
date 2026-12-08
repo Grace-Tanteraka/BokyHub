@@ -16,11 +16,9 @@ require __DIR__ . '/../partials/header.php';
             <?= htmlspecialchars((string) $livre['categorie_nom'], ENT_QUOTES, 'UTF-8') ?>
         </span>
     </div>
-    <dl class="row mb-4">
-        <dt class="col-sm-3 text-muted">Auteur</dt>
-        <dd class="col-sm-9"><?= htmlspecialchars((string) $livre['auteur'], ENT_QUOTES, 'UTF-8') ?></dd>
-        <dt class="col-sm-3 text-muted">Année</dt>
-        <dd class="col-sm-9"><?= htmlspecialchars((string) ($livre['annee'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></dd>
+    <dl class="bh-detail-grid">
+        <div class="bh-detail-item"><dt>Auteur</dt><dd><?= htmlspecialchars((string) $livre['auteur'], ENT_QUOTES, 'UTF-8') ?></dd></div>
+        <div class="bh-detail-item"><dt>Année</dt><dd><?= htmlspecialchars((string) ($livre['annee'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></dd></div>
     </dl>
     <div class="d-flex gap-2">
         <a href="/livres/<?= (int) $livre['id'] ?>/modifier" class="btn btn-outline-primary">
