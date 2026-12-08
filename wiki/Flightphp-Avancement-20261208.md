@@ -28,7 +28,7 @@
 - [x] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
 - [x] Le `README` permet de lancer le projet
 
-**Points du niveau 1 encore fragiles à corriger avant de continuer :** …
+**Points du niveau 1 encore fragiles à corriger avant de continuer :** Droits de chaque rôle sur les routes.
 
 ---
 
@@ -56,12 +56,10 @@
 | Tables `Category` et `Product` ajoutées au schéma | [x] | 07/12/2026 | ETU 1 |
 | Liste des produits avec leur catégorie | [x] | 07/12/2026 | ETU 2 |
 | Détail d'un produit | [x] | 08/12/2026 | ETU 2 |
-| Création et modification d'un produit (prix, stock, catégorie) | [ ] | … | … |
+| Création et modification d'un produit (prix, stock, catégorie) | [x] | 08/12/2026| ETU 2 |
 | Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | … | … |
 
-**Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
-
-…
+**Choix de modélisation justifiés :** chaque livre référence obligatoirement une catégorie (`livre.id_categorie`), protégée par `ON DELETE RESTRICT` pour éviter de supprimer une catégorie encore utilisée. Le nom de catégorie est unique et obligatoire. Le titre et l'auteur du livre sont obligatoires; l'année est facultative et validée côté serveur entre 1000 et l'année courante. Le schéma BokyHub ne comporte pas de prix, car il modélise le prêt de livres plutôt que leur vente. Le stock est représenté par les lignes `exemplaire` liées au livre, ce qui permet de suivre chaque copie et son état sans maintenir un compteur de stock susceptible de diverger.
 
 ---
 
