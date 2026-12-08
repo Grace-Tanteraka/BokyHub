@@ -37,6 +37,42 @@ class ExemplaireModel
     /**
      * @return array<int, array<string, mixed>>
      */
+    public function getAvailableForLoan(?int $empruntId = null): array
+    {
+        $sql = "SELECT e.id, e.code, l.titre AS livre_titre, l.prix AS livre_prix
+                FROM exemplaire e
+                INNER JOIN livre l ON l.id = e.id_livre
+                WHERE NOT EXISTS (
+                    SELECT 1
+                    FROM detail_emprunt d
+                    INNER JOIN emprunt em ON em.id = d.id_emprunt
+                    WHERE d.id_exemplaire = e.id
+                      AND em.status IN ('draft', 'validated', 'delivered')
+                      AND em.date_retour_reelle IS NULL
+                )";
+
+        if ($empruntId !== null) {
+            $sql .= ' OR EXISTS (
+                    SELECT 1
+                    FROM detail_emprunt d
+                    WHERE d.id_emprunt = :emprunt_id
+                      AND d.id_exemplaire = e.id
+                )';
+        }
+
+        $sql .= ' ORDER BY e.code ASC';
+        $stmt = $this->db->prepare($sql);
+        if ($empruntId !== null) {
+            $stmt->bindValue(':emprunt_id', $empruntId, PDO::PARAM_INT);
+        }
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
     public function getPaginated(int $limit, int $offset): array
     {
         $limit = max(1, $limit);

@@ -6,9 +6,16 @@ require __DIR__ . "/../../partials/header.php";
     <h1>Confirmer la suppression</h1>
     <p>Voulez-vous vraiment supprimer l'emprunt suivant ?</p>
     <ul>
-        <li><strong>Exemplaire :</strong> <?= htmlspecialchars((string) $emprunt['exemplaire_code'], ENT_QUOTES, 'UTF-8') ?></li>
         <li><strong>Utilisateur :</strong> <?= htmlspecialchars((string) $emprunt['utilisateur_nom'], ENT_QUOTES, 'UTF-8') ?></li>
-        <li><strong>Prix unitaire (MGA) :</strong> <?= number_format((float) $emprunt['unit_price'], 2, ',', ' ') ?></li>
+    </ul>
+    <p><strong>Exemplaires et prix enregistrés :</strong></p>
+    <ul>
+        <?php foreach ($details as $detail): ?>
+            <li>
+                <?= htmlspecialchars((string) $detail['exemplaire_code'] . ' — ' . $detail['livre_titre'], ENT_QUOTES, 'UTF-8') ?>
+                (<?= number_format((float) $detail['unit_price'], 2, ',', ' ') ?> MGA)
+            </li>
+        <?php endforeach; ?>
     </ul>
     <form method="post" action="/emprunts/<?= (int) $emprunt['id'] ?>/supprimer">
         <button type="submit" class="btn btn-bh-primary">Oui, supprimer</button>

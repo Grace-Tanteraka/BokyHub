@@ -1,5 +1,6 @@
 <?php
 $pageTitle = "BokyHub - Emprunts";
+$selectedExemplaires = array_map('intval', $formData['id_exemplaires'] ?? []);
 require __DIR__ . "/../../partials/header.php";
 ?>
 <p><a href="/emprunts">&laquo; Retour à la liste</a></p>
@@ -16,17 +17,20 @@ require __DIR__ . "/../../partials/header.php";
 
     <form method="post" action="<?= htmlspecialchars((string) $actionUrl, ENT_QUOTES, 'UTF-8') ?>">
         <div>
-            <label for="id_exemplaire">Exemplaire :</label>
-            <select id="id_exemplaire" name="id_exemplaire" required>
-                <option value="">-- Sélectionner --</option>
+            <label for="id_exemplaires">Livres / exemplaires :</label>
+            <select id="id_exemplaires" name="id_exemplaires[]" multiple size="8" required>
                 <?php foreach ($exemplaires as $ex): ?>
-                    <option value="<?= (int) $ex['id'] ?>" <?= (string) ($formData['id_exemplaire'] ?? '') === (string) $ex['id'] ? 'selected' : '' ?>>
+                    <option value="<?= (int) $ex['id'] ?>" <?= in_array((int) $ex['id'], $selectedExemplaires, true) ? 'selected' : '' ?>>
                         <?= htmlspecialchars((string) $ex['code'] . ' (' . $ex['livre_titre'] . ', ' . number_format((float) $ex['livre_prix'], 2, ',', ' ') . ' MGA)', ENT_QUOTES, 'UTF-8') ?>
                     </option>
                 <?php endforeach; ?>
             </select>
+            <small>Vous pouvez sélectionner plusieurs exemplaires avec Ctrl (Windows/Linux) ou Cmd (Mac).</small>
         </div>
-        <p>Le prix unitaire est enregistré depuis le prix courant du livre lors de la création ou modification de l'emprunt.</p>
+        <p>Le prix courant de chaque livre est enregistré dans son détail au moment de la création. La date de retour réelle s'applique à tout l'emprunt.</p>
+        <?php if (!empty($lecteur)): ?>
+            <p>Demande pour <?= htmlspecialchars((string) $lecteur['nom'], ENT_QUOTES, 'UTF-8') ?>. Elle sera enregistrée en brouillon et devra être validée par le personnel.</p>
+        <?php else: ?>
         <div>
             <label for="id_utilisateur">Utilisateur :</label>
             <select id="id_utilisateur" name="id_utilisateur" required>
@@ -38,6 +42,7 @@ require __DIR__ . "/../../partials/header.php";
                 <?php endforeach; ?>
             </select>
         </div>
+        <?php endif; ?>
         <div>
             <label for="date_emprunt">Date d'emprunt :</label>
             <input type="date" id="date_emprunt" name="date_emprunt" value="<?= htmlspecialchars((string) ($formData['date_emprunt'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required>
@@ -46,10 +51,7 @@ require __DIR__ . "/../../partials/header.php";
             <label for="date_retour_prevue">Date de retour prévue :</label>
             <input type="date" id="date_retour_prevue" name="date_retour_prevue" value="<?= htmlspecialchars((string) ($formData['date_retour_prevue'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required>
         </div>
-        <div>
-            <label for="date_retour_reelle">Date de retour réelle :</label>
-            <input type="date" id="date_retour_reelle" name="date_retour_reelle" value="<?= htmlspecialchars((string) ($formData['date_retour_reelle'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
-        </div>
+        <p>La demande reste en brouillon jusqu'à sa validation par un bibliothécaire ou un administrateur.</p>
         <div class="d-flex gap-2">
             <button type="submit" class="btn btn-bh-primary"><?= $mode === 'edit' ? 'Enregistrer' : 'Créer' ?></button>
             <a href="/emprunts">Annuler</a>

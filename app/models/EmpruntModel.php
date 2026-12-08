@@ -4,10 +4,18 @@ declare(strict_types=1);
 
 namespace app\models;
 
+use DateTimeImmutable;
 use PDO;
+use RuntimeException;
+use Throwable;
 
 class EmpruntModel
 {
+    public const STATUS_DRAFT = 'draft';
+    public const STATUS_VALIDATED = 'validated';
+    public const STATUS_DELIVERED = 'delivered';
+    public const STATUS_CANCELLED = 'cancelled';
+
     private PDO $db;
 
     public function __construct(PDO $db)
@@ -27,6 +35,7 @@ class EmpruntModel
             $stmt->bindValue(':id_utilisateur', $idUtilisateur, PDO::PARAM_INT);
         }
         $stmt->execute();
+
         return (int) $stmt->fetchColumn();
     }
 
@@ -38,16 +47,18 @@ class EmpruntModel
         $limit = max(1, $limit);
         $offset = max(0, $offset);
 
-        $sql = 'SELECT em.id, em.id_exemplaire, em.id_utilisateur, em.date_emprunt, em.date_retour_prevue, em.date_retour_reelle, em.unit_price,
-                       ex.code AS exemplaire_code, u.nom AS utilisateur_nom
+        $sql = 'SELECT em.id, em.id_utilisateur, em.date_emprunt, em.date_retour_prevue, em.date_retour_reelle, em.status,
+                       em.total_price AS montant_total,
+                       u.nom AS utilisateur_nom, COUNT(d.id) AS nombre_livres
                 FROM emprunt em
-                INNER JOIN exemplaire ex ON em.id_exemplaire = ex.id
-                INNER JOIN utilisateur u ON em.id_utilisateur = u.id';
+                INNER JOIN utilisateur u ON u.id = em.id_utilisateur
+                LEFT JOIN detail_emprunt d ON d.id_emprunt = em.id';
         if ($idUtilisateur !== null) {
             $sql .= ' WHERE em.id_utilisateur = :id_utilisateur';
         }
-        $sql .= ' ORDER BY em.id DESC
-                LIMIT :limit OFFSET :offset';
+        $sql .= ' GROUP BY em.id, em.total_price, u.nom
+                  ORDER BY em.id DESC
+                  LIMIT :limit OFFSET :offset';
 
         $stmt = $this->db->prepare($sql);
         if ($idUtilisateur !== null) {
@@ -69,11 +80,11 @@ class EmpruntModel
             return null;
         }
 
-        $sql = 'SELECT em.id, em.id_exemplaire, em.id_utilisateur, em.date_emprunt, em.date_retour_prevue, em.date_retour_reelle, em.unit_price,
-                       ex.code AS exemplaire_code, u.nom AS utilisateur_nom
+        $sql = 'SELECT em.id, em.id_utilisateur, em.date_emprunt, em.date_retour_prevue, em.date_retour_reelle, em.status,
+                       em.total_price,
+                       u.nom AS utilisateur_nom
                 FROM emprunt em
-                INNER JOIN exemplaire ex ON em.id_exemplaire = ex.id
-                INNER JOIN utilisateur u ON em.id_utilisateur = u.id
+                INNER JOIN utilisateur u ON u.id = em.id_utilisateur
                 WHERE em.id = :id';
         if ($idUtilisateur !== null) {
             $sql .= ' AND em.id_utilisateur = :id_utilisateur';
@@ -91,101 +102,351 @@ class EmpruntModel
         return $row !== false ? $row : null;
     }
 
-    public function create(int $idExemplaire, int $idUtilisateur, string $dateEmprunt, string $dateRetourPrevue, ?string $dateRetourReelle): int
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function getDetails(int $idEmprunt): array
     {
-        $sql = 'INSERT INTO emprunt (id_exemplaire, id_utilisateur, date_emprunt, date_retour_prevue, date_retour_reelle, unit_price)
-                SELECT :id_exemplaire, :id_utilisateur, :date_emprunt, :date_retour_prevue, :date_retour_reelle, l.prix
-                FROM exemplaire e
-                INNER JOIN livre l ON l.id = e.id_livre
-                WHERE e.id = :exemplaire_price_id';
-
-        $stmt = $this->db->prepare($sql);
-        $stmt->bindValue(':id_exemplaire', $idExemplaire, PDO::PARAM_INT);
-        $stmt->bindValue(':id_utilisateur', $idUtilisateur, PDO::PARAM_INT);
-        $stmt->bindValue(':date_emprunt', $dateEmprunt, PDO::PARAM_STR);
-        $stmt->bindValue(':date_retour_prevue', $dateRetourPrevue, PDO::PARAM_STR);
-        $stmt->bindValue(':date_retour_reelle', $dateRetourReelle, $dateRetourReelle === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
-        $stmt->bindValue(':exemplaire_price_id', $idExemplaire, PDO::PARAM_INT);
+        $stmt = $this->db->prepare(
+            'SELECT d.id, d.id_exemplaire, d.unit_price, e.code AS exemplaire_code, l.titre AS livre_titre
+             FROM detail_emprunt d
+             INNER JOIN exemplaire e ON e.id = d.id_exemplaire
+             INNER JOIN livre l ON l.id = e.id_livre
+             WHERE d.id_emprunt = :id_emprunt
+             ORDER BY d.id'
+        );
+        $stmt->bindValue(':id_emprunt', $idEmprunt, PDO::PARAM_INT);
         $stmt->execute();
 
-        return (int) $this->db->lastInsertId();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function update(int $id, int $idExemplaire, int $idUtilisateur, string $dateEmprunt, string $dateRetourPrevue, ?string $dateRetourReelle): bool
+    /**
+     * @param array<int, int> $idExemplaires
+     */
+    public function create(array $idExemplaires, int $idUtilisateur, string $dateEmprunt, string $dateRetourPrevue): int
     {
-        $sql = 'UPDATE emprunt
-                SET id_exemplaire = :id_exemplaire, id_utilisateur = :id_utilisateur, date_emprunt = :date_emprunt,
-                    date_retour_prevue = :date_retour_prevue, date_retour_reelle = :date_retour_reelle,
-                    unit_price = (
-                        SELECT l.prix
-                        FROM exemplaire e
-                        INNER JOIN livre l ON l.id = e.id_livre
-                        WHERE e.id = :exemplaire_price_id
-                    )
-                WHERE id = :id';
+        $this->db->beginTransaction();
+        try {
+            foreach ($idExemplaires as $idExemplaire) {
+                if (!$this->isExemplaireAvailable($idExemplaire)) {
+                    throw new RuntimeException('Un des exemplaires sélectionnés n’est plus disponible.');
+                }
+            }
 
-        $stmt = $this->db->prepare($sql);
-        $stmt->bindValue(':id_exemplaire', $idExemplaire, PDO::PARAM_INT);
-        $stmt->bindValue(':id_utilisateur', $idUtilisateur, PDO::PARAM_INT);
-        $stmt->bindValue(':date_emprunt', $dateEmprunt, PDO::PARAM_STR);
-        $stmt->bindValue(':date_retour_prevue', $dateRetourPrevue, PDO::PARAM_STR);
-        $stmt->bindValue(':date_retour_reelle', $dateRetourReelle, $dateRetourReelle === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
-        $stmt->bindValue(':exemplaire_price_id', $idExemplaire, PDO::PARAM_INT);
+            $stmt = $this->db->prepare(
+                'INSERT INTO emprunt (id_utilisateur, date_emprunt, date_retour_prevue, status)
+                 VALUES (:id_utilisateur, :date_emprunt, :date_retour_prevue, :status)'
+            );
+            $stmt->bindValue(':id_utilisateur', $idUtilisateur, PDO::PARAM_INT);
+            $stmt->bindValue(':date_emprunt', $dateEmprunt, PDO::PARAM_STR);
+            $stmt->bindValue(':date_retour_prevue', $dateRetourPrevue, PDO::PARAM_STR);
+            $stmt->bindValue(':status', self::STATUS_DRAFT, PDO::PARAM_STR);
+            $stmt->execute();
+            $idEmprunt = (int) $this->db->lastInsertId();
+
+            foreach ($idExemplaires as $idExemplaire) {
+                $this->insertDetail($idEmprunt, $idExemplaire);
+            }
+            $this->refreshTotalPrice($idEmprunt);
+
+            $this->db->commit();
+            return $idEmprunt;
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
+        }
+    }
+
+    /**
+     * @param array<int, int> $idExemplaires
+     */
+    public function update(int $id, array $idExemplaires, int $idUtilisateur, string $dateEmprunt, string $dateRetourPrevue): bool
+    {
+        $this->db->beginTransaction();
+        try {
+            $emprunt = $this->getById($id);
+            if ($emprunt === null) {
+                throw new RuntimeException('Emprunt introuvable pendant la modification.');
+            }
+            if ($emprunt['status'] !== self::STATUS_DRAFT) {
+                throw new RuntimeException('Seul un emprunt en brouillon peut être modifié.');
+            }
+
+            foreach ($idExemplaires as $idExemplaire) {
+                if (!$this->isExemplaireAvailable($idExemplaire, $id)) {
+                    throw new RuntimeException('Un des exemplaires sélectionnés n’est plus disponible.');
+                }
+            }
+
+            $stmt = $this->db->prepare(
+                'UPDATE emprunt
+                 SET id_utilisateur = :id_utilisateur,
+                     date_emprunt = :date_emprunt,
+                     date_retour_prevue = :date_retour_prevue
+                 WHERE id = :id'
+            );
+            $stmt->bindValue(':id_utilisateur', $idUtilisateur, PDO::PARAM_INT);
+            $stmt->bindValue(':date_emprunt', $dateEmprunt, PDO::PARAM_STR);
+            $stmt->bindValue(':date_retour_prevue', $dateRetourPrevue, PDO::PARAM_STR);
+            $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+            $stmt->execute();
+
+            $existingStmt = $this->db->prepare('SELECT id_exemplaire FROM detail_emprunt WHERE id_emprunt = :id');
+            $existingStmt->execute([':id' => $id]);
+            $existingIds = array_map('intval', $existingStmt->fetchAll(PDO::FETCH_COLUMN));
+            $requestedIds = array_fill_keys($idExemplaires, true);
+
+            $deleteDetail = $this->db->prepare(
+                'DELETE FROM detail_emprunt WHERE id_emprunt = :id_emprunt AND id_exemplaire = :id_exemplaire'
+            );
+            foreach ($existingIds as $existingId) {
+                if (!isset($requestedIds[$existingId])) {
+                    $deleteDetail->execute([
+                        ':id_emprunt' => $id,
+                        ':id_exemplaire' => $existingId,
+                    ]);
+                }
+            }
+
+            $existingSet = array_fill_keys($existingIds, true);
+            foreach ($idExemplaires as $idExemplaire) {
+                if (!isset($existingSet[$idExemplaire])) {
+                    $this->insertDetail($id, $idExemplaire);
+                }
+            }
+            $this->refreshTotalPrice($id);
+
+            $this->db->commit();
+            return true;
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
+        }
+    }
+
+    public function transitionStatus(int $id, string $nextStatus): bool
+    {
+        $allowedFrom = [
+            self::STATUS_VALIDATED => [self::STATUS_DRAFT],
+            self::STATUS_DELIVERED => [self::STATUS_VALIDATED],
+            self::STATUS_CANCELLED => [self::STATUS_DRAFT, self::STATUS_VALIDATED],
+        ];
+        if (!isset($allowedFrom[$nextStatus])) {
+            return false;
+        }
+
+        $fromPlaceholders = [];
+        foreach (array_values($allowedFrom[$nextStatus]) as $index => $fromStatus) {
+            $fromPlaceholders[] = ':from_' . $index;
+        }
+        $stmt = $this->db->prepare(
+            'UPDATE emprunt
+             SET status = :next_status
+             WHERE id = :id AND status IN (' . implode(', ', $fromPlaceholders) . ')'
+        );
+        $stmt->bindValue(':next_status', $nextStatus, PDO::PARAM_STR);
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        foreach (array_values($allowedFrom[$nextStatus]) as $index => $fromStatus) {
+            $stmt->bindValue(':from_' . $index, $fromStatus, PDO::PARAM_STR);
+        }
+        $stmt->execute();
 
-        return $stmt->execute();
+        return $stmt->rowCount() === 1;
+    }
+
+    public function returnLoan(int $id, string $dateRetourReelle): bool
+    {
+        if (!$this->isValidDate($dateRetourReelle)) {
+            return false;
+        }
+
+        $stmt = $this->db->prepare(
+            'UPDATE emprunt
+             SET date_retour_reelle = :date_retour_reelle
+             WHERE id = :id AND status = :status AND date_retour_reelle IS NULL'
+        );
+        $stmt->bindValue(':date_retour_reelle', $dateRetourReelle, PDO::PARAM_STR);
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        $stmt->bindValue(':status', self::STATUS_DELIVERED, PDO::PARAM_STR);
+        $stmt->execute();
+
+        return $stmt->rowCount() === 1;
     }
 
     public function delete(int $id): bool
     {
-        $stmt = $this->db->prepare('DELETE FROM emprunt WHERE id = :id');
-        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        $this->db->beginTransaction();
+        try {
+            $statusStmt = $this->db->prepare('SELECT status FROM emprunt WHERE id = :id');
+            $statusStmt->execute([':id' => $id]);
+            if ($statusStmt->fetchColumn() !== self::STATUS_DRAFT) {
+                $this->db->rollBack();
+                return false;
+            }
 
-        return $stmt->execute();
+            $deleteDetails = $this->db->prepare('DELETE FROM detail_emprunt WHERE id_emprunt = :id');
+            $deleteDetails->bindValue(':id', $id, PDO::PARAM_INT);
+            $deleteDetails->execute();
+
+            $deleteLoan = $this->db->prepare('DELETE FROM emprunt WHERE id = :id');
+            $deleteLoan->bindValue(':id', $id, PDO::PARAM_INT);
+            $deleteLoan->execute();
+            $deleted = $deleteLoan->rowCount() === 1;
+
+            $this->db->commit();
+            return $deleted;
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
+        }
     }
 
     /**
      * @param array<string, mixed> $input
-     * @return array{0: array{id_exemplaire: int, id_utilisateur: int, date_emprunt: string, date_retour_prevue: string, date_retour_reelle: ?string}, 1: array<string, string>}
+     * @return array{0: array{id_exemplaires: array<int, int>, id_utilisateur: int, date_emprunt: string, date_retour_prevue: string}, 1: array<string, string>}
      */
-    public function validateInput(array $input): array
+    public function validateInput(array $input, ?int $excludeEmpruntId = null): array
     {
-        $idExemplaire = (int) filter_var($input['id_exemplaire'] ?? '', FILTER_VALIDATE_INT);
-        $idUtilisateur = (int) filter_var($input['id_utilisateur'] ?? '', FILTER_VALIDATE_INT);
-        $dateEmprunt = trim((string) ($input['date_emprunt'] ?? ''));
-        $dateRetourPrevue = trim((string) ($input['date_retour_prevue'] ?? ''));
-        $dateRetourReelleRaw = trim((string) ($input['date_retour_reelle'] ?? ''));
-        $dateRetourReelle = $dateRetourReelleRaw !== '' ? $dateRetourReelleRaw : null;
-
+        $idExemplairesRaw = $input['id_exemplaires'] ?? [];
+        $idExemplaires = [];
         $errors = [];
 
-        $exemplaireModel = new ExemplaireModel($this->db);
-        if ($idExemplaire <= 0 || $exemplaireModel->getById($idExemplaire) === null) {
-            $errors['id_exemplaire'] = 'Veuillez sélectionner un exemplaire valide.';
+        if (!is_array($idExemplairesRaw)) {
+            $errors['id_exemplaires'] = 'Sélectionnez au moins un exemplaire.';
+        } else {
+            foreach ($idExemplairesRaw as $idRaw) {
+                if (!is_scalar($idRaw)) {
+                    $errors['id_exemplaires'] = 'La sélection des exemplaires est invalide.';
+                    continue;
+                }
+                $id = filter_var((string) $idRaw, FILTER_VALIDATE_INT);
+                if ($id === false || $id <= 0) {
+                    $errors['id_exemplaires'] = 'La sélection des exemplaires est invalide.';
+                    continue;
+                }
+                $idExemplaires[] = (int) $id;
+            }
+            if ($idExemplaires === []) {
+                $errors['id_exemplaires'] = 'Sélectionnez au moins un exemplaire.';
+            } elseif (count(array_unique($idExemplaires)) !== count($idExemplaires)) {
+                $errors['id_exemplaires'] = 'Un exemplaire ne peut apparaître qu’une seule fois.';
+            }
         }
+
+        $idUtilisateurRaw = $input['id_utilisateur'] ?? '';
+        $idUtilisateur = is_scalar($idUtilisateurRaw) ? (int) filter_var((string) $idUtilisateurRaw, FILTER_VALIDATE_INT) : 0;
+        $dateEmpruntRaw = $input['date_emprunt'] ?? '';
+        $dateRetourPrevueRaw = $input['date_retour_prevue'] ?? '';
+        $dateEmprunt = is_scalar($dateEmpruntRaw) ? trim((string) $dateEmpruntRaw) : '';
+        $dateRetourPrevue = is_scalar($dateRetourPrevueRaw) ? trim((string) $dateRetourPrevueRaw) : '';
 
         $utilisateurModel = new UtilisateurModel($this->db);
         if ($idUtilisateur <= 0 || $utilisateurModel->getById($idUtilisateur) === null) {
             $errors['id_utilisateur'] = 'Veuillez sélectionner un utilisateur valide.';
         }
 
-        if ($dateEmprunt === '') {
-            $errors['date_emprunt'] = "La date d'emprunt est obligatoire.";
+        if (!$this->isValidDate($dateEmprunt)) {
+            $errors['date_emprunt'] = "La date d'emprunt est invalide.";
         }
-
-        if ($dateRetourPrevue === '') {
-            $errors['date_retour_prevue'] = 'La date de retour prévue est obligatoire.';
+        if (!$this->isValidDate($dateRetourPrevue)) {
+            $errors['date_retour_prevue'] = 'La date de retour prévue est invalide.';
+        }
+        foreach ($idExemplaires as $idExemplaire) {
+            if (!$this->isExemplaireAvailable($idExemplaire, $excludeEmpruntId)) {
+                $errors['id_exemplaires'] = 'Chaque exemplaire doit exister et être disponible.';
+                break;
+            }
         }
 
         return [
             [
-                'id_exemplaire' => $idExemplaire,
+                'id_exemplaires' => array_values(array_unique($idExemplaires)),
                 'id_utilisateur' => $idUtilisateur,
                 'date_emprunt' => $dateEmprunt,
                 'date_retour_prevue' => $dateRetourPrevue,
-                'date_retour_reelle' => $dateRetourReelle,
             ],
             $errors,
         ];
+    }
+
+    private function isExemplaireAvailable(int $idExemplaire, ?int $excludeEmpruntId = null): bool
+    {
+        $sql = 'SELECT 1
+                FROM exemplaire e
+                WHERE e.id = :id
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM detail_emprunt d
+                      INNER JOIN emprunt em ON em.id = d.id_emprunt
+                      WHERE d.id_exemplaire = e.id
+                        AND em.status IN (:draft_status, :validated_status, :delivered_status)
+                        AND em.date_retour_reelle IS NULL';
+        if ($excludeEmpruntId !== null) {
+            $sql .= ' AND em.id != :exclude_emprunt_id';
+        }
+        $sql .= ') LIMIT 1';
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->bindValue(':id', $idExemplaire, PDO::PARAM_INT);
+        $stmt->bindValue(':draft_status', self::STATUS_DRAFT, PDO::PARAM_STR);
+        $stmt->bindValue(':validated_status', self::STATUS_VALIDATED, PDO::PARAM_STR);
+        $stmt->bindValue(':delivered_status', self::STATUS_DELIVERED, PDO::PARAM_STR);
+        if ($excludeEmpruntId !== null) {
+            $stmt->bindValue(':exclude_emprunt_id', $excludeEmpruntId, PDO::PARAM_INT);
+        }
+        $stmt->execute();
+
+        return $stmt->fetchColumn() !== false;
+    }
+
+    private function insertDetail(int $idEmprunt, int $idExemplaire): void
+    {
+        $stmt = $this->db->prepare(
+            'INSERT INTO detail_emprunt (id_emprunt, id_exemplaire, unit_price)
+             SELECT :id_emprunt, e.id, l.prix
+             FROM exemplaire e
+             INNER JOIN livre l ON l.id = e.id_livre
+             WHERE e.id = :id_exemplaire'
+        );
+        $stmt->bindValue(':id_emprunt', $idEmprunt, PDO::PARAM_INT);
+        $stmt->bindValue(':id_exemplaire', $idExemplaire, PDO::PARAM_INT);
+        $stmt->execute();
+
+        if ($stmt->rowCount() !== 1) {
+            throw new RuntimeException('Impossible d’ajouter le détail d’emprunt sélectionné.');
+        }
+    }
+
+    private function refreshTotalPrice(int $idEmprunt): void
+    {
+        $stmt = $this->db->prepare(
+            'UPDATE emprunt
+             SET total_price = (
+                 SELECT COALESCE(SUM(unit_price), 0)
+                 FROM detail_emprunt
+                 WHERE id_emprunt = :detail_emprunt_id
+             )
+             WHERE id = :emprunt_id'
+        );
+        $stmt->bindValue(':detail_emprunt_id', $idEmprunt, PDO::PARAM_INT);
+        $stmt->bindValue(':emprunt_id', $idEmprunt, PDO::PARAM_INT);
+        $stmt->execute();
+    }
+
+    private function isValidDate(string $date): bool
+    {
+        $parsed = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+        $errors = DateTimeImmutable::getLastErrors();
+
+        return $parsed !== false
+            && $parsed->format('Y-m-d') === $date
+            && ($errors === false || ($errors['warning_count'] === 0 && $errors['error_count'] === 0));
     }
 }

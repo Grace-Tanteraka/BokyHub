@@ -1,17 +1,42 @@
 <?php
 $pageTitle = 'BokyHub - Emprunt';
+$statusLabels = ['draft' => 'En attente de validation', 'validated' => 'Validé', 'delivered' => 'Remis au lecteur', 'cancelled' => 'Annulé'];
+$statusClasses = ['draft' => 'bg-warning text-dark', 'validated' => 'bg-info text-dark', 'delivered' => 'bg-success', 'cancelled' => 'bg-secondary'];
+$statusLabel = $emprunt['status'] === 'delivered' && !empty($emprunt['date_retour_reelle']) ? 'Rendu' : ($statusLabels[$emprunt['status']] ?? (string) $emprunt['status']);
 require __DIR__ . '/../../partials/header.php';
 ?>
 <p class="mb-3"><a href="/emprunts" class="text-decoration-none">&laquo; Retour à la liste</a></p>
 <div class="bh-card p-4">
     <h1>Emprunt #<?= (int) $emprunt['id'] ?></h1>
     <dl class="bh-detail-grid">
-        <div class="bh-detail-item"><dt>Exemplaire</dt><dd><?= htmlspecialchars((string) $emprunt['exemplaire_code'], ENT_QUOTES, 'UTF-8') ?></dd></div>
         <div class="bh-detail-item"><dt>Utilisateur</dt><dd><?= htmlspecialchars((string) $emprunt['utilisateur_nom'], ENT_QUOTES, 'UTF-8') ?></dd></div>
-        <div class="bh-detail-item"><dt>Prix unitaire (MGA)</dt><dd><?= number_format((float) $emprunt['unit_price'], 2, ',', ' ') ?></dd></div>
         <div class="bh-detail-item"><dt>Date emprunt</dt><dd><?= htmlspecialchars((string) $emprunt['date_emprunt'], ENT_QUOTES, 'UTF-8') ?></dd></div>
         <div class="bh-detail-item"><dt>Date retour prévue</dt><dd><?= htmlspecialchars((string) $emprunt['date_retour_prevue'], ENT_QUOTES, 'UTF-8') ?></dd></div>
         <div class="bh-detail-item"><dt>Date retour réelle</dt><dd><?= htmlspecialchars((string) ($emprunt['date_retour_reelle'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></dd></div>
+        <div class="bh-detail-item"><dt>Statut</dt><dd><span class="badge <?= $statusClasses[$emprunt['status']] ?? 'bg-secondary' ?>"><?= htmlspecialchars($statusLabel, ENT_QUOTES, 'UTF-8') ?></span></dd></div>
     </dl>
+    <h2 class="h4 mt-4">Livres empruntés</h2>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle bh-table">
+            <thead>
+                <tr><th>Exemplaire</th><th>Livre</th><th>Prix unitaire (MGA)</th></tr>
+            </thead>
+            <tbody>
+                <?php foreach ($details as $detail): ?>
+                    <tr>
+                        <td><?= htmlspecialchars((string) $detail['exemplaire_code'], ENT_QUOTES, 'UTF-8') ?></td>
+                        <td><?= htmlspecialchars((string) $detail['livre_titre'], ENT_QUOTES, 'UTF-8') ?></td>
+                        <td><?= number_format((float) $detail['unit_price'], 2, ',', ' ') ?></td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th colspan="2" class="text-end">Total de l'emprunt</th>
+                    <th><?= number_format((float) $emprunt['total_price'], 2, ',', ' ') ?> MGA</th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
 </div>
 <?php require __DIR__ . '/../../partials/footer.php'; ?>

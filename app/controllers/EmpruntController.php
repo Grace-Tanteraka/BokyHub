@@ -51,23 +51,25 @@ class EmpruntController
 
         $this->app->render(RoleView::path('emprunts/detail'), [
             'emprunt' => $emprunt,
+            'details' => $this->empruntModel->getDetails((int) $emprunt['id']),
         ]);
     }
 
     public function creerEmprunt(): void
     {
+        $idLecteur = $this->idUtilisateurLecteur();
         $this->app->render(RoleView::path('emprunts/form'), [
             'mode' => 'create',
             'actionUrl' => '/emprunts/creer',
-            'exemplaires' => $this->exemplaireModel->getAll(),
-            'utilisateurs' => $this->utilisateurModel->getAll(),
+            'exemplaires' => $this->exemplaireModel->getAvailableForLoan(),
+            'utilisateurs' => $idLecteur === null ? $this->utilisateurModel->getAll() : [],
+            'lecteur' => $idLecteur === null ? null : $this->utilisateurModel->getById($idLecteur),
             'errors' => [],
             'formData' => [
-                'id_exemplaire' => '',
-                'id_utilisateur' => '',
+                'id_exemplaires' => [],
+                'id_utilisateur' => $idLecteur !== null ? (string) $idLecteur : '',
                 'date_emprunt' => date('Y-m-d'),
                 'date_retour_prevue' => '',
-                'date_retour_reelle' => '',
             ],
         ]);
     }
@@ -75,36 +77,40 @@ class EmpruntController
     public function storeEmprunt(): void
     {
         $rawData = $this->app->request()->data->getData();
-        [$data, $errors] = $this->empruntModel->validateInput(is_array($rawData) ? $rawData : []);
+        $input = is_array($rawData) ? $rawData : [];
+        $idLecteur = $this->idUtilisateurLecteur();
+        if ($idLecteur !== null) {
+            $input['id_utilisateur'] = $idLecteur;
+        }
+        [$data, $errors] = $this->empruntModel->validateInput($input);
 
         if (!empty($errors)) {
             $this->app->response()->status(422);
             $this->app->render(RoleView::path('emprunts/form'), [
                 'mode' => 'create',
                 'actionUrl' => '/emprunts/creer',
-                'exemplaires' => $this->exemplaireModel->getAll(),
-                'utilisateurs' => $this->utilisateurModel->getAll(),
+                'exemplaires' => $this->exemplaireModel->getAvailableForLoan(),
+                'utilisateurs' => $idLecteur === null ? $this->utilisateurModel->getAll() : [],
+                'lecteur' => $idLecteur === null ? null : $this->utilisateurModel->getById($idLecteur),
                 'errors' => $errors,
                 'formData' => [
-                    'id_exemplaire' => $data['id_exemplaire'] > 0 ? (string) $data['id_exemplaire'] : '',
+                    'id_exemplaires' => $data['id_exemplaires'],
                     'id_utilisateur' => $data['id_utilisateur'] > 0 ? (string) $data['id_utilisateur'] : '',
                     'date_emprunt' => $data['date_emprunt'],
                     'date_retour_prevue' => $data['date_retour_prevue'],
-                    'date_retour_reelle' => $data['date_retour_reelle'] ?? '',
                 ],
             ]);
             return;
         }
 
         $newId = $this->empruntModel->create(
-            $data['id_exemplaire'],
+            $data['id_exemplaires'],
             $data['id_utilisateur'],
             $data['date_emprunt'],
-            $data['date_retour_prevue'],
-            $data['date_retour_reelle']
+            $data['date_retour_prevue']
         );
 
-        $this->app->redirect('/emprunts/' . $newId . '?success=Emprunt+ajout%C3%A9+avec+succ%C3%A8s.');
+        $this->app->redirect('/emprunts/' . $newId . '?success=Demande+d%E2%80%99emprunt+enregistr%C3%A9e+en+attente+de+validation.');
     }
 
     public function editEmprunt($id = null): void
@@ -113,19 +119,25 @@ class EmpruntController
         if ($emprunt === null) {
             return;
         }
+        if (!$this->requireDraft($emprunt)) {
+            return;
+        }
 
         $this->app->render(RoleView::path('emprunts/form'), [
             'mode' => 'edit',
             'actionUrl' => '/emprunts/' . (int) $emprunt['id'] . '/modifier',
-            'exemplaires' => $this->exemplaireModel->getAll(),
+            'exemplaires' => $this->exemplaireModel->getAvailableForLoan((int) $emprunt['id']),
             'utilisateurs' => $this->utilisateurModel->getAll(),
+            'lecteur' => null,
             'errors' => [],
             'formData' => [
-                'id_exemplaire' => (string) $emprunt['id_exemplaire'],
+                'id_exemplaires' => array_map('intval', array_column(
+                    $this->empruntModel->getDetails((int) $emprunt['id']),
+                    'id_exemplaire'
+                )),
                 'id_utilisateur' => (string) $emprunt['id_utilisateur'],
                 'date_emprunt' => (string) $emprunt['date_emprunt'],
                 'date_retour_prevue' => (string) $emprunt['date_retour_prevue'],
-                'date_retour_reelle' => (string) ($emprunt['date_retour_reelle'] ?? ''),
             ],
         ]);
     }
@@ -136,25 +148,28 @@ class EmpruntController
         if ($emprunt === null) {
             return;
         }
+        if (!$this->requireDraft($emprunt)) {
+            return;
+        }
 
         $empruntId = (int) $emprunt['id'];
         $rawData = $this->app->request()->data->getData();
-        [$data, $errors] = $this->empruntModel->validateInput(is_array($rawData) ? $rawData : []);
+        [$data, $errors] = $this->empruntModel->validateInput(is_array($rawData) ? $rawData : [], $empruntId);
 
         if (!empty($errors)) {
             $this->app->response()->status(422);
             $this->app->render(RoleView::path('emprunts/form'), [
                 'mode' => 'edit',
                 'actionUrl' => '/emprunts/' . $empruntId . '/modifier',
-                'exemplaires' => $this->exemplaireModel->getAll(),
+                'exemplaires' => $this->exemplaireModel->getAvailableForLoan($empruntId),
                 'utilisateurs' => $this->utilisateurModel->getAll(),
+                'lecteur' => null,
                 'errors' => $errors,
                 'formData' => [
-                    'id_exemplaire' => $data['id_exemplaire'] > 0 ? (string) $data['id_exemplaire'] : '',
+                    'id_exemplaires' => $data['id_exemplaires'],
                     'id_utilisateur' => $data['id_utilisateur'] > 0 ? (string) $data['id_utilisateur'] : '',
                     'date_emprunt' => $data['date_emprunt'],
                     'date_retour_prevue' => $data['date_retour_prevue'],
-                    'date_retour_reelle' => $data['date_retour_reelle'] ?? '',
                 ],
             ]);
             return;
@@ -162,11 +177,10 @@ class EmpruntController
 
         $this->empruntModel->update(
             $empruntId,
-            $data['id_exemplaire'],
+            $data['id_exemplaires'],
             $data['id_utilisateur'],
             $data['date_emprunt'],
-            $data['date_retour_prevue'],
-            $data['date_retour_reelle']
+            $data['date_retour_prevue']
         );
 
         $this->app->redirect('/emprunts/' . $empruntId . '?success=Emprunt+modifi%C3%A9+avec+succ%C3%A8s.');
@@ -178,9 +192,13 @@ class EmpruntController
         if ($emprunt === null) {
             return;
         }
+        if (!$this->requireDraft($emprunt)) {
+            return;
+        }
 
         $this->app->render(RoleView::path('emprunts/delete'), [
             'emprunt' => $emprunt,
+            'details' => $this->empruntModel->getDetails((int) $emprunt['id']),
         ]);
     }
 
@@ -191,8 +209,52 @@ class EmpruntController
             return;
         }
 
-        $this->empruntModel->delete((int) $emprunt['id']);
+        if (!$this->requireDraft($emprunt)) {
+            return;
+        }
+        if (!$this->empruntModel->delete((int) $emprunt['id'])) {
+            $this->app->redirect('/emprunts/' . (int) $emprunt['id'] . '?error=Seuls+les+brouillons+peuvent+%C3%AAtre+supprim%C3%A9s.');
+            return;
+        }
         $this->app->redirect('/emprunts?success=Emprunt+supprim%C3%A9+avec+succ%C3%A8s.');
+    }
+
+    public function changeStatus($id): void
+    {
+        $emprunt = $this->findOr404($id);
+        if ($emprunt === null) {
+            return;
+        }
+
+        $rawData = $this->app->request()->data->getData();
+        $nextStatus = is_array($rawData) && is_scalar($rawData['status'] ?? null)
+            ? (string) $rawData['status']
+            : '';
+        if (!$this->empruntModel->transitionStatus((int) $emprunt['id'], $nextStatus)) {
+            $this->app->redirect('/emprunts/' . (int) $emprunt['id'] . '?error=Cette+transition+de+statut+n%E2%80%99est+pas+autoris%C3%A9e.');
+            return;
+        }
+
+        $this->app->redirect('/emprunts/' . (int) $emprunt['id'] . '?success=Statut+de+l%E2%80%99emprunt+mis+%C3%A0+jour.');
+    }
+
+    public function recordReturn($id): void
+    {
+        $emprunt = $this->findOr404($id);
+        if ($emprunt === null) {
+            return;
+        }
+
+        $rawData = $this->app->request()->data->getData();
+        $dateRetourReelle = is_array($rawData) && is_scalar($rawData['date_retour_reelle'] ?? null)
+            ? trim((string) $rawData['date_retour_reelle'])
+            : '';
+        if (!$this->empruntModel->returnLoan((int) $emprunt['id'], $dateRetourReelle)) {
+            $this->app->redirect('/emprunts/' . (int) $emprunt['id'] . '?error=Retour+invalide+ou+emprunt+non+remis.');
+            return;
+        }
+
+        $this->app->redirect('/emprunts/' . (int) $emprunt['id'] . '?success=Retour+enregistr%C3%A9.');
     }
 
     private function findOr404($id, ?int $idUtilisateur = null): ?array
@@ -218,5 +280,15 @@ class EmpruntController
         }
 
         return (int) ($_SESSION['user']['id'] ?? 0);
+    }
+
+    private function requireDraft(array $emprunt): bool
+    {
+        if ($emprunt['status'] === EmpruntModel::STATUS_DRAFT) {
+            return true;
+        }
+
+        $this->app->redirect('/emprunts/' . (int) $emprunt['id'] . '?error=Seuls+les+brouillons+peuvent+%C3%AAtre+modifi%C3%A9s.');
+        return false;
     }
 }

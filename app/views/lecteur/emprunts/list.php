@@ -3,6 +3,12 @@ $pageTitle = 'BokyHub - Emprunts';
 require __DIR__ . '/../../partials/header.php';
 ?>
 <h1 class="mb-4">Mes emprunts</h1>
+<p><a href="/emprunts/creer" class="btn btn-bh-primary">Demander un emprunt</a></p>
+
+<?php
+$statusLabels = ['draft' => 'En attente', 'validated' => 'Validé', 'delivered' => 'Remis au lecteur', 'cancelled' => 'Annulé'];
+$statusClasses = ['draft' => 'bg-warning text-dark', 'validated' => 'bg-info text-dark', 'delivered' => 'bg-success', 'cancelled' => 'bg-secondary'];
+?>
 
 <?php if (empty($emprunts)): ?>
     <div class="bh-empty-state">
@@ -16,9 +22,9 @@ require __DIR__ . '/../../partials/header.php';
                 <thead>
                     <tr>
                         <th>ID</th>
-                        <th>Exemplaire</th>
-                        <th>Utilisateur</th>
-                        <th>Prix unitaire (MGA)</th>
+                        <th>Nombre de livres</th>
+                        <th>Statut</th>
+                        <th>Total de l'emprunt (MGA)</th>
                         <th>Date emprunt</th>
                         <th>Retour prévu</th>
                         <th>Retour réel</th>
@@ -28,10 +34,11 @@ require __DIR__ . '/../../partials/header.php';
                 <tbody>
                     <?php foreach ($emprunts as $em): ?>
                         <tr>
+                            <?php $statusLabel = $em['status'] === 'delivered' && !empty($em['date_retour_reelle']) ? 'Rendu' : ($statusLabels[$em['status']] ?? (string) $em['status']); ?>
                             <td><?= (int) $em['id'] ?></td>
-                            <td><?= htmlspecialchars((string) $em['exemplaire_code'], ENT_QUOTES, 'UTF-8') ?></td>
-                            <td><?= htmlspecialchars((string) $em['utilisateur_nom'], ENT_QUOTES, 'UTF-8') ?></td>
-                            <td><?= number_format((float) $em['unit_price'], 2, ',', ' ') ?></td>
+                            <td><?= (int) $em['nombre_livres'] ?></td>
+                            <td><span class="badge <?= $statusClasses[$em['status']] ?? 'bg-secondary' ?>"><?= htmlspecialchars($statusLabel, ENT_QUOTES, 'UTF-8') ?></span></td>
+                            <td><?= number_format((float) $em['montant_total'], 2, ',', ' ') ?></td>
                             <td><?= htmlspecialchars((string) $em['date_emprunt'], ENT_QUOTES, 'UTF-8') ?></td>
                             <td><?= htmlspecialchars((string) $em['date_retour_prevue'], ENT_QUOTES, 'UTF-8') ?></td>
                             <td><?= htmlspecialchars((string) ($em['date_retour_reelle'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>

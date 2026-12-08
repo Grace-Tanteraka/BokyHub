@@ -57,7 +57,7 @@
 | Liste des produits avec leur catégorie | [x] | 07/12/2026 | ETU 2 |
 | Détail d'un produit | [x] | 08/12/2026 | ETU 2 |
 | Création et modification d'un produit (prix, stock, catégorie) | [x] | 08/12/2026| ETU 2 |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | … | … |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 08/12/2026 | ETU 2 |
 
 **Choix de modélisation justifiés :** chaque livre référence obligatoirement une catégorie (`livre.id_categorie`), protégée par `ON DELETE RESTRICT` pour éviter de supprimer une catégorie encore utilisée. Le nom de catégorie est unique et obligatoire. Le titre et l'auteur du livre sont obligatoires; l'année est facultative et validée côté serveur entre 1000 et l'année courante. Le schéma BokyHub ne comporte pas de prix, car il modélise le prêt de livres plutôt que leur vente. Le stock est représenté par les lignes `exemplaire` liées au livre, ce qui permet de suivre chaque copie et son état sans maintenir un compteur de stock susceptible de diverger.
 
@@ -67,14 +67,14 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Order` et `OrderLine` ajoutées au schéma | [ ] | … | … |
-| Création d'une commande avec plusieurs lignes | [ ] | … | … |
-| Prix unitaire copié dans la ligne (`unit_price`) | [ ] | … | … |
-| Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
-| Liste et détail d'une commande avec le client et les lignes | [ ] | … | … |
-| Un utilisateur ne modifie que ses propres commandes | [ ] | … | … |
-| Annulation d'une commande par le gestionnaire | [ ] | … | … |
+| Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 07/12/2026 | ETU 1 |
+| Création d'une commande avec plusieurs lignes | [x] | 07/12/2026 | ETU 1 |
+| Prix unitaire copié dans la ligne (`unit_price`) | [x] | 08/12/2026 | ETU 2 |
+| Total de la commande recalculé à chaque modification des lignes | [x] | 08/12/2026 | ETU 2 |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 08/12/2026 | ETU 2 |
+| Liste et détail d'une commande avec le client et les lignes | [x] | 08/12/2026 | ETU 2 |
+| Un utilisateur ne modifie que ses propres commandes | [x] | 08/12/2026 | ETU 2 |
+| Annulation d'une commande par le gestionnaire | [x] | 08/12/2026 | ETU 2 |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
