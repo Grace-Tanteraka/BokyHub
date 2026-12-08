@@ -1,63 +1,133 @@
 <?php
+
+declare(strict_types=1);
+
+use app\utils\Csrf;
 use app\utils\Menu;
 
 $utilisateur = $_SESSION['user'] ?? null;
 $chemin = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $estActif = fn(string $url): bool => $chemin === $url || str_starts_with($chemin, $url . '/');
+$titrePage = htmlspecialchars((string) ($titre ?? ($pageTitle ?? 'BokyHub')), ENT_QUOTES, 'UTF-8');
+
+$successMsg = $flashSuccess ?? ($_GET['success'] ?? null);
+$errorMsg = $flashError ?? ($_GET['error'] ?? null);
 ?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= htmlspecialchars($titre, ENT_QUOTES) ?> · BokyHub</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?= $titrePage ?> · BokyHub</title>
     <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+    <link href="/assets/css/bokyhub.css" rel="stylesheet">
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-<a class="lien-evitement" href="#contenu">Aller au contenu</a>
+<a class="lien-evitement visually-hidden-focusable" href="#contenu">Aller au contenu</a>
 
-<header class="entete">
-    <div class="entete-interieur">
-        <a href="/" class="logo" aria-label="BokyHub, accueil">
-            <svg class="logo-signet" viewBox="0 0 14 20" width="14" height="20" aria-hidden="true" focusable="false">
-                <path d="M1 1h12v18l-6-4.6L1 19z"/>
-            </svg>
+<nav class="navbar navbar-expand-lg bh-navbar mb-4" aria-label="Navigation principale">
+    <div class="container">
+        <a class="navbar-brand bh-brand d-flex align-items-center" href="/" aria-label="BokyHub, accueil">
+            <i class="fa-solid fa-bookmark me-2" aria-hidden="true"></i>
             <span>Boky<b>Hub</b></span>
         </a>
 
-        <?php if ($utilisateur): ?>
-            <nav class="menu" aria-label="Menu principal">
-                <?php foreach (Menu::items($utilisateur['role']) as [$libelle, $url]): ?>
-                    <a href="<?= htmlspecialchars($url, ENT_QUOTES) ?>"
-                       <?= $estActif($url) ? 'aria-current="page"' : '' ?>><?= htmlspecialchars($libelle, ENT_QUOTES) ?></a>
-                <?php endforeach; ?>
-            </nav>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#bhNav" aria-controls="bhNav" aria-expanded="false" aria-label="Menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
 
-            <div class="compte">
-                <a href="/profil" class="compte-nom" <?= $estActif('/profil') ? 'aria-current="page"' : '' ?>><?= htmlspecialchars($utilisateur['nom'], ENT_QUOTES) ?></a>
-                <form method="post" action="/deconnexion">
-                    <input type="hidden" name="csrf" value="<?= htmlspecialchars(\app\utils\Csrf::token(), ENT_QUOTES) ?>">
-                    <button type="submit" class="lien-bouton">Se déconnecter</button>
-                </form>
+        <div class="collapse navbar-collapse" id="bhNav">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <?php if ($utilisateur): ?>
+                    <?php foreach (Menu::items($utilisateur['role']) as [$libelle, $url]): ?>
+                        <?php $actif = $estActif($url); ?>
+                        <li class="nav-item">
+                            <a class="nav-link<?= $actif ? ' active fw-semibold' : '' ?>"
+                               href="<?= htmlspecialchars((string) $url, ENT_QUOTES, 'UTF-8') ?>"
+                               <?= $actif ? 'aria-current="page"' : '' ?>>
+                                <?= htmlspecialchars((string) $libelle, ENT_QUOTES, 'UTF-8') ?>
+                            </a>
+                        </li>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <li class="nav-item">
+                        <a class="nav-link<?= $estActif('/livres') ? ' active fw-semibold' : '' ?>"
+                           href="/livres"
+                           <?= $estActif('/livres') ? 'aria-current="page"' : '' ?>>
+                            <i class="fa-solid fa-book me-1" aria-hidden="true"></i>Livres
+                        </a>
+                    </li>
+                <?php endif; ?>
+            </ul>
+
+            <div class="d-flex align-items-center gap-2 compte">
+                <?php if ($utilisateur): ?>
+                    <a href="/profil"
+                       class="nav-link compte-nom<?= $estActif('/profil') ? ' active fw-semibold' : '' ?>"
+                       <?= $estActif('/profil') ? 'aria-current="page"' : '' ?>>
+                        <i class="fa-regular fa-user me-1" aria-hidden="true"></i><?= htmlspecialchars((string) $utilisateur['nom'], ENT_QUOTES, 'UTF-8') ?>
+                    </a>
+                    <form method="post" action="/deconnexion" class="d-inline">
+                        <input type="hidden" name="csrf" value="<?= htmlspecialchars(Csrf::token(), ENT_QUOTES, 'UTF-8') ?>">
+                        <button type="submit" class="btn btn-outline-secondary btn-sm lien-bouton">
+                            <i class="fa-solid fa-right-from-bracket me-1" aria-hidden="true"></i>Se déconnecter
+                        </button>
+                    </form>
+                <?php else: ?>
+                    <a href="/connexion" class="btn btn-outline-secondary btn-sm compte-nom">Se connecter</a>
+                    <a href="/inscription" class="btn btn-bh-primary btn-sm bouton bouton-petit">Créer un compte</a>
+                <?php endif; ?>
             </div>
-        <?php else: ?>
-            <nav class="compte" aria-label="Compte">
-                <a href="/connexion" class="compte-nom">Se connecter</a>
-                <a href="/inscription" class="bouton bouton-petit">Créer un compte</a>
-            </nav>
-        <?php endif; ?>
+        </div>
     </div>
-</header>
+</nav>
 
-<main class="conteneur" id="contenu">
-    <?php foreach ($flash as $f):
-        $icone   = ['succes' => '✓', 'erreur' => '!', 'info' => 'i'][$f['type']] ?? 'i';
-        $libelle = ['succes' => 'Succès', 'erreur' => 'Erreur', 'info' => 'Information'][$f['type']] ?? 'Information';
-    ?>
-        <div class="flash flash-<?= htmlspecialchars($f['type'], ENT_QUOTES) ?>" role="alert">
-            <span class="flash-icone" aria-hidden="true"><?= $icone ?></span>
-            <p><strong><?= $libelle ?> :</strong> <?= htmlspecialchars($f['message'], ENT_QUOTES) ?></p>
-            <button type="button" class="flash-fermer" aria-label="Fermer le message">×</button>
+<main class="container conteneur pb-5" id="contenu">
+    <?php foreach (($flash ?? []) as $f): ?>
+        <?php
+        $type = (string) ($f['type'] ?? 'info');
+        $bsAlert = match ($type) {
+            'succes', 'success' => 'alert-success',
+            'erreur', 'error', 'danger' => 'alert-danger',
+            'warning' => 'alert-warning',
+            default => 'alert-info',
+        };
+        $iconClass = match ($type) {
+            'succes', 'success' => 'fa-circle-check',
+            'erreur', 'error', 'danger' => 'fa-circle-xmark',
+            'warning' => 'fa-triangle-exclamation',
+            default => 'fa-circle-info',
+        };
+        $libelle = match ($type) {
+            'succes', 'success' => 'Succès',
+            'erreur', 'error', 'danger' => 'Erreur',
+            'warning' => 'Attention',
+            default => 'Information',
+        };
+        ?>
+        <div class="alert <?= $bsAlert ?> alert-dismissible fade show flash flash-<?= htmlspecialchars($type, ENT_QUOTES, 'UTF-8') ?>" role="alert">
+            <i class="fa-solid <?= $iconClass ?> me-2 flash-icone" aria-hidden="true"></i>
+            <span><strong><?= $libelle ?> :</strong> <?= htmlspecialchars((string) ($f['message'] ?? ''), ENT_QUOTES, 'UTF-8') ?></span>
+            <button type="button" class="btn-close flash-fermer" data-bs-dismiss="alert" aria-label="Fermer le message"></button>
         </div>
     <?php endforeach; ?>
+
+    <?php if (!empty($successMsg)): ?>
+        <div class="alert alert-success d-flex align-items-center bh-auto-dismiss" role="alert">
+            <i class="fa-solid fa-circle-check me-2" aria-hidden="true"></i>
+            <span><?= htmlspecialchars((string) $successMsg, ENT_QUOTES, 'UTF-8') ?></span>
+        </div>
+    <?php endif; ?>
+
+    <?php if (!empty($errorMsg)): ?>
+        <div class="alert alert-danger d-flex align-items-center bh-auto-dismiss" role="alert">
+            <i class="fa-solid fa-circle-xmark me-2" aria-hidden="true"></i>
+            <span><?= htmlspecialchars((string) $errorMsg, ENT_QUOTES, 'UTF-8') ?></span>
+        </div>
+    <?php endif; ?>

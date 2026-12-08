@@ -17,7 +17,17 @@
  *         Application Environment            *
  **********************************************/
 // Set your timezone (e.g., 'America/New_York', 'UTC')
-date_default_timezone_set('UTC');
+$ds = DIRECTORY_SEPARATOR;
+
+$env = static function (string $key, mixed $default = null): mixed {
+    if (array_key_exists($key, $_ENV)) {
+        return $_ENV[$key];
+    }
+    $val = getenv($key);
+    return $val !== false ? $val : $default;
+};
+
+date_default_timezone_set($env('APP_TIMEZONE', 'UTC'));
 
 // Error reporting level (E_ALL recommended for development)
 error_reporting(E_ALL);
@@ -65,6 +75,13 @@ return [
 	/**************************************
 	 *         Database Settings          *
 	 **************************************/
+	'app' => [
+		'timezone' => $env('APP_TIMEZONE', 'UTC'),
+	],
+
+	/**************************************
+     *         Database Settings          *
+     **************************************/
 	'database' => [
 		// MySQL Example:
 		// 'host'     => 'localhost',      // Database host (e.g., 'localhost', 'db.example.com')
@@ -73,7 +90,7 @@ return [
 		// 'password' => 'your_password',  // Database password (never commit real passwords)
 
 		// SQLite Example:
-		 'file_path' => __DIR__ . $ds . '..' . $ds . 'database' . $ds . 'bokyhub.db', // Path to SQLite database file
+		 'DB_PATH' => __DIR__ . $ds . '..' . $ds . 'database' . $ds . 'bokyhub.db', // Path to SQLite database file
 	],
 
 	// Google OAuth Credentials

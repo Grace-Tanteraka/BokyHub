@@ -6,7 +6,15 @@
  * for every request made to the application.
  */
 $ds = DIRECTORY_SEPARATOR;
+$rootDir = __DIR__ . $ds . '..' . $ds . '..';
+
 require(__DIR__ . $ds . '..' . $ds . '..' . $ds . 'vendor' . $ds . 'autoload.php');
+
+if (file_exists($rootDir . $ds . '.env')) {
+    $dotenv = Dotenv\Dotenv::createImmutable($rootDir);
+    $dotenv->load();
+}
+
 if(file_exists(__DIR__. $ds . 'config.php') === false) {
 	Flight::halt(500, 'Config file not found. Please create a config.php file in the app/config directory to get started.');
 }
@@ -39,6 +47,7 @@ $config = require('config.php');
  * of a services container by registering classes to the Engine class.
  */ 
 require('services.php');
+require('errors.php');
 
 // Whip out the ol' router and we'll pass that to the routes file
 $router = $app->router();

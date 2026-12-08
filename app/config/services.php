@@ -78,6 +78,7 @@ if (session_status() === PHP_SESSION_NONE) {
  * For more options, see https://tracy.nette.org/en/configuration
  **********************************************/
 Debugger::enable(); // Auto-detects environment
+$ds = DIRECTORY_SEPARATOR;
 // Debugger::enable(Debugger::Development); // Explicitly set environment
 // Debugger::enable('23.75.345.200'); // Restrict debug bar to specific IPs
 Debugger::$logDirectory = __DIR__ . $ds . '..' . $ds . 'log'; // Log directory
@@ -99,7 +100,7 @@ if (Debugger::$showBar === true && php_sapi_name() !== 'cli') {
 // $dsn = 'mysql:host=' . $config['database']['host'] . ';dbname=' . $config['database']['dbname'] . ';charset=utf8mb4';
 
 // SQLite Example:
-$dsn = 'sqlite:' . $config['database']['file_path'];
+$dsn = 'sqlite:' . $config['database']['DB_PATH'];
 
 // Choisir le wrapper selon l'environnement
 $pdoClass = Debugger::$showBar === true

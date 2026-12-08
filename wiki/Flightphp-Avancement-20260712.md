@@ -164,8 +164,6 @@
 - **`PRAGMA foreign_keys = ON`** à chaque connexion PDO, car SQLite ignore les clés étrangères par défaut.
 
 
-
-
 **Difficultés rencontrées :** On ne se rappelait pas bien comment demarrer une connexion pdo en flight.
 
 ---
@@ -174,17 +172,32 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [ ] | … | … |
-| Pagination | [ ] | … | … |
-| Détail | [ ] | … | … |
-| Page 404 pour un identifiant inexistant | [ ] | … | … |
-| Formulaire de création avec validation côté serveur | [ ] | … | … |
-| Modification | [ ] | … | … |
-| Suppression avec confirmation | [ ] | … | … |
+| Liste | [x] | 12/07/2026 | ETU2 |
+| Pagination | [x] | 12/07/2026 | ETU2 |
+| Détail | [x] | 12/08/2026 | ETU2 |
+| Page 404 pour un identifiant inexistant | [x] | 12/08/2026 | ETU2 |
+| Formulaire de création avec validation côté serveur | [x] | 12/08/2026 | ETU2 |
+| Modification | [x] | 12/08/2026 | ETU2 |
+| Suppression avec confirmation | [x] | 12/08/2026 | ETU2 |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
-…
+- Organisation du code (architecture MVC) :
+
+    - Modèles (app/models/) : encapsulent l'accès à la base de données via PDO avec des requêtes préparées (bindValue) pour prévenir les injections SQL, ainsi que la logique métier et la validation des données.
+    - Contrôleurs (app/controllers/) : restent légers ; ils récupèrent les paramètres de la requête, appellent le modèle correspondant et choisissent la vue à rendre ou la redirection à effectuer (PRG / Post-Redirect-Get après création, modification ou suppression).
+    - Vues (app/views/) : organisées par entité (list.php, detail.php, form.php, delete.php), avec échappement systématique des sorties (htmlspecialchars(..., ENT_QUOTES, 'UTF-8')) contre les failles XSS.
+    - Routage (app/config/routes.php) : les routes statiques (/creer) sont déclarées avant les routes paramétrées (/@id) afin d'éviter que le mot-clé creer ne soit interprété comme un identifiant. Les actions de mutation (création, modification, suppression) utilisent exclusivement la méthode POST.
+
+- Gestion des erreurs :
+
+    - Ressource introuvable (HTTP 404) : chaque contrôleur s'appuie sur une méthode findOr404() qui valide d'abord que l'ID est un entier positif (FILTER_VALIDATE_INT avec min_range => 1), puis vérifie l'existence en base avant de rendre la vue errors/404.
+    - Erreurs de saisie (HTTP 422) : en cas d'échec de validation lors d'un POST, le contrôleur renvoie un statut 422 et réaffiche le formulaire avec les messages d'erreur et les valeurs saisies conservées.
+
+- Validation :
+
+    - Centralisation dans les modèles (validateInput()) : les règles de validation sont placées dans les modèles plutôt que dans les contrôleurs afin de respecter la séparation des responsabilités et de rendre la validation réutilisable.
+    - Contrôles effectués : vérification des champs obligatoires après trim(), contrôle des longueurs maximales (ex. 255 caractères, 50 pour le code exemplaire, 10 pour le code langue), format d'email (FILTER_VALIDATE_EMAIL), unicité en base (en excluant l'enregistrement courant lors d'une modification) et existence des clés étrangères (id_role, id_langue, id_livre, id_etat, id_exemplaire, id_utilisateur).
 
 ---
 
