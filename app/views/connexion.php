@@ -10,6 +10,8 @@
         <p class="chapeau">Connectez-vous pour retrouver vos emprunts.</p>
 
         <form method="post" action="/connexion" novalidate data-anti-double-envoi>
+            <input type="hidden" name="submission_token" value="<?= htmlspecialchars(\app\utils\Csrf::submissionToken(), ENT_QUOTES, 'UTF-8') ?>">
+
             <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf, ENT_QUOTES) ?>">
 
             <div class="champ <?= isset($erreurs['email']) ? 'champ-erreur' : '' ?>">

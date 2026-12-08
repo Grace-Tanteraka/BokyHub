@@ -7,6 +7,7 @@ require __DIR__ . "/../../partials/header.php";
     <h1 class="mb-3 text-danger"><i class="fa-solid fa-triangle-exclamation me-2" aria-hidden="true"></i>Confirmer la suppression</h1>
     <p>Voulez-vous vraiment supprimer : <strong><?= htmlspecialchars((string) $role["nom"], ENT_QUOTES, "UTF-8") ?></strong> ?</p>
     <form method="post" action="/roles/<?= (int) $role["id"] ?>/supprimer" class="d-flex gap-2 mt-4">
+        <input type="hidden" name="submission_token" value="<?= htmlspecialchars(\app\utils\Csrf::submissionToken(), ENT_QUOTES, 'UTF-8') ?>">
         <button type="submit" class="btn btn-danger"><i class="fa-solid fa-trash me-1" aria-hidden="true"></i> Oui, supprimer</button>
         <a href="/roles/<?= (int) $role["id"] ?>" class="btn btn-outline-secondary">Non, annuler</a>
     </form>

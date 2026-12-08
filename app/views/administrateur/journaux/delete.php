@@ -10,6 +10,7 @@ require __DIR__ . "/../../partials/header.php";
         <li><strong>Cible :</strong> <?= htmlspecialchars((string) $journal['cible'], ENT_QUOTES, 'UTF-8') ?></li>
     </ul>
     <form method="post" action="/journaux/<?= (int) $journal['id'] ?>/supprimer">
+        <input type="hidden" name="submission_token" value="<?= htmlspecialchars(\app\utils\Csrf::submissionToken(), ENT_QUOTES, 'UTF-8') ?>">
         <button type="submit" class="btn btn-bh-primary">Oui, supprimer</button>
         <a href="/journaux/<?= (int) $journal['id'] ?>">Non, annuler</a>
     </form>

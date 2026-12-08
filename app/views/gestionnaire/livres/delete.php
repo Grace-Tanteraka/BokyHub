@@ -20,6 +20,7 @@ require __DIR__ . '/../../partials/header.php';
         <li><strong>Catégorie :</strong> <?= htmlspecialchars((string) $livre['categorie_nom'], ENT_QUOTES, 'UTF-8') ?></li>
     </ul>
     <form method="post" action="/livres/<?= (int) $livre['id'] ?>/supprimer" class="d-flex gap-2 mt-4">
+        <input type="hidden" name="submission_token" value="<?= htmlspecialchars(\app\utils\Csrf::submissionToken(), ENT_QUOTES, 'UTF-8') ?>">
         <button type="submit" class="btn btn-danger">
             <i class="fa-solid fa-trash me-1" aria-hidden="true"></i> Oui, supprimer
         </button>
