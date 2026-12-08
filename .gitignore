@@ -11,3 +11,4 @@ composer.lock
 /.idea
 app/database/bokyhub.db
 app/database/bokyhub.db
+app/database/bokyhub.db
