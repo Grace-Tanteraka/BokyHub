@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="stylesheet" href="/assets/css/bokyhub.css">
+    <link rel="stylesheet" href="/assets/css/bokyhub.css?v=crud-forms-2">
     <title><?= htmlspecialchars($title ?? 'Erreur — BankPulse', ENT_QUOTES, 'UTF-8') ?></title>
 </head>
 <body>

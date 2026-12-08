@@ -262,20 +262,36 @@ a {
 }
 
 .bh-crud-form {
-  max-width: 760px;
+  max-width: 700px;
   margin: 0 auto;
+  padding: clamp(1.25rem, 3vw, 2rem) !important;
+  border-top: 3px solid var(--bh-primary);
+}
+
+.bh-crud-form h1 {
+  margin: 0 0 1.5rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--bh-border);
+  font-size: clamp(1.5rem, 2.5vw, 1.85rem);
+  line-height: 1.25;
+}
+
+.bh-crud-form form {
+  display: grid;
+  gap: 1.1rem;
 }
 
 .bh-crud-form form > div:not(.d-flex) {
-  margin-bottom: 1.25rem;
+  margin: 0;
 }
 
 .bh-crud-form label,
 .bh-crud-form .form-label {
   display: block;
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.45rem;
   color: var(--bh-text);
   font-weight: 600;
+  font-size: 0.92rem;
 }
 
 .bh-crud-form input:not([type="checkbox"]):not([type="radio"]),
@@ -285,14 +301,19 @@ a {
 .bh-crud-form .form-select {
   display: block;
   width: 100%;
-  min-height: 46px;
-  padding: 0.65rem 0.8rem;
+  min-height: 48px;
+  padding: 0.65rem 0.85rem;
   border: 1px solid var(--bh-border);
-  border-radius: 7px;
+  border-radius: 8px;
   background-color: var(--bh-surface);
   color: var(--bh-text);
-  font: inherit;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  font: 400 0.95rem/1.5 var(--font-sans);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.bh-crud-form input::placeholder,
+.bh-crud-form textarea::placeholder {
+  color: #89918c;
 }
 
 .bh-crud-form input:not([type="checkbox"]):not([type="radio"]):focus,
@@ -305,11 +326,18 @@ a {
   box-shadow: 0 0 0 3px rgba(30, 77, 59, 0.14);
 }
 
+.bh-crud-form input:disabled,
+.bh-crud-form select:disabled,
+.bh-crud-form textarea:disabled {
+  background-color: var(--bh-surface-alt);
+  cursor: not-allowed;
+}
+
 .bh-crud-form input[type="checkbox"],
 .bh-crud-form input[type="radio"] {
-  width: 1rem;
-  height: 1rem;
-  margin: 0 0.4rem 0 0;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0 0.5rem 0 0;
   accent-color: var(--bh-primary);
   vertical-align: middle;
 }
@@ -323,8 +351,36 @@ a {
   display: block;
 }
 
+.bh-crud-form .alert {
+  margin-bottom: 1.25rem;
+}
+
 .bh-crud-form .alert ul {
   margin-bottom: 0;
+}
+
+.bh-crud-form .d-flex {
+  gap: 0.65rem;
+  padding-top: 0.25rem;
+}
+
+.bh-crud-form .d-flex .btn {
+  min-height: 42px;
+  padding-inline: 1.1rem;
+}
+
+@media (max-width: 520px) {
+  .bh-crud-form {
+    border-radius: 8px;
+  }
+
+  .bh-crud-form .d-flex {
+    flex-direction: column;
+  }
+
+  .bh-crud-form .d-flex .btn {
+    width: 100%;
+  }
 }
 
 /* Badges, Alerts, Code, Empty State, Pagination */
