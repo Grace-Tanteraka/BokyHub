@@ -493,6 +493,167 @@ a {
   margin-bottom: 0.75rem;
 }
 
+.bh-dashboard {
+  display: grid;
+  gap: 1.75rem;
+}
+
+.bh-dashboard-entete,
+.bh-dashboard-section-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.bh-dashboard-entete h1 {
+  margin-bottom: 0.4rem;
+}
+
+.bh-dashboard-entete p {
+  margin-bottom: 0;
+}
+
+.bh-dashboard-surtitle {
+  color: var(--bh-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.bh-dashboard-section {
+  display: grid;
+  gap: 1rem;
+}
+
+.bh-dashboard-periode {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) repeat(2, minmax(150px, 0.7fr)) auto;
+  align-items: end;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+
+.bh-dashboard-periode .form-label {
+  margin-bottom: 0.35rem;
+}
+
+.bh-dashboard-periode .form-control,
+.bh-dashboard-periode .form-select {
+  min-height: 44px;
+}
+
+.bh-dashboard-indicateurs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.bh-dashboard-revenue {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border-left: 4px solid var(--bh-accent);
+}
+
+.bh-dashboard-revenue h2 {
+  margin-bottom: 0.3rem;
+}
+
+.bh-dashboard-revenue-montant {
+  margin: 0;
+  color: var(--bh-primary);
+  font-size: clamp(1.7rem, 4vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.bh-dashboard-revenue-montant span {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.bh-dashboard-attente {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border-left: 4px solid var(--bh-warning);
+}
+
+.bh-dashboard-attente h2 {
+  margin-bottom: 0.3rem;
+}
+
+.bh-dashboard-attente-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.bh-dashboard-section-entete h2 {
+  margin-bottom: 0.25rem;
+}
+
+.bh-dashboard-compteur {
+  display: inline-flex;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--bh-primary);
+  color: #fff;
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .bh-dashboard-entete,
+  .bh-dashboard-section-entete {
+    align-items: flex-start;
+  }
+
+  .bh-dashboard-entete {
+    flex-direction: column;
+  }
+
+  .bh-dashboard-revenue {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .bh-dashboard-indicateurs {
+    grid-template-columns: 1fr;
+  }
+
+  .bh-dashboard-periode {
+    grid-template-columns: 1fr;
+  }
+
+  .bh-dashboard-attente {
+    align-items: flex-start;
+  }
+
+  .bh-dashboard-periode .btn {
+    width: 100%;
+  }
+
+  .bh-dashboard-attente-actions {
+    align-items: flex-start;
+  }
+
+  .bh-dashboard-revenue-montant {
+    text-align: left;
+  }
+}
+
 .pagination {
   list-style: none;
   padding: 0;

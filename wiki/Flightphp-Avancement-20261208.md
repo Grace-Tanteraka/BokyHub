@@ -41,7 +41,7 @@
 | 3 | Tri, recherche et filtres | Terminé | 08/12/2026 |
 | 4 | Formulaires complets | Terminé | 08/12/2026 |
 | 5 | Suppression logique et suppression définitive | Terminé | 08/12/2026 |
-| 6 | Tableau de bord | À faire | … |
+| 6 | Tableau de bord | En cours | … |
 | 7 | Profil et paramètres | À faire | … |
 | 8 | Navigation et retours à l'utilisateur | À faire | … |
 | 9 | Design finalisé | À faire | … |
@@ -151,10 +151,10 @@ Les clés étrangères protègent les relations : `ON DELETE RESTRICT` empêche 
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [ ] | … | … |
-| Chiffre d'affaires | [ ] | … | … |
-| Commandes en attente | [ ] | … | … |
-| Choix de la période | [ ] | … | … |
+| Commandes du jour | [x] | 10/12/2006 | ETU 2 |
+| Chiffre d'affaires | [x] | 10/12/2006 | ETU 2 |
+| Commandes en attente | [x] | 10/12/2006 | ETU 2 |
+| Choix de la période | [x] | … | … |
 | Graphique d'évolution adapté à la donnée | [ ] | … | … |
 | Totaux identiques à ceux des listes | [ ] | … | … |
 

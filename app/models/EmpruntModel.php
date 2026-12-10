@@ -39,6 +39,22 @@ class EmpruntModel
         return (int) $stmt->fetchColumn();
     }
 
+    public function countPendingForPeriod(string $dateDebut, string $dateFin): int
+    {
+        $stmt = $this->db->prepare(
+            'SELECT COUNT(*)
+             FROM emprunt
+             WHERE status = :status
+               AND date_emprunt BETWEEN :date_debut AND :date_fin'
+        );
+        $stmt->bindValue(':status', self::STATUS_DRAFT, PDO::PARAM_STR);
+        $stmt->bindValue(':date_debut', $dateDebut, PDO::PARAM_STR);
+        $stmt->bindValue(':date_fin', $dateFin, PDO::PARAM_STR);
+        $stmt->execute();
+
+        return (int) $stmt->fetchColumn();
+    }
+
     /**
      * @return array<int, array<string, mixed>>
      */
@@ -69,6 +85,45 @@ class EmpruntModel
         $stmt->execute();
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function getForPeriod(string $dateDebut, string $dateFin): array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT em.id, em.date_emprunt, em.date_retour_prevue, em.date_retour_reelle, em.status,
+                    em.total_price AS montant_total,
+                    u.nom AS utilisateur_nom, COUNT(d.id) AS nombre_livres
+             FROM emprunt em
+             INNER JOIN utilisateur u ON u.id = em.id_utilisateur
+             LEFT JOIN detail_emprunt d ON d.id_emprunt = em.id
+             WHERE em.date_emprunt BETWEEN :date_debut AND :date_fin
+             GROUP BY em.id, em.total_price, u.nom
+             ORDER BY em.id DESC'
+        );
+        $stmt->bindValue(':date_debut', $dateDebut, PDO::PARAM_STR);
+        $stmt->bindValue(':date_fin', $dateFin, PDO::PARAM_STR);
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function getRevenueForPeriod(string $dateDebut, string $dateFin): float
+    {
+        $stmt = $this->db->prepare(
+            'SELECT COALESCE(SUM(total_price), 0)
+             FROM emprunt
+             WHERE date_emprunt BETWEEN :date_debut AND :date_fin
+               AND status != :cancelled_status'
+        );
+        $stmt->bindValue(':date_debut', $dateDebut, PDO::PARAM_STR);
+        $stmt->bindValue(':date_fin', $dateFin, PDO::PARAM_STR);
+        $stmt->bindValue(':cancelled_status', self::STATUS_CANCELLED, PDO::PARAM_STR);
+        $stmt->execute();
+
+        return (float) $stmt->fetchColumn();
     }
 
     /**
