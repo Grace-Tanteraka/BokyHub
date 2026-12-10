@@ -154,7 +154,7 @@ Les clés étrangères protègent les relations : `ON DELETE RESTRICT` empêche 
 | Commandes du jour | [x] | 10/12/2006 | ETU 2 |
 | Chiffre d'affaires | [x] | 10/12/2006 | ETU 2 |
 | Commandes en attente | [x] | 10/12/2006 | ETU 2 |
-| Choix de la période | [x] | … | … |
+| Choix de la période | [x] | 10/12/2006 | ETU 2 |
 | Graphique d'évolution adapté à la donnée | [ ] | … | … |
 | Totaux identiques à ceux des listes | [ ] | … | … |
 
