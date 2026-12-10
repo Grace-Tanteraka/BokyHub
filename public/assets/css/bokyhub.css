@@ -598,6 +598,48 @@ a {
   gap: 0.75rem;
 }
 
+.bh-dashboard-chart {
+  padding: 1rem;
+}
+
+.bh-dashboard-chart-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.bh-dashboard-chart svg {
+  display: block;
+  width: 100%;
+  min-width: 600px;
+  height: auto;
+  font-family: var(--font-sans);
+}
+
+.bh-chart-grille {
+  stroke: var(--bh-border);
+  stroke-dasharray: 4 5;
+  stroke-width: 1;
+}
+
+.bh-chart-axe {
+  fill: var(--bh-text-muted);
+  font-size: 12px;
+}
+
+.bh-chart-ligne {
+  fill: none;
+  stroke: var(--bh-primary);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+}
+
+.bh-chart-point {
+  fill: var(--bh-accent);
+  stroke: var(--bh-surface);
+  stroke-width: 2;
+}
+
 .bh-dashboard-section-entete h2 {
   margin-bottom: 0.25rem;
 }

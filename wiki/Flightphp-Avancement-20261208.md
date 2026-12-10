@@ -155,10 +155,10 @@ Les clés étrangères protègent les relations : `ON DELETE RESTRICT` empêche 
 | Chiffre d'affaires | [x] | 10/12/2006 | ETU 2 |
 | Commandes en attente | [x] | 10/12/2006 | ETU 2 |
 | Choix de la période | [x] | 10/12/2006 | ETU 2 |
-| Graphique d'évolution adapté à la donnée | [ ] | … | … |
+| Graphique d'évolution adapté à la donnée | [x] | 10/12/2006 | ETU 2 |
 | Totaux identiques à ceux des listes | [ ] | … | … |
 
-**Type de graphique choisi et justification :** …
+**Type de graphique choisi et justification :** Courbe SVG du chiffre d'affaires sur la période sélectionnée. Les montants sont regroupés en 31 intervalles maximum pour conserver une lecture claire sur les longues périodes.
 
 **Requête SQL principale du tableau de bord (à coller) :**
 

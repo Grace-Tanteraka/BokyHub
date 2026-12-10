@@ -63,6 +63,10 @@ class PageController
 
         $empruntModel = new EmpruntModel($this->app->db());
         $emprunts = $empruntModel->getForPeriod($dateDebut, $dateFin);
+        $revenusParDate = $empruntModel->getRevenueByDate($dateDebut, $dateFin);
+        $graphiqueChiffreAffaires = $revenusParDate === []
+            ? []
+            : $this->preparerGraphiqueChiffreAffaires($dateDebut, $dateFin, $revenusParDate);
 
         $this->app->render('partials/tableau-de-bord', [
             'titre' => 'Tableau de bord',
@@ -73,6 +77,7 @@ class PageController
             'emprunts' => $emprunts,
             'chiffreAffaires' => $empruntModel->getRevenueForPeriod($dateDebut, $dateFin),
             'commandesEnAttente' => $empruntModel->countPendingForPeriod($dateDebut, $dateFin),
+            'graphiqueChiffreAffaires' => $graphiqueChiffreAffaires,
             'flash' => Flash::consume(),
             'nonce' => $this->app->get('csp_nonce'),
         ]);
@@ -94,6 +99,54 @@ class PageController
                 ? $date
                 : null;
     }
+
+    /**
+     * @param array<int, array{date_emprunt: string, montant_total: mixed}> $revenusParDate
+     * @return array<int, array{libelle: string, etiquette: string, montant: float}>
+     */
+    private function preparerGraphiqueChiffreAffaires(
+        string $dateDebut,
+        string $dateFin,
+        array $revenusParDate
+    ): array {
+        $debut = new \DateTimeImmutable($dateDebut);
+        $fin = new \DateTimeImmutable($dateFin);
+        $nombreJours = (int) $debut->diff($fin)->days + 1;
+        $joursParPoint = max(1, (int) ceil($nombreJours / 31));
+        $nombrePoints = (int) ceil($nombreJours / $joursParPoint);
+        $montants = array_fill(0, $nombrePoints, 0.0);
+
+        foreach ($revenusParDate as $revenu) {
+            $date = new \DateTimeImmutable($revenu['date_emprunt']);
+            $index = intdiv((int) $debut->diff($date)->days, $joursParPoint);
+            if (isset($montants[$index])) {
+                $montants[$index] += (float) $revenu['montant_total'];
+            }
+        }
+
+        $points = [];
+        for ($index = 0; $index < $nombrePoints; $index++) {
+            $offset = $index * $joursParPoint;
+            $debutPoint = $debut->modify('+' . $offset . ' days');
+            $finOffset = min($nombreJours - 1, $offset + $joursParPoint - 1);
+            $finPoint = $debut->modify('+' . $finOffset . ' days');
+            $libelle = $debutPoint->format('d/m/Y');
+            if ($debutPoint != $finPoint) {
+                $libelle .= ' au ' . $finPoint->format('d/m/Y');
+            }
+
+            $points[] = [
+                'libelle' => $libelle,
+                'etiquette' => ($finOffset - $offset + 1) > 31
+                    ? $debutPoint->format('m/Y')
+                    : $debutPoint->format('d/m'),
+                'montant' => $montants[$index],
+            ];
+        }
+
+        return $points;
+    }
+
 
     public function utilisateurs(): void  { $this->page('Gestion des utilisateurs'); }
     public function emprunts(): void      { $this->page('Emprunts'); }

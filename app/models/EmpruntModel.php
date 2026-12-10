@@ -127,6 +127,27 @@ class EmpruntModel
     }
 
     /**
+     * @return array<int, array{date_emprunt: string, montant_total: mixed}>
+     */
+    public function getRevenueByDate(string $dateDebut, string $dateFin): array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT date_emprunt, SUM(total_price) AS montant_total
+             FROM emprunt
+             WHERE date_emprunt BETWEEN :date_debut AND :date_fin
+               AND status != :cancelled_status
+             GROUP BY date_emprunt
+             ORDER BY date_emprunt'
+        );
+        $stmt->bindValue(':date_debut', $dateDebut, PDO::PARAM_STR);
+        $stmt->bindValue(':date_fin', $dateFin, PDO::PARAM_STR);
+        $stmt->bindValue(':cancelled_status', self::STATUS_CANCELLED, PDO::PARAM_STR);
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
      * @return array<string, mixed>|null
      */
     public function getById(int $id, ?int $idUtilisateur = null): ?array

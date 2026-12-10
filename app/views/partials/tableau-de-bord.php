@@ -73,6 +73,79 @@ require __DIR__ . '/header.php';
         </section>
     </div>
 
+    <section class="bh-dashboard-section" aria-labelledby="graphique-ca-titre">
+        <div>
+            <h2 id="graphique-ca-titre">Évolution du chiffre d'affaires</h2>
+            <p class="text-muted mb-0">Courbe des montants par date; les périodes longues sont regroupées en 31 intervalles maximum.</p>
+        </div>
+        <?php if ($graphiqueChiffreAffaires === []): ?>
+            <div class="bh-empty-state">
+                <p class="mb-0">Aucune donnée de chiffre d'affaires sur cette période.</p>
+            </div>
+        <?php else: ?>
+            <?php
+            $largeurGraphique = 900;
+            $hauteurGraphique = 320;
+            $margeGauche = 88;
+            $margeDroite = 20;
+            $margeHaute = 20;
+            $margeBasse = 50;
+            $largeurTrace = $largeurGraphique - $margeGauche - $margeDroite;
+            $hauteurTrace = $hauteurGraphique - $margeHaute - $margeBasse;
+            $nombrePoints = count($graphiqueChiffreAffaires);
+            $montantMax = max(array_column($graphiqueChiffreAffaires, 'montant'));
+            $echelleMax = $montantMax > 0 ? $montantMax : 1;
+            $intervalleEtiquettes = max(1, (int) ceil($nombrePoints / 6));
+            $coordonnees = [];
+
+            foreach ($graphiqueChiffreAffaires as $index => $point) {
+                $x = $nombrePoints === 1
+                    ? $margeGauche + ($largeurTrace / 2)
+                    : $margeGauche + ($index / ($nombrePoints - 1)) * $largeurTrace;
+                $y = $margeHaute + $hauteurTrace - ((float) $point['montant'] / $echelleMax) * $hauteurTrace;
+                $coordonnees[] = [
+                    'x' => number_format($x, 2, '.', ''),
+                    'y' => number_format($y, 2, '.', ''),
+                    'point' => $point,
+                ];
+            }
+
+            $cheminGraphique = 'M ' . $coordonnees[0]['x'] . ' ' . $coordonnees[0]['y'];
+            foreach (array_slice($coordonnees, 1) as $coord):
+                $cheminGraphique .= ' L ' . $coord['x'] . ' ' . $coord['y'];
+            endforeach;
+            ?>
+            <div class="bh-card bh-dashboard-chart">
+                <div class="bh-dashboard-chart-scroll">
+                    <svg viewBox="0 0 <?= $largeurGraphique ?> <?= $hauteurGraphique ?>" role="img" aria-labelledby="graphique-ca-svg-titre graphique-ca-svg-description">
+                        <title id="graphique-ca-svg-titre">Chiffre d'affaires au cours de la période sélectionnée</title>
+                        <desc id="graphique-ca-svg-description">Courbe sur <?= $nombrePoints ?> intervalle(s). Les montants sont exprimés en ariary.</desc>
+                        <?php for ($graduation = 0; $graduation <= 4; $graduation++):
+                            $y = $margeHaute + ($hauteurTrace * $graduation / 4);
+                            $montantGraduation = $echelleMax * (4 - $graduation) / 4;
+                            ?>
+                            <line x1="<?= $margeGauche ?>" y1="<?= number_format($y, 2, '.', '') ?>" x2="<?= $largeurGraphique - $margeDroite ?>" y2="<?= number_format($y, 2, '.', '') ?>" class="bh-chart-grille"></line>
+                            <text x="<?= $margeGauche - 10 ?>" y="<?= number_format($y + 5, 2, '.', '') ?>" text-anchor="end" class="bh-chart-axe"><?= number_format($montantGraduation, $montantMax < 100 ? 2 : 0, ',', ' ') ?></text>
+                        <?php endfor; ?>
+                        <path d="<?= htmlspecialchars($cheminGraphique, ENT_QUOTES, 'UTF-8') ?>" class="bh-chart-ligne"></path>
+                        <?php foreach ($coordonnees as $index => $coord):
+                            $point = $coord['point'];
+                            ?>
+                            <circle cx="<?= $coord['x'] ?>" cy="<?= $coord['y'] ?>" r="4.5" class="bh-chart-point">
+                                <title><?= htmlspecialchars($point['libelle'] . ' : ' . number_format((float) $point['montant'], 2, ',', ' ') . ' MGA', ENT_QUOTES, 'UTF-8') ?></title>
+                            </circle>
+                            <?php if ($index % $intervalleEtiquettes === 0 || $index === $nombrePoints - 1):
+                                $ancre = $index === 0 ? 'start' : ($index === $nombrePoints - 1 ? 'end' : 'middle');
+                                ?>
+                                <text x="<?= $coord['x'] ?>" y="<?= $hauteurGraphique - 14 ?>" text-anchor="<?= $ancre ?>" class="bh-chart-axe"><?= htmlspecialchars($point['etiquette'], ENT_QUOTES, 'UTF-8') ?></text>
+                            <?php endif; ?>
+                        <?php endforeach; ?>
+                    </svg>
+                </div>
+            </div>
+        <?php endif; ?>
+    </section>
+
     <section class="bh-dashboard-section" aria-labelledby="emprunts-periode-titre">
         <div class="bh-dashboard-section-entete">
             <div>
