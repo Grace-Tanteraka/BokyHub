@@ -260,6 +260,66 @@ class UtilisateurModel
         return $stmt->execute();
     }
 
+    /**
+     * @param array<string, mixed> $input
+     * @return array{0: array{nom: string, email: string}, 1: array<string, string>}
+     */
+    public function validateProfileInput(array $input, int $excludeId): array
+    {
+        $nomRaw = $input['nom'] ?? '';
+        $emailRaw = $input['email'] ?? '';
+        $nom = is_scalar($nomRaw) ? trim((string) $nomRaw) : '';
+        $email = is_scalar($emailRaw) ? mb_strtolower(trim((string) $emailRaw)) : '';
+        $errors = [];
+
+        if ($nom === '') {
+            $errors['nom'] = 'Le nom est obligatoire.';
+        } elseif (mb_strlen($nom) < 2) {
+            $errors['nom'] = 'Le nom doit contenir au moins 2 caractères.';
+        } elseif (mb_strlen($nom) > 255) {
+            $errors['nom'] = 'Le nom ne doit pas dépasser 255 caractères.';
+        }
+
+        if ($email === '') {
+            $errors['email'] = "L'adresse e-mail est obligatoire.";
+        } elseif (mb_strlen($email) > 255 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $errors['email'] = "L'adresse e-mail n'est pas valide.";
+        } else {
+            $stmt = $this->db->prepare(
+                'SELECT 1
+                 FROM utilisateur
+                 WHERE email = :email AND id != :id
+                 LIMIT 1'
+            );
+            $stmt->bindValue(':email', $email, PDO::PARAM_STR);
+            $stmt->bindValue(':id', $excludeId, PDO::PARAM_INT);
+            $stmt->execute();
+            if ($stmt->fetchColumn() !== false) {
+                $errors['email'] = 'Cette adresse e-mail est déjà utilisée.';
+            }
+        }
+
+        return [['nom' => $nom, 'email' => $email], $errors];
+    }
+
+    public function updateProfile(int $id, string $nom, string $email): void
+    {
+        try {
+            $stmt = $this->db->prepare(
+                'UPDATE utilisateur SET nom = :nom, email = :email WHERE id = :id'
+            );
+            $stmt->bindValue(':nom', $nom, PDO::PARAM_STR);
+            $stmt->bindValue(':email', $email, PDO::PARAM_STR);
+            $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+            $stmt->execute();
+        } catch (PDOException $e) {
+            if ($e->getCode() === '23000' || (int) ($e->errorInfo[1] ?? 0) === 19) {
+                throw new DomainException('Cette adresse e-mail est déjà utilisée.', 0, $e);
+            }
+            throw $e;
+        }
+    }
+
     public function delete(int $id): bool
     {
         $stmt = $this->db->prepare('DELETE FROM utilisateur WHERE id = :id');

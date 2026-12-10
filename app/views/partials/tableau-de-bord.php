@@ -26,25 +26,31 @@ require __DIR__ . '/header.php';
         </a>
     </div>
 
-    <form class="bh-dashboard-periode bh-card" method="get" action="/tableau-de-bord">
-        <div class="bh-dashboard-periode-choix">
-            <label class="form-label" for="periode">Choisir une période</label>
-            <select class="form-select" id="periode" name="periode">
-                <option value="aujourdhui" <?= $periode === 'aujourdhui' ? 'selected' : '' ?>>Aujourd'hui</option>
-                <option value="7-jours" <?= $periode === '7-jours' ? 'selected' : '' ?>>7 derniers jours</option>
-                <option value="mois" <?= $periode === 'mois' ? 'selected' : '' ?>>Mois en cours</option>
-                <option value="personnalisee" <?= $periode === 'personnalisee' ? 'selected' : '' ?>>Période personnalisée</option>
-            </select>
+    <form class="bh-card bh-filtres" method="get" action="/tableau-de-bord">
+        <div class="bh-filtres-grille bh-filtres-grille-compact">
+            <div class="bh-champ-filtre bh-champ-large">
+                <label for="periode">Période</label>
+                <select class="form-select" id="periode" name="periode">
+                    <option value="aujourdhui" <?= $periode === 'aujourdhui' ? 'selected' : '' ?>>Aujourd'hui</option>
+                    <option value="7-jours" <?= $periode === '7-jours' ? 'selected' : '' ?>>7 derniers jours</option>
+                    <option value="mois" <?= $periode === 'mois' ? 'selected' : '' ?>>Mois en cours</option>
+                    <option value="personnalisee" <?= $periode === 'personnalisee' ? 'selected' : '' ?>>Période personnalisée</option>
+                </select>
+            </div>
+            <div class="bh-champ-filtre">
+                <label for="date_debut">Du</label>
+                <input class="form-control" type="date" id="date_debut" name="date_debut" value="<?= htmlspecialchars($dateDebut, ENT_QUOTES, 'UTF-8') ?>">
+            </div>
+            <div class="bh-champ-filtre">
+                <label for="date_fin">Au</label>
+                <input class="form-control" type="date" id="date_fin" name="date_fin" value="<?= htmlspecialchars($dateFin, ENT_QUOTES, 'UTF-8') ?>">
+            </div>
         </div>
-        <div class="bh-dashboard-periode-date">
-            <label class="form-label" for="date_debut">Du</label>
-            <input class="form-control" type="date" id="date_debut" name="date_debut" value="<?= htmlspecialchars($dateDebut, ENT_QUOTES, 'UTF-8') ?>">
+        <div class="bh-filtres-actions">
+            <button type="submit" class="btn btn-bh-primary">
+                <i class="fa-solid fa-filter me-1" aria-hidden="true"></i>Filtrer
+            </button>
         </div>
-        <div class="bh-dashboard-periode-date">
-            <label class="form-label" for="date_fin">Au</label>
-            <input class="form-control" type="date" id="date_fin" name="date_fin" value="<?= htmlspecialchars($dateFin, ENT_QUOTES, 'UTF-8') ?>">
-        </div>
-        <button type="submit" class="btn btn-bh-primary">Appliquer</button>
     </form>
 
     <div class="bh-dashboard-indicateurs">

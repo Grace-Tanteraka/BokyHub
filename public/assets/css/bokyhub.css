@@ -527,21 +527,36 @@ a {
   gap: 1rem;
 }
 
-.bh-dashboard-periode {
+.bh-profile-card {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border-top: 3px solid var(--bh-primary);
+}
+
+.bh-profile-card h1 {
+  margin-bottom: 0.4rem;
+}
+
+.bh-profile-infos {
   display: grid;
-  grid-template-columns: minmax(200px, 1fr) repeat(2, minmax(150px, 0.7fr)) auto;
-  align-items: end;
   gap: 1rem;
-  padding: 1.25rem;
+  margin: 1.75rem 0;
 }
 
-.bh-dashboard-periode .form-label {
-  margin-bottom: 0.35rem;
+.bh-profile-infos dt {
+  margin-bottom: 0.2rem;
+  color: var(--bh-text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
-.bh-dashboard-periode .form-control,
-.bh-dashboard-periode .form-select {
-  min-height: 44px;
+.bh-profile-infos dd {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
 }
 
 .bh-dashboard-indicateurs {
@@ -682,16 +697,8 @@ a {
     grid-template-columns: 1fr;
   }
 
-  .bh-dashboard-periode {
-    grid-template-columns: 1fr;
-  }
-
   .bh-dashboard-attente {
     align-items: flex-start;
-  }
-
-  .bh-dashboard-periode .btn {
-    width: 100%;
   }
 
   .bh-dashboard-attente-actions {
@@ -1428,6 +1435,10 @@ a:hover {
     align-items: end;
 }
 
+.bh-filtres .bh-filtres-grille-compact {
+    grid-template-columns: minmax(200px, 1.4fr) repeat(2, minmax(150px, 1fr));
+}
+
 .bh-champ-filtre label {
     display: block;
     margin-bottom: 0.3rem;
@@ -1671,6 +1682,10 @@ a:hover {
 @media (max-width: 520px) {
     .bh-filtres-grille {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .bh-filtres .bh-filtres-grille-compact {
+        grid-template-columns: 1fr;
     }
 
     .bh-champ-large {

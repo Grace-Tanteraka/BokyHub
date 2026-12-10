@@ -11,6 +11,7 @@ use app\controllers\JournalController;
 use app\controllers\LangueController;
 use app\controllers\LivreController;
 use app\controllers\PageController;
+use app\controllers\ProfilController;
 use app\controllers\RoleController;
 use app\controllers\UtilisateurController;
 use app\middlewares\AuthMiddleware;
@@ -49,7 +50,9 @@ $router->group('', function (Router $router) use ($app, $commun) {
     // ───────── 2. Routes pour tout utilisateur connecté ─────────
     $router->group('', function (Router $router) {
         $router->post('/deconnexion', [AuthController::class, 'deconnecter']);
-        $router->get('/profil',       [PageController::class, 'profil']);
+        $router->get('/profil', [ProfilController::class, 'afficher']);
+        $router->get('/profil/modifier', [ProfilController::class, 'modifier']);
+        $router->post('/profil/modifier', [ProfilController::class, 'enregistrer']);
     }, [new AuthMiddleware($app)]);
 
     // ───────── 3. Routes réservées par rôle ─────────
