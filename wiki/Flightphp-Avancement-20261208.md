@@ -188,7 +188,7 @@ ORDER BY em.id DESC;
 - [x] Aucun champ « rôle » accepté dans une requête de profil
 - [x] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
-**Résultat du test :** …
+**Résultat du test :** Le role ne change pas meme si on ajoute un champ role dans la requete de modification du profil. Le role reste celui de l'utilisateur connecté.
 
 ---
 
