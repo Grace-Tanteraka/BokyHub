@@ -88,6 +88,77 @@ class ProfilController
         $this->app->redirect('/profil');
     }
 
+    public function modifierMotDePasse(): void
+    {
+        if ($this->utilisateurConnecte() === null) {
+            return;
+        }
+
+        $this->rendreFormulaireMotDePasse([]);
+    }
+
+    public function enregistrerMotDePasse(): void
+    {
+        $utilisateur = $this->utilisateurConnecte();
+        if ($utilisateur === null) {
+            return;
+        }
+
+        $requete = $this->app->request()->data;
+        if (!Csrf::verify($requete->csrf ?? null)) {
+            Flash::set('erreur', 'Votre session a expiré. Merci de réessayer.');
+            $this->app->redirect('/profil/mot-de-passe');
+            return;
+        }
+
+        $rawData = $requete->getData();
+        $input = is_array($rawData) ? $rawData : [];
+        $ancienMotDePasse = is_string($input['ancien_mot_de_passe'] ?? null)
+            ? $input['ancien_mot_de_passe']
+            : '';
+        $nouveauMotDePasse = is_string($input['nouveau_mot_de_passe'] ?? null)
+            ? $input['nouveau_mot_de_passe']
+            : '';
+        $confirmation = is_string($input['confirmation'] ?? null)
+            ? $input['confirmation']
+            : '';
+        $erreurs = [];
+
+        if ($ancienMotDePasse === '') {
+            $erreurs['ancien_mot_de_passe'] = 'Saisissez votre mot de passe actuel.';
+        }
+        if (strlen($nouveauMotDePasse) < 8) {
+            $erreurs['nouveau_mot_de_passe'] = 'Le nouveau mot de passe doit contenir au moins 8 caractères.';
+        } elseif (strlen($nouveauMotDePasse) > 72) {
+            $erreurs['nouveau_mot_de_passe'] = 'Le nouveau mot de passe ne doit pas dépasser 72 octets.';
+        }
+        if ($confirmation === '' || $nouveauMotDePasse !== $confirmation) {
+            $erreurs['confirmation'] = 'La confirmation ne correspond pas au nouveau mot de passe.';
+        }
+
+        if ($erreurs !== []) {
+            $this->app->response()->status(422);
+            $this->rendreFormulaireMotDePasse($erreurs);
+            return;
+        }
+
+        if (!$this->utilisateurModel->changerMotDePasse(
+            (int) $utilisateur['id'],
+            $ancienMotDePasse,
+            $nouveauMotDePasse
+        )) {
+            $erreurs['ancien_mot_de_passe'] = 'Le mot de passe actuel est incorrect ou a changé. Réessayez.';
+            $this->app->response()->status(422);
+            $this->rendreFormulaireMotDePasse($erreurs);
+            return;
+        }
+
+        session_regenerate_id(true);
+        unset($_SESSION['csrf'], $_SESSION['submission_tokens']);
+        Flash::set('succes', 'Votre mot de passe a été modifié.');
+        $this->app->redirect('/profil');
+    }
+
     private function utilisateurConnecte(): ?array
     {
         $id = filter_var($_SESSION['user']['id'] ?? null, FILTER_VALIDATE_INT, [
@@ -116,6 +187,19 @@ class ProfilController
         $this->app->render('partials/profil-form', [
             'titre' => 'Modifier mon profil',
             'formData' => $formData,
+            'erreurs' => $erreurs,
+            'flash' => Flash::consume(),
+            'nonce' => $this->app->get('csp_nonce'),
+        ]);
+    }
+
+    /**
+     * @param array<string, string> $erreurs
+     */
+    private function rendreFormulaireMotDePasse(array $erreurs): void
+    {
+        $this->app->render('partials/profil-mot-de-passe-form', [
+            'titre' => 'Changer mon mot de passe',
             'erreurs' => $erreurs,
             'flash' => Flash::consume(),
             'nonce' => $this->app->get('csp_nonce'),

@@ -21,5 +21,8 @@ require __DIR__ . '/header.php';
     <a href="/profil/modifier" class="btn btn-bh-primary">
         <i class="fa-solid fa-pen me-1" aria-hidden="true"></i>Modifier mes informations
     </a>
+    <a href="/profil/mot-de-passe" class="btn btn-outline-secondary">
+        <i class="fa-solid fa-key me-1" aria-hidden="true"></i>Changer mon mot de passe
+    </a>
 </section>
 <?php require __DIR__ . '/footer.php'; ?>

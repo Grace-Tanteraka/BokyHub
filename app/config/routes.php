@@ -53,6 +53,8 @@ $router->group('', function (Router $router) use ($app, $commun) {
         $router->get('/profil', [ProfilController::class, 'afficher']);
         $router->get('/profil/modifier', [ProfilController::class, 'modifier']);
         $router->post('/profil/modifier', [ProfilController::class, 'enregistrer']);
+        $router->get('/profil/mot-de-passe', [ProfilController::class, 'modifierMotDePasse']);
+        $router->post('/profil/mot-de-passe', [ProfilController::class, 'enregistrerMotDePasse']);
     }, [new AuthMiddleware($app)]);
 
     // ───────── 3. Routes réservées par rôle ─────────

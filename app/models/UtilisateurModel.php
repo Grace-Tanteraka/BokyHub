@@ -320,6 +320,30 @@ class UtilisateurModel
         }
     }
 
+    public function changerMotDePasse(int $id, string $ancienMotDePasse, string $nouveauMotDePasse): bool
+    {
+        $stmt = $this->db->prepare('SELECT mot_de_passe FROM utilisateur WHERE id = :id LIMIT 1');
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        $stmt->execute();
+        $hashActuel = $stmt->fetchColumn();
+
+        if (!is_string($hashActuel) || !password_verify($ancienMotDePasse, $hashActuel)) {
+            return false;
+        }
+
+        $stmt = $this->db->prepare(
+            'UPDATE utilisateur
+             SET mot_de_passe = :nouveau_hash
+             WHERE id = :id AND mot_de_passe = :hash_actuel'
+        );
+        $stmt->bindValue(':nouveau_hash', password_hash($nouveauMotDePasse, PASSWORD_DEFAULT), PDO::PARAM_STR);
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        $stmt->bindValue(':hash_actuel', $hashActuel, PDO::PARAM_STR);
+        $stmt->execute();
+
+        return $stmt->rowCount() === 1;
+    }
+
     public function delete(int $id): bool
     {
         $stmt = $this->db->prepare('DELETE FROM utilisateur WHERE id = :id');
