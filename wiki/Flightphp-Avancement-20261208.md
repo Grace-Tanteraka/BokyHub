@@ -42,7 +42,7 @@
 | 4 | Formulaires complets | Terminé | 08/12/2026 |
 | 5 | Suppression logique et suppression définitive | Terminé | 08/12/2026 |
 | 6 | Tableau de bord | Terminé | 10/12/2026 |
-| 7 | Profil et paramètres | En cours | 10/12/2026 |
+| 7 | Profil et paramètres | Terminé | 10/12/2026 |
 | 8 | Navigation et retours à l'utilisateur | À faire | … |
 | 9 | Design finalisé | À faire | … |
 | 10 | Jalon final et démonstration | À faire | … |
@@ -184,7 +184,7 @@ ORDER BY em.id DESC;
 ## Étape 7 : Profil et paramètres
 
 - [x] Modification du nom et de l'e-mail
-- [ ] Changement de mot de passe avec saisie de l'ancien
+- [x] Changement de mot de passe avec saisie de l'ancien
 - [x] Aucun champ « rôle » accepté dans une requête de profil
 - [x] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
