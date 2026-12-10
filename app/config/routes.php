@@ -17,6 +17,7 @@ use app\middlewares\AuthMiddleware;
 use app\middlewares\RoleMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
 use app\middlewares\SessionExpirationMiddleware;
+use app\middlewares\SubmissionTokenMiddleware;
 use app\models\RoleModel;
 use flight\Engine;
 use flight\net\Router;
@@ -174,4 +175,4 @@ $router->group('', function (Router $router) use ($app, $commun) {
         $router->post('/users/@id:[0-9]+', [ApiExampleController::class, 'updateUser']);
     }, $commun);
 
-}, [SecurityHeadersMiddleware::class]);
+}, [SecurityHeadersMiddleware::class, SubmissionTokenMiddleware::class]);

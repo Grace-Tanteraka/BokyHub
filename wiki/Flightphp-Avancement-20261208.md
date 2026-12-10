@@ -78,11 +78,15 @@
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
-…
+Chaque détail utilise son propre `unit_price`, copié depuis le prix du livre au moment où la ligne d'emprunt est ajoutée.
+Le total de l'emprunt est recalculé avec `SUM(unit_price)` sur les lignes liées, puis enregistré dans `emprunt.total_price` après une création ou une modification.
+Cette copie fige le montant historique de la ligne : changer ensuite le prix du livre ne modifie ni les anciens détails ni les anciens totaux.
 
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
 
-…
+Test effectué avec un compte lecteur connecté : tentative d'ouverture de `/emprunts/{id}` appartenant à un autre utilisateur.
+La requête est filtrée par l'identifiant du lecteur dans `EmpruntModel::getById` ; l'emprunt étranger n'est donc pas retourné.
+Résultat attendu vérifié : la page affiche une réponse HTTP 404 avec le message « Emprunt introuvable. ».
 
 ---
 
