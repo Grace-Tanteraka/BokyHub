@@ -63,10 +63,14 @@ class PageController
 
         $empruntModel = new EmpruntModel($this->app->db());
         $emprunts = $empruntModel->getForPeriod($dateDebut, $dateFin);
-        $revenusParDate = $empruntModel->getRevenueByDate($dateDebut, $dateFin);
-        $graphiqueChiffreAffaires = $revenusParDate === []
+        $indicateurs = $this->calculerIndicateurs($emprunts);
+        $graphiqueChiffreAffaires = $indicateurs['revenusParDate'] === []
             ? []
-            : $this->preparerGraphiqueChiffreAffaires($dateDebut, $dateFin, $revenusParDate);
+            : $this->preparerGraphiqueChiffreAffaires(
+                $dateDebut,
+                $dateFin,
+                $indicateurs['revenusParDate']
+            );
 
         $this->app->render('partials/tableau-de-bord', [
             'titre' => 'Tableau de bord',
@@ -75,12 +79,46 @@ class PageController
             'dateFin' => $dateFin,
             'libellePeriode' => $libellePeriode,
             'emprunts' => $emprunts,
-            'chiffreAffaires' => $empruntModel->getRevenueForPeriod($dateDebut, $dateFin),
-            'commandesEnAttente' => $empruntModel->countPendingForPeriod($dateDebut, $dateFin),
+            'chiffreAffaires' => $indicateurs['chiffreAffaires'],
+            'commandesEnAttente' => $indicateurs['commandesEnAttente'],
             'graphiqueChiffreAffaires' => $graphiqueChiffreAffaires,
             'flash' => Flash::consume(),
             'nonce' => $this->app->get('csp_nonce'),
         ]);
+    }
+
+    /**
+     * @param array<int, array<string, mixed>> $emprunts
+     * @return array{chiffreAffaires: float, commandesEnAttente: int, revenusParDate: array<string, int>}
+     */
+    private function calculerIndicateurs(array $emprunts): array
+    {
+        $chiffreAffairesCentimes = 0;
+        $commandesEnAttente = 0;
+        $revenusParDate = [];
+
+        foreach ($emprunts as $emprunt) {
+            $status = (string) $emprunt['status'];
+            if ($status === EmpruntModel::STATUS_DRAFT) {
+                $commandesEnAttente++;
+            }
+            if ($status === EmpruntModel::STATUS_CANCELLED) {
+                continue;
+            }
+
+            $montantCentimes = (int) round((float) $emprunt['montant_total'] * 100);
+            $chiffreAffairesCentimes += $montantCentimes;
+            $dateEmprunt = (string) $emprunt['date_emprunt'];
+            $revenusParDate[$dateEmprunt] = ($revenusParDate[$dateEmprunt] ?? 0) + $montantCentimes;
+        }
+
+        ksort($revenusParDate);
+
+        return [
+            'chiffreAffaires' => (float) ($chiffreAffairesCentimes / 100),
+            'commandesEnAttente' => $commandesEnAttente,
+            'revenusParDate' => $revenusParDate,
+        ];
     }
 
     private function dateValide($valeur): ?string
@@ -101,7 +139,7 @@ class PageController
     }
 
     /**
-     * @param array<int, array{date_emprunt: string, montant_total: mixed}> $revenusParDate
+     * @param array<string, int> $revenusParDate Montants journaliers en centimes
      * @return array<int, array{libelle: string, etiquette: string, montant: float}>
      */
     private function preparerGraphiqueChiffreAffaires(
@@ -114,13 +152,13 @@ class PageController
         $nombreJours = (int) $debut->diff($fin)->days + 1;
         $joursParPoint = max(1, (int) ceil($nombreJours / 31));
         $nombrePoints = (int) ceil($nombreJours / $joursParPoint);
-        $montants = array_fill(0, $nombrePoints, 0.0);
+        $montantsCentimes = array_fill(0, $nombrePoints, 0);
 
-        foreach ($revenusParDate as $revenu) {
-            $date = new \DateTimeImmutable($revenu['date_emprunt']);
+        foreach ($revenusParDate as $dateEmprunt => $montantCentimes) {
+            $date = new \DateTimeImmutable($dateEmprunt);
             $index = intdiv((int) $debut->diff($date)->days, $joursParPoint);
-            if (isset($montants[$index])) {
-                $montants[$index] += (float) $revenu['montant_total'];
+            if (isset($montantsCentimes[$index])) {
+                $montantsCentimes[$index] += $montantCentimes;
             }
         }
 
@@ -140,7 +178,7 @@ class PageController
                 'etiquette' => ($finOffset - $offset + 1) > 31
                     ? $debutPoint->format('m/Y')
                     : $debutPoint->format('d/m'),
-                'montant' => $montants[$index],
+                'montant' => (float) ($montantsCentimes[$index] / 100),
             ];
         }
 

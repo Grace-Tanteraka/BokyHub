@@ -156,7 +156,7 @@ Les clés étrangères protègent les relations : `ON DELETE RESTRICT` empêche 
 | Commandes en attente | [x] | 10/12/2006 | ETU 2 |
 | Choix de la période | [x] | 10/12/2006 | ETU 2 |
 | Graphique d'évolution adapté à la donnée | [x] | 10/12/2006 | ETU 2 |
-| Totaux identiques à ceux des listes | [ ] | … | … |
+| Totaux identiques à ceux des listes | [x] | 12/10/2006 | ETU 2 |
 
 **Type de graphique choisi et justification :** Courbe SVG du chiffre d'affaires sur la période sélectionnée. Les montants sont regroupés en 31 intervalles maximum pour conserver une lecture claire sur les longues périodes.
 

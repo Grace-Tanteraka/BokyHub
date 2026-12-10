@@ -198,6 +198,21 @@ require __DIR__ . '/header.php';
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
+                        <tfoot>
+                            <tr>
+                                <th scope="row" colspan="4">Emprunts affichés</th>
+                                <td colspan="3"><?= count($emprunts) ?></td>
+                            </tr>
+                            <tr>
+                                <th scope="row" colspan="4">Demandes en attente</th>
+                                <td colspan="3"><?= (int) $commandesEnAttente ?></td>
+                            </tr>
+                            <tr>
+                                <th scope="row" colspan="4">Chiffre d'affaires (hors annulations)</th>
+                                <td><?= number_format((float) $chiffreAffaires, 2, ',', ' ') ?></td>
+                                <td colspan="2"></td>
+                            </tr>
+                        </tfoot>
                     </table>
                 </div>
             </div>

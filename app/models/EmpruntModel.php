@@ -39,22 +39,6 @@ class EmpruntModel
         return (int) $stmt->fetchColumn();
     }
 
-    public function countPendingForPeriod(string $dateDebut, string $dateFin): int
-    {
-        $stmt = $this->db->prepare(
-            'SELECT COUNT(*)
-             FROM emprunt
-             WHERE status = :status
-               AND date_emprunt BETWEEN :date_debut AND :date_fin'
-        );
-        $stmt->bindValue(':status', self::STATUS_DRAFT, PDO::PARAM_STR);
-        $stmt->bindValue(':date_debut', $dateDebut, PDO::PARAM_STR);
-        $stmt->bindValue(':date_fin', $dateFin, PDO::PARAM_STR);
-        $stmt->execute();
-
-        return (int) $stmt->fetchColumn();
-    }
-
     /**
      * @return array<int, array<string, mixed>>
      */
@@ -105,43 +89,6 @@ class EmpruntModel
         );
         $stmt->bindValue(':date_debut', $dateDebut, PDO::PARAM_STR);
         $stmt->bindValue(':date_fin', $dateFin, PDO::PARAM_STR);
-        $stmt->execute();
-
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
-    }
-
-    public function getRevenueForPeriod(string $dateDebut, string $dateFin): float
-    {
-        $stmt = $this->db->prepare(
-            'SELECT COALESCE(SUM(total_price), 0)
-             FROM emprunt
-             WHERE date_emprunt BETWEEN :date_debut AND :date_fin
-               AND status != :cancelled_status'
-        );
-        $stmt->bindValue(':date_debut', $dateDebut, PDO::PARAM_STR);
-        $stmt->bindValue(':date_fin', $dateFin, PDO::PARAM_STR);
-        $stmt->bindValue(':cancelled_status', self::STATUS_CANCELLED, PDO::PARAM_STR);
-        $stmt->execute();
-
-        return (float) $stmt->fetchColumn();
-    }
-
-    /**
-     * @return array<int, array{date_emprunt: string, montant_total: mixed}>
-     */
-    public function getRevenueByDate(string $dateDebut, string $dateFin): array
-    {
-        $stmt = $this->db->prepare(
-            'SELECT date_emprunt, SUM(total_price) AS montant_total
-             FROM emprunt
-             WHERE date_emprunt BETWEEN :date_debut AND :date_fin
-               AND status != :cancelled_status
-             GROUP BY date_emprunt
-             ORDER BY date_emprunt'
-        );
-        $stmt->bindValue(':date_debut', $dateDebut, PDO::PARAM_STR);
-        $stmt->bindValue(':date_fin', $dateFin, PDO::PARAM_STR);
-        $stmt->bindValue(':cancelled_status', self::STATUS_CANCELLED, PDO::PARAM_STR);
         $stmt->execute();
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);

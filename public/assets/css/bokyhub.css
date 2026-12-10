@@ -640,6 +640,13 @@ a {
   stroke-width: 2;
 }
 
+.bh-dashboard .bh-table tfoot th,
+.bh-dashboard .bh-table tfoot td {
+  border-top: 2px solid var(--bh-border);
+  background: var(--bh-surface-alt);
+  font-weight: 700;
+}
+
 .bh-dashboard-section-entete h2 {
   margin-bottom: 0.25rem;
 }
