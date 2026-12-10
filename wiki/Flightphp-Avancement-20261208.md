@@ -37,10 +37,10 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Produits et catégories | Terminé | 08/12/2026 |
-| 2 | Commandes et lignes de commande | En cours | … |
-| 3 | Tri, recherche et filtres | À faire | … |
-| 4 | Formulaires complets | À faire | … |
-| 5 | Suppression logique et suppression définitive | À faire | … |
+| 2 | Commandes et lignes de commande | Terminé | 08/12/2026 |
+| 3 | Tri, recherche et filtres | Terminé | 08/12/2026 |
+| 4 | Formulaires complets | Terminé | 08/12/2026 |
+| 5 | Suppression logique et suppression définitive | Terminé | 08/12/2026 |
 | 6 | Tableau de bord | À faire | … |
 | 7 | Profil et paramètres | À faire | … |
 | 8 | Navigation et retours à l'utilisateur | À faire | … |
