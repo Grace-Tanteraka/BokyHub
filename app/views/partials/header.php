@@ -68,15 +68,18 @@ $errorMsg = $flashError ?? ($_GET['error'] ?? null);
             <div class="d-flex align-items-center gap-2 compte">
                 <?php if ($utilisateurConnecte): ?>
                     <a href="/profil"
-                       class="nav-link compte-nom<?= $estActif('/profil') ? ' active fw-semibold' : '' ?>"
+                       class="btn btn-outline-secondary btn-sm"
+                       aria-label="Voir mon profil"
+                       title="Voir mon profil"
                        <?= $estActif('/profil') ? 'aria-current="page"' : '' ?>>
-                        <i class="fa-regular fa-user me-1" aria-hidden="true"></i><?= htmlspecialchars((string) $utilisateurConnecte['nom'], ENT_QUOTES, 'UTF-8') ?>
+                        <i class="fa-regular fa-user" aria-hidden="true"></i>
                     </a>
                     <form method="post" action="/deconnexion" class="d-inline">
                         <input type="hidden" name="submission_token" value="<?= htmlspecialchars(\app\utils\Csrf::submissionToken(), ENT_QUOTES, 'UTF-8') ?>">
                         <input type="hidden" name="csrf" value="<?= htmlspecialchars(Csrf::token(), ENT_QUOTES, 'UTF-8') ?>">
-                        <button type="submit" class="btn btn-outline-secondary btn-sm lien-bouton">
-                            <i class="fa-solid fa-right-from-bracket me-1" aria-hidden="true"></i>Se déconnecter
+                        <button type="submit" class="btn btn-outline-secondary btn-sm"
+                                aria-label="Se déconnecter" title="Se déconnecter">
+                            <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
                         </button>
                     </form>
                 <?php else: ?>
