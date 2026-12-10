@@ -163,7 +163,20 @@ Les clés étrangères protègent les relations : `ON DELETE RESTRICT` empêche 
 **Requête SQL principale du tableau de bord (à coller) :**
 
 ```sql
-…
+SELECT em.id,
+       em.date_emprunt,
+       em.date_retour_prevue,
+       em.date_retour_reelle,
+       em.status,
+       em.total_price AS montant_total,
+       u.nom AS utilisateur_nom,
+       COUNT(d.id) AS nombre_livres
+FROM emprunt em
+INNER JOIN utilisateur u ON u.id = em.id_utilisateur
+LEFT JOIN detail_emprunt d ON d.id_emprunt = em.id
+WHERE em.date_emprunt BETWEEN :date_debut AND :date_fin
+GROUP BY em.id, em.total_price, u.nom
+ORDER BY em.id DESC;
 ```
 
 ---
