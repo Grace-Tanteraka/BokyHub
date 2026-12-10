@@ -44,62 +44,7 @@ require __DIR__ . '/../../partials/header.php';
     <?php endif; ?>
 </div>
 
-<form method="get" action="/livres" class="bh-card p-3 mb-4">
-    <div class="row g-2 align-items-end">
-        <div class="col-md-5">
-            <label for="filtre-q" class="form-label mb-1">Recherche (titre ou auteur)</label>
-            <div class="input-group">
-                <span class="input-group-text"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></span>
-                <input
-                    type="search"
-                    id="filtre-q"
-                    name="q"
-                    class="form-control"
-                    placeholder="Ex. Clean Code, Hugo..."
-                    value="<?= htmlspecialchars($q, ENT_QUOTES, 'UTF-8') ?>"
-                >
-            </div>
-        </div>
-
-        <div class="col-md-3">
-            <label for="filtre-categorie" class="form-label mb-1">Catégorie</label>
-            <select id="filtre-categorie" name="categorie" class="form-select">
-                <option value="">Toutes les catégories</option>
-                <?php foreach ($categories as $cat): ?>
-                    <?php $catId = (string) ($cat['id'] ?? ''); ?>
-                    <option value="<?= htmlspecialchars($catId, ENT_QUOTES, 'UTF-8') ?>" <?= $categorieSelectionnee === $catId ? 'selected' : '' ?>>
-                        <?= htmlspecialchars((string) ($cat['nom'] ?? ''), ENT_QUOTES, 'UTF-8') ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
-        </div>
-
-        <div class="col-md-2">
-            <label for="filtre-tri" class="form-label mb-1">Trier par</label>
-            <select id="filtre-tri" name="tri" class="form-select">
-                <option value="id_desc" <?= $triSelectionne === 'id_desc' ? 'selected' : '' ?>>Plus récents</option>
-                <option value="titre_asc" <?= $triSelectionne === 'titre_asc' ? 'selected' : '' ?>>Titre (A → Z)</option>
-                <option value="titre_desc" <?= $triSelectionne === 'titre_desc' ? 'selected' : '' ?>>Titre (Z → A)</option>
-                <option value="auteur_asc" <?= $triSelectionne === 'auteur_asc' ? 'selected' : '' ?>>Auteur (A → Z)</option>
-                <option value="annee_desc" <?= $triSelectionne === 'annee_desc' ? 'selected' : '' ?>>Année (récent)</option>
-                <option value="annee_asc" <?= $triSelectionne === 'annee_asc' ? 'selected' : '' ?>>Année (ancien)</option>
-                <option value="prix_asc" <?= $triSelectionne === 'prix_asc' ? 'selected' : '' ?>>Prix (croissant)</option>
-                <option value="prix_desc" <?= $triSelectionne === 'prix_desc' ? 'selected' : '' ?>>Prix (décroissant)</option>
-            </select>
-        </div>
-
-        <div class="col-md-2 d-flex gap-2">
-            <button type="submit" class="btn btn-bh-primary flex-grow-1">
-                <i class="fa-solid fa-filter me-1" aria-hidden="true"></i>Filtrer
-            </button>
-            <?php if ($q !== '' || $categorieSelectionnee !== '' || $triSelectionne !== 'id_desc'): ?>
-                <a href="/livres" class="btn btn-outline-secondary" title="Réinitialiser">
-                    <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
-                </a>
-            <?php endif; ?>
-        </div>
-    </div>
-</form>
+<?php require __DIR__ . '/../../partials/livres-filtres.php'; ?>
 
 <?php if (empty($livres)): ?>
     <div class="bh-empty-state">
