@@ -1,15 +1,16 @@
+<?php use app\utils\I18n; ?>
 <?php
-$pageTitle = 'BokyHub - Modifier mon profil';
+$pageTitle = 'BokyHub - ' . I18n::t('Modifier mon profil');
 require __DIR__ . '/header.php';
 ?>
-<p class="mb-3"><a href="/profil" class="text-decoration-none">&laquo; Retour à mon profil</a></p>
+<p class="mb-3"><a href="/profil" class="text-decoration-none">&laquo; <?= I18n::t('Retour à mon profil') ?></a></p>
 <section class="bh-card bh-crud-form p-4">
-    <h1>Modifier mes informations</h1>
-    <p>Modifiez votre nom et votre adresse e-mail. Une nouvelle adresse ne remplacera l’ancienne qu’après confirmation. Le mot de passe n'est pas modifié ici.</p>
+    <h1><?= I18n::t('Modifier mes informations') ?></h1>
+    <p><?= I18n::t('Modifiez votre nom et votre adresse e-mail. Une nouvelle adresse ne remplacera l’ancienne qu’après confirmation. Le mot de passe n’est pas modifié ici.') ?></p>
 
     <?php if ($erreurs !== []): ?>
         <div class="alert alert-danger" role="alert">
-            <p class="fw-semibold mb-2">Veuillez corriger les champs suivants :</p>
+            <p class="fw-semibold mb-2"><?= I18n::t('Veuillez corriger les champs suivants :') ?></p>
             <ul class="mb-0">
                 <?php foreach ($erreurs as $erreur): ?>
                     <li><?= htmlspecialchars($erreur, ENT_QUOTES, 'UTF-8') ?></li>
@@ -23,7 +24,7 @@ require __DIR__ . '/header.php';
         <input type="hidden" name="csrf" value="<?= htmlspecialchars(\app\utils\Csrf::token(), ENT_QUOTES, 'UTF-8') ?>">
 
         <div>
-            <label class="form-label" for="nom">Nom</label>
+            <label class="form-label" for="nom"><?= I18n::t('Nom') ?></label>
             <input class="form-control<?= isset($erreurs['nom']) ? ' is-invalid' : '' ?>"
                    type="text" id="nom" name="nom" required minlength="2" maxlength="255"
                    autocomplete="name" value="<?= htmlspecialchars($formData['nom'], ENT_QUOTES, 'UTF-8') ?>"
@@ -34,7 +35,7 @@ require __DIR__ . '/header.php';
         </div>
 
         <div>
-            <label class="form-label" for="email">Adresse e-mail</label>
+            <label class="form-label" for="email"><?= I18n::t('Adresse e-mail') ?></label>
             <input class="form-control<?= isset($erreurs['email']) ? ' is-invalid' : '' ?>"
                    type="email" id="email" name="email" required maxlength="255"
                    autocomplete="email" value="<?= htmlspecialchars($formData['email'], ENT_QUOTES, 'UTF-8') ?>"
@@ -45,8 +46,8 @@ require __DIR__ . '/header.php';
         </div>
 
         <div class="d-flex flex-wrap">
-            <button type="submit" class="btn btn-bh-primary">Enregistrer</button>
-            <a href="/profil" class="btn btn-outline-secondary">Annuler</a>
+            <button type="submit" class="btn btn-bh-primary"><?= I18n::t('Enregistrer') ?></button>
+            <a href="/profil" class="btn btn-outline-secondary"><?= I18n::t('Annuler') ?></a>
         </div>
     </form>
 </section>

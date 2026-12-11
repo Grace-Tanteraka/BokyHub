@@ -35,6 +35,67 @@ class ProfilController
         ]);
     }
 
+    public function preferences(): void
+    {
+        $utilisateur = $this->utilisateurConnecte();
+        if ($utilisateur === null) {
+            return;
+        }
+
+        $this->rendrePreferences(
+            (string) $utilisateur['langue_code'],
+            (int) $utilisateur['notifications'],
+            []
+        );
+    }
+
+    public function enregistrerPreferences(): void
+    {
+        $utilisateur = $this->utilisateurConnecte();
+        if ($utilisateur === null) {
+            return;
+        }
+
+        $requete = $this->app->request()->data;
+        if (!Csrf::verify($requete->csrf ?? null)) {
+            Flash::set('erreur', 'Votre session a expiré. Merci de réessayer.');
+            $this->app->redirect('/profil/preferences');
+            return;
+        }
+
+        $rawData = $requete->getData();
+        $input = is_array($rawData) ? $rawData : [];
+        $language = is_scalar($input['langue'] ?? null) ? (string) $input['langue'] : '';
+        $notificationsRaw = is_scalar($input['notifications'] ?? null)
+            ? (string) $input['notifications']
+            : '';
+        $notifications = $notificationsRaw === '1' ? 1 : 0;
+        $languages = $this->utilisateurModel->getPreferenceLanguages();
+        $languageCodes = array_column($languages, 'code');
+        $errors = [];
+
+        if (!in_array($language, $languageCodes, true)) {
+            $errors['langue'] = 'Veuillez sélectionner une langue valide.';
+        }
+        if (!in_array($notificationsRaw, ['0', '1'], true)) {
+            $errors['notifications'] = 'Veuillez sélectionner une valeur valide pour les notifications.';
+        }
+
+        if ($errors !== []) {
+            $this->app->response()->status(422);
+            $this->rendrePreferences($language, $notifications, $errors);
+            return;
+        }
+
+        if (!$this->utilisateurModel->updatePreferences((int) $utilisateur['id'], $language, $notifications)) {
+            throw new \RuntimeException('Les préférences utilisateur n’ont pas pu être enregistrées.');
+        }
+
+        $_SESSION['user']['langue'] = $language;
+        Flash::set('succes', 'Vos préférences ont été mises à jour.');
+        $this->app->redirect('/profil/preferences');
+    }
+
     public function modifier(): void
     {
         $utilisateur = $this->utilisateurConnecte();
@@ -241,6 +302,22 @@ class ProfilController
     {
         $this->app->render('partials/profil-mot-de-passe-form', [
             'titre' => 'Changer mon mot de passe',
+            'erreurs' => $erreurs,
+            'flash' => Flash::consume(),
+            'nonce' => $this->app->get('csp_nonce'),
+        ]);
+    }
+
+    /**
+     * @param array<string, string> $erreurs
+     */
+    private function rendrePreferences(string $langue, int $notifications, array $erreurs): void
+    {
+        $this->app->render('partials/profil-preferences-form', [
+            'titre' => 'Préférences',
+            'langue' => $langue,
+            'notifications' => $notifications,
+            'languesDisponibles' => $this->utilisateurModel->getPreferenceLanguages(),
             'erreurs' => $erreurs,
             'flash' => Flash::consume(),
             'nonce' => $this->app->get('csp_nonce'),

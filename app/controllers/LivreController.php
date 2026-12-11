@@ -65,6 +65,7 @@ class LivreController
             'annee_max'    => $entierOuNull($requete['annee_max'] ?? null, 1000, $anneeMax),
             'prix_min'     => $prixOuNull($requete['prix_min'] ?? null),
             'prix_max'     => $prixOuNull($requete['prix_max'] ?? null),
+            'stock_bas'    => ($requete['stock_bas'] ?? '') === '1',
         ];
 
         // Bornes inversées : on les remet dans l'ordre plutôt que d'afficher une liste vide
@@ -115,12 +116,14 @@ class LivreController
             'annee_max' => $criteres['annee_max'],
             'prix_min'  => $criteres['prix_min'],
             'prix_max'  => $criteres['prix_max'],
+            'stock_bas' => $criteres['stock_bas'] ? '1' : '',
             'tri'       => $tri,
             'ordre'     => $tri !== '' ? $ordre : '',
         ];
         $filtresActifs = ($criteres['q'] !== '' || $criteres['id_categorie'] !== null || $criteres['statut'] !== ''
             || $criteres['annee_min'] !== null || $criteres['annee_max'] !== null
-            || $criteres['prix_min'] !== null || $criteres['prix_max'] !== null);
+            || $criteres['prix_min'] !== null || $criteres['prix_max'] !== null
+            || $criteres['stock_bas']);
 
         $this->app->render(RoleView::path('livres/list'), [
             'livres'        => $livres,
@@ -187,6 +190,7 @@ class LivreController
                 'auteur' => '',
                 'annee' => '',
                 'prix' => '0.00',
+                'seuil_stock' => '',
                 'id_categorie' => '',
             ],
         ]);
@@ -212,6 +216,7 @@ class LivreController
                     'auteur' => $data['auteur'],
                     'annee' => $data['annee'] !== null ? (string) $data['annee'] : '',
                     'prix' => $data['prix'],
+                    'seuil_stock' => $data['seuil_stock'] !== null ? (string) $data['seuil_stock'] : '',
                     'id_categorie' => $data['id_categorie'] > 0 ? (string) $data['id_categorie'] : '',
                 ],
             ]);
@@ -223,7 +228,8 @@ class LivreController
             $data['auteur'],
             $data['annee'],
             $data['prix'],
-            $data['id_categorie']
+            $data['id_categorie'],
+            $data['seuil_stock']
         );
 
         $this->app->redirect('/livres/' . $newId . '?success=Livre+ajout%C3%A9+avec+succ%C3%A8s.');
@@ -250,6 +256,7 @@ class LivreController
                 'auteur' => (string) $livre['auteur'],
                 'annee' => $livre['annee'] !== null ? (string) $livre['annee'] : '',
                 'prix' => (string) $livre['prix'],
+                'seuil_stock' => $livre['seuil_stock'] !== null ? (string) $livre['seuil_stock'] : '',
                 'id_categorie' => (string) $livre['id_categorie'],
             ],
         ]);
@@ -282,6 +289,7 @@ class LivreController
                     'auteur' => $data['auteur'],
                     'annee' => $data['annee'] !== null ? (string) $data['annee'] : '',
                     'prix' => $data['prix'],
+                    'seuil_stock' => $data['seuil_stock'] !== null ? (string) $data['seuil_stock'] : '',
                     'id_categorie' => $data['id_categorie'] > 0 ? (string) $data['id_categorie'] : '',
                 ],
             ]);
@@ -294,7 +302,8 @@ class LivreController
             $data['auteur'],
             $data['annee'],
             $data['prix'],
-            $data['id_categorie']
+            $data['id_categorie'],
+            $data['seuil_stock']
         );
 
         $this->app->redirect(
@@ -456,7 +465,7 @@ class LivreController
      * Validation côté serveur des champs d'un livre.
      *
      * @param array<string, mixed> $input
-     * @return array{0: array{titre: string, auteur: string, annee: ?int, prix: string, id_categorie: int}, 1: array<string, string>}
+     * @return array{0: array{titre: string, auteur: string, annee: ?int, prix: string, seuil_stock: ?int, id_categorie: int}, 1: array<string, string>}
      */
     private function validateLivreInput(array $input): array
     {
@@ -466,6 +475,7 @@ class LivreController
         $prixInput = $input['prix'] ?? '';
         $prixRaw = is_scalar($prixInput) ? trim((string) $prixInput) : '';
         $catRaw = $input['id_categorie'] ?? '';
+        $seuilStockRaw = $input['seuil_stock'] ?? '';
 
         $errors = [];
 
@@ -507,12 +517,21 @@ class LivreController
             $errors['id_categorie'] = 'Veuillez sélectionner une catégorie valide.';
         }
 
+        $seuilStock = is_scalar($seuilStockRaw)
+            ? filter_var((string) $seuilStockRaw, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])
+            : false;
+        if ($seuilStock === false) {
+            $errors['seuil_stock'] = 'Saisissez un seuil de stock entier supérieur ou égal à 1.';
+            $seuilStock = null;
+        }
+
         return [
             [
                 'titre' => $titre,
                 'auteur' => $auteur,
                 'annee' => $annee,
                 'prix' => $prix,
+                'seuil_stock' => $seuilStock,
                 'id_categorie' => $idCategorie,
             ],
             $errors,

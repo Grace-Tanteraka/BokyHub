@@ -61,6 +61,8 @@ $router->group('', function (Router $router) use ($app, $commun) {
 
     $router->group('', function (Router $router) {
         $router->get('/profil', [ProfilController::class, 'afficher']);
+        $router->get('/profil/preferences', [ProfilController::class, 'preferences']);
+        $router->post('/profil/preferences', [ProfilController::class, 'enregistrerPreferences']);
         $router->get('/profil/modifier', [ProfilController::class, 'modifier']);
         $router->post('/profil/modifier', [ProfilController::class, 'enregistrer']);
         $router->get('/profil/mot-de-passe', [ProfilController::class, 'modifierMotDePasse']);

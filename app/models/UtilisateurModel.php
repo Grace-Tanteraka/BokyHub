@@ -46,9 +46,10 @@ class UtilisateurModel
     public function trouverParEmail(string $email): ?array
     {
         $stmt = $this->db->prepare(
-            'SELECT u.*, r.nom AS role
+            'SELECT u.*, r.nom AS role, l.code AS langue_code
              FROM utilisateur u
              JOIN role r ON r.id = u.id_role
+             JOIN langue l ON l.id = u.id_langue
              WHERE u.email = :email
              LIMIT 1'
         );
@@ -411,6 +412,41 @@ class UtilisateurModel
 
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         return $row !== false ? $row : null;
+    }
+
+    /**
+     * @return array<int, array{id: int, code: string, libelle: string|null}>
+     */
+    public function getPreferenceLanguages(): array
+    {
+        $stmt = $this->db->query(
+            "SELECT id, code, libelle FROM langue
+             WHERE code IN ('fr', 'en')
+             ORDER BY CASE code WHEN 'fr' THEN 0 ELSE 1 END"
+        );
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function updatePreferences(int $id, string $languageCode, int $notifications): bool
+    {
+        if (!in_array($languageCode, ['fr', 'en'], true) || !in_array($notifications, [0, 1], true)) {
+            return false;
+        }
+
+        $stmt = $this->db->prepare(
+            'UPDATE utilisateur
+             SET id_langue = (SELECT id FROM langue WHERE code = :language_code),
+                 notifications = :notifications
+             WHERE id = :id
+               AND EXISTS (SELECT 1 FROM langue WHERE code = :supported_language)'
+        );
+        $stmt->bindValue(':language_code', $languageCode, PDO::PARAM_STR);
+        $stmt->bindValue(':notifications', $notifications, PDO::PARAM_INT);
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        $stmt->bindValue(':supported_language', $languageCode, PDO::PARAM_STR);
+
+        return $stmt->execute();
     }
 
     public function create(string $nom, string $email, string $motDePasse, int $idRole, int $idLangue, int $notifications, int $actif): int
