@@ -118,6 +118,3 @@ Les comptes de test sont déjà présents dans la page de connexion.
 |---|---|---|
 | Envoi réel des courriels de réinitialisation et de vérification | Simulé | Les liens sont écrits dans des journaux privés; aucun fournisseur de courriel n'est configuré. |
 | Envoi des notifications utilisateur | Non implémenté | La préférence est enregistrée, mais aucun canal de notification ne l'utilise. |
-| Mise à jour d'un utilisateur par l'API (`POST /api/users/{id}`) | Exemple incomplet | La route est réservée à l'administrateur, mais son contrôleur ne met pas à jour la base. |
-| Comptes de démonstration | Local uniquement | Le seed contient des mots de passe fixes pour les comptes de test; ne pas les réutiliser en production. |
-| Tests automatisés des parcours | Non configurés | Les vérifications manuelles effectuées sont consignées dans la wiki d'avancement. |
