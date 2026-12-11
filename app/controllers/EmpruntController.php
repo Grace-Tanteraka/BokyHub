@@ -53,6 +53,7 @@ class EmpruntController
         $this->app->render(RoleView::path('emprunts/detail'), [
             'emprunt' => $emprunt,
             'details' => $this->empruntModel->getDetails((int) $emprunt['id']),
+            'historiqueStatuts' => $this->empruntModel->getStatusHistory((int) $emprunt['id']),
             'nonce' => $this->app->get('csp_nonce'),
         ]);
     }
@@ -111,7 +112,8 @@ class EmpruntController
             $data['id_exemplaires'],
             $data['id_utilisateur'],
             $data['date_emprunt'],
-            $data['date_retour_prevue']
+            $data['date_retour_prevue'],
+            (int) ($_SESSION['user']['id'] ?? 0)
         );
 
         $this->app->redirect('/emprunts/' . $newId . '?success=Demande+d%E2%80%99emprunt+enregistr%C3%A9e+en+attente+de+validation.');
@@ -237,7 +239,11 @@ class EmpruntController
         $nextStatus = is_array($rawData) && is_scalar($rawData['status'] ?? null)
             ? (string) $rawData['status']
             : '';
-        if (!$this->empruntModel->transitionStatus((int) $emprunt['id'], $nextStatus)) {
+        $idUtilisateur = filter_var($_SESSION['user']['id'] ?? null, FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1],
+        ]);
+        if ($idUtilisateur === false
+            || !$this->empruntModel->transitionStatus((int) $emprunt['id'], $nextStatus, (int) $idUtilisateur)) {
             $this->app->redirect('/emprunts/' . (int) $emprunt['id'] . '?error=Cette+transition+de+statut+n%E2%80%99est+pas+autoris%C3%A9e.');
             return;
         }
