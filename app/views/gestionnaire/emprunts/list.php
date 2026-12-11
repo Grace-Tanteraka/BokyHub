@@ -5,9 +5,13 @@ $statusClasses = ['draft' => 'bg-warning text-dark', 'validated' => 'bg-info tex
 require __DIR__ . "/../../partials/header.php";
 ?>
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="mb-0">Liste des emprunts</h1>
+    <h1 class="mb-0"><?= !empty($filtreRetard) ? 'Emprunts en retard' : 'Liste des emprunts' ?></h1>
     <a href="/emprunts/creer" class="btn btn-bh-primary"><svg class="me-1" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Ajouter un emprunt</a>
 </div>
+<?php if (!empty($filtreRetard)): ?>
+    <p>Emprunts remis dont la date de retour prévue est dépassée et qui n’ont pas encore été retournés.</p>
+    <p><a href="/emprunts" class="btn btn-outline-secondary">Afficher tous les emprunts</a></p>
+<?php endif; ?>
 
     <?php if (empty($emprunts)): ?>
         <div class="bh-empty-state">
@@ -52,5 +56,17 @@ require __DIR__ . "/../../partials/header.php";
                 <?php endforeach; ?>
             </tbody>
         </table></div></div>
+    <?php endif; ?>
+    <?php if ($totalPages > 1): ?>
+        <nav class="mt-4" aria-label="Pagination des emprunts">
+            <ul class="pagination justify-content-center">
+                <?php for ($page = 1; $page <= $totalPages; $page++): ?>
+                    <?php $query = http_build_query(array_filter(['page' => $page, 'retard' => !empty($filtreRetard) ? '1' : null])); ?>
+                    <li class="page-item <?= $page === $currentPage ? 'active' : '' ?>">
+                        <a class="page-link" href="/emprunts?<?= htmlspecialchars($query, ENT_QUOTES, 'UTF-8') ?>"><?= $page ?></a>
+                    </li>
+                <?php endfor; ?>
+            </ul>
+        </nav>
     <?php endif; ?>
 <?php require __DIR__ . "/../../partials/footer.php"; ?>

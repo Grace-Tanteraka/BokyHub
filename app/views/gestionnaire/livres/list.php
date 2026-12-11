@@ -17,19 +17,21 @@ $categorieSelectionnee = (string) ($filtres['id_categorie'] ?? '');
 $triSelectionne = (string) ($triSelectionne ?? 'id_desc');
 $prixMin = (string) ($filtres['prix_min'] ?? '');
 $prixMax = (string) ($filtres['prix_max'] ?? '');
+$stockBas = !empty($filtres['stock_bas']);
 
 $categories = $categories ?? [];
 $livres = $livres ?? [];
 $currentPage = (int) ($currentPage ?? 1);
 $totalPages = (int) ($totalPages ?? 1);
 
-$buildQuery = function (array $override = []) use ($q, $categorieSelectionnee, $triSelectionne, $prixMin, $prixMax, $currentPage): string {
+$buildQuery = function (array $override = []) use ($q, $categorieSelectionnee, $triSelectionne, $prixMin, $prixMax, $stockBas, $currentPage): string {
     $params = array_filter([
         'q' => $override['q'] ?? $q,
         'categorie' => $override['categorie'] ?? $categorieSelectionnee,
         'tri' => $override['tri'] ?? $triSelectionne,
         'prix_min' => $override['prix_min'] ?? $prixMin,
         'prix_max' => $override['prix_max'] ?? $prixMax,
+        'stock_bas' => $override['stock_bas'] ?? ($stockBas ? '1' : ''),
         'page' => $override['page'] ?? $currentPage,
     ], fn($val) => $val !== '' && $val !== null);
 
@@ -41,7 +43,7 @@ require __DIR__ . '/../../partials/header.php';
 ?>
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-    <h1 class="mb-0">Catalogue des livres</h1>
+    <h1 class="mb-0"><?= $stockBas ? 'Livres sous leur seuil de stock' : 'Catalogue des livres' ?></h1>
     <?php if ($peutModifier): ?>
         <a href="/livres/creer" class="btn btn-bh-primary">
             <i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Ajouter un livre
@@ -54,7 +56,7 @@ require __DIR__ . '/../../partials/header.php';
 <?php if (empty($livres)): ?>
     <div class="bh-empty-state">
         <div class="bh-empty-icon"><i class="fa-solid fa-box-open" aria-hidden="true"></i></div>
-        <p class="mb-3">Aucun livre trouvé pour le moment.</p>
+        <p class="mb-3"><?= $stockBas ? 'Aucun livre n’est sous son seuil de stock disponible.' : 'Aucun livre trouvé pour le moment.' ?></p>
         <?php if ($q !== '' || $categorieSelectionnee !== ''): ?>
             <a href="/livres" class="btn btn-outline-secondary me-2">
                 <i class="fa-solid fa-rotate-left me-1" aria-hidden="true"></i>Réinitialiser les filtres
@@ -73,6 +75,7 @@ require __DIR__ . '/../../partials/header.php';
                 <thead>
                     <tr>
                         <?php require __DIR__ . '/../../partials/livres-tri-entete.php'; ?>
+                        <th>Stock (disponible / seuil)</th>
                         <th class="text-end">Actions</th>
                     </tr>
                 </thead>
@@ -105,6 +108,7 @@ require __DIR__ . '/../../partials/header.php';
                             <td>
                                 <?= $prix !== '-' ? htmlspecialchars($prix, ENT_QUOTES, 'UTF-8') : '<span class="text-muted">-</span>' ?>
                             </td>
+                            <td><?= (int) $livre['nb_disponibles'] ?> / <?= $livre['seuil_stock'] !== null ? (int) $livre['seuil_stock'] : '—' ?></td>
                             <td class="text-end text-nowrap">
                                 <div class="bh-actions">
                                     <a href="/livres/<?= $livreId ?><?= htmlspecialchars($queryRetour, ENT_QUOTES, 'UTF-8') ?>" class="btn btn-sm btn-outline-secondary" title="Détail">

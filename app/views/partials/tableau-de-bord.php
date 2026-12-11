@@ -77,6 +77,30 @@ require __DIR__ . '/header.php';
                 <a href="/emprunts" class="btn btn-outline-primary">Ouvrir la liste</a>
             </div>
         </section>
+
+        <section class="bh-dashboard-attente bh-card" aria-labelledby="stock-bas-titre">
+            <div>
+                <p class="bh-dashboard-surtitle"><i class="fa-solid fa-triangle-exclamation me-1" aria-hidden="true"></i>Stock à surveiller</p>
+                <h2 id="stock-bas-titre">Livres sous leur seuil</h2>
+                <p class="text-muted mb-0">Exemplaires disponibles inférieurs ou égaux au seuil configuré. Les livres sans seuil ne sont pas comptés.</p>
+            </div>
+            <div class="bh-dashboard-attente-actions">
+                <span class="bh-dashboard-compteur" aria-label="<?= (int) $livresStockBas ?> livres sous leur seuil"><?= (int) $livresStockBas ?></span>
+                <a href="/livres?stock_bas=1" class="btn btn-outline-primary">Voir les livres</a>
+            </div>
+        </section>
+
+        <section class="bh-dashboard-attente bh-card" aria-labelledby="emprunts-retard-titre">
+            <div>
+                <p class="bh-dashboard-surtitle"><i class="fa-solid fa-clock me-1" aria-hidden="true"></i>Retour attendu</p>
+                <h2 id="emprunts-retard-titre">Emprunts en retard</h2>
+                <p class="text-muted mb-0">Emprunts remis, non retournés, dont la date prévue est passée.</p>
+            </div>
+            <div class="bh-dashboard-attente-actions">
+                <span class="bh-dashboard-compteur" aria-label="<?= (int) $empruntsEnRetard ?> emprunts en retard"><?= (int) $empruntsEnRetard ?></span>
+                <a href="/emprunts?retard=1" class="btn btn-outline-primary">Voir les emprunts</a>
+            </div>
+        </section>
     </div>
 
     <section class="bh-dashboard-section" aria-labelledby="graphique-ca-titre">

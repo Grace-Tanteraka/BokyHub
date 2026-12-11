@@ -1,6 +1,6 @@
 <?php
 $filtresActifs = $q !== '' || $categorieSelectionnee !== '' || $triSelectionne !== 'id_desc'
-    || $prixMin !== '' || $prixMax !== '';
+    || $prixMin !== '' || $prixMax !== '' || !empty($filtres['stock_bas']);
 ?>
 <form method="get" action="/livres" class="bh-card bh-filtres" role="search" aria-label="Rechercher et filtrer les livres">
     <div class="bh-filtres-grille bh-filtres-grille-livres">
@@ -39,6 +39,10 @@ $filtresActifs = $q !== '' || $categorieSelectionnee !== '' || $triSelectionne !
 
     <?php if ($triSelectionne !== 'id_desc'): ?>
         <input type="hidden" name="tri" value="<?= htmlspecialchars($triSelectionne, ENT_QUOTES, 'UTF-8') ?>">
+    <?php endif; ?>
+    <?php if (!empty($filtres['stock_bas'])): ?>
+        <input type="hidden" name="stock_bas" value="1">
+        <p class="mb-0 mt-2"><i class="fa-solid fa-filter me-1" aria-hidden="true"></i>Filtre actif : stock inférieur ou égal au seuil défini.</p>
     <?php endif; ?>
 
     <div class="bh-filtres-actions">

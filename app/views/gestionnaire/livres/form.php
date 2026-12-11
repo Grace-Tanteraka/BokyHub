@@ -53,6 +53,15 @@ $urlRetour = $urlRetour ?? '/livres';
             <?php endif; ?>
         </div>
 
+        <div class="mb-3">
+            <label for="seuil_stock" class="form-label">Seuil d’alerte de stock disponible <span class="text-danger">*</span></label>
+            <input type="number" id="seuil_stock" name="seuil_stock" min="1" step="1" class="form-control <?= isset($errors['seuil_stock']) ? 'is-invalid' : '' ?>" value="<?= htmlspecialchars((string) ($formData['seuil_stock'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required>
+            <div class="form-text">L’alerte apparaît lorsque le nombre d’exemplaires disponibles est inférieur ou égal à ce seuil.</div>
+            <?php if (isset($errors['seuil_stock'])): ?>
+                <div class="invalid-feedback"><i class="fa-solid fa-circle-xmark me-1" aria-hidden="true"></i><?= htmlspecialchars((string) $errors['seuil_stock'], ENT_QUOTES, 'UTF-8') ?></div>
+            <?php endif; ?>
+        </div>
+
         <div class="mb-4">
             <label for="id_categorie" class="form-label">Catégorie <span class="text-danger">*</span></label>
             <select id="id_categorie" name="id_categorie" class="form-select <?= isset($errors['id_categorie']) ? 'is-invalid' : '' ?>" required>

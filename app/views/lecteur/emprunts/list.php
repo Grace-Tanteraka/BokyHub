@@ -2,7 +2,11 @@
 $pageTitle = 'BokyHub - Emprunts';
 require __DIR__ . '/../../partials/header.php';
 ?>
-<h1 class="mb-4">Mes emprunts</h1>
+<h1 class="mb-4"><?= !empty($filtreRetard) ? 'Mes emprunts en retard' : 'Mes emprunts' ?></h1>
+<?php if (!empty($filtreRetard)): ?>
+    <p>Emprunts remis dont la date de retour prévue est dépassée et qui n’ont pas encore été retournés.</p>
+    <p><a href="/emprunts" class="btn btn-outline-secondary">Afficher tous mes emprunts</a></p>
+<?php endif; ?>
 <p><a href="/emprunts/creer" class="btn btn-bh-primary">Demander un emprunt</a></p>
 
 <?php
@@ -53,6 +57,19 @@ $statusClasses = ['draft' => 'bg-warning text-dark', 'validated' => 'bg-info tex
             </table>
         </div>
     </div>
+<?php endif; ?>
+
+<?php if ($totalPages > 1): ?>
+    <nav class="mt-4" aria-label="Pagination des emprunts">
+        <ul class="pagination justify-content-center">
+            <?php for ($page = 1; $page <= $totalPages; $page++): ?>
+                <?php $query = http_build_query(array_filter(['page' => $page, 'retard' => !empty($filtreRetard) ? '1' : null])); ?>
+                <li class="page-item <?= $page === $currentPage ? 'active' : '' ?>">
+                    <a class="page-link" href="/emprunts?<?= htmlspecialchars($query, ENT_QUOTES, 'UTF-8') ?>"><?= $page ?></a>
+                </li>
+            <?php endfor; ?>
+        </ul>
+    </nav>
 <?php endif; ?>
 
 <?php require __DIR__ . '/../../partials/footer.php'; ?>

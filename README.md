@@ -29,7 +29,7 @@ Puis configurez le tableau `database` dans `app/config/config.php` ainsi :
 ],
 ```
 
-Initialisez la base de données et ses données de démonstration (la commande applique aussi les migrations de réinitialisation du mot de passe, de vérification d’adresse et d’historique des statuts) :
+Initialisez la base de données et ses données de démonstration (la commande applique aussi les migrations de réinitialisation du mot de passe, de vérification d’adresse, d’historique des statuts et de seuils de stock) :
 
 ```bash
 php app/database/init_db.php
@@ -55,9 +55,13 @@ Pour une base existante, après avoir mis à jour le code, appliquez les migrati
 php app/database/migrations/20261211_03_mot_de_passe_oublie.php
 php app/database/migrations/20261211_04_verification_email.php
 php app/database/migrations/20261211_05_historique_statut_emprunt.php
+php app/database/migrations/20261211_06_seuil_stock_livre.php
 ```
 
 Les nouveaux comptes doivent confirmer leur adresse avant de se connecter. Les liens de vérification expirent après 30 minutes; les renvois sont limités à trois par adresse et par heure. L’envoi est simulé dans `app/log/email-verification.log` (fichier privé et ignoré par Git). Lors d’un changement d’adresse dans le profil, l’adresse actuelle reste active jusqu’à la confirmation de la nouvelle. La migration marque les comptes déjà existants comme vérifiés pour préserver leur accès.
+
+Le tableau de bord signale les livres dont le nombre d’exemplaires disponibles (non engagés dans un emprunt actif) est inférieur ou égal au seuil propre au livre. Le seuil est obligatoire à la création ou modification, sans valeur par défaut; les livres existants doivent être configurés pour participer à l’alerte. Un emprunt est en retard s’il est remis, sans date de retour réelle, et que sa date de retour prévue est passée.
+
 ### Journal des actions sensibles
 
 La table `journal` existante sert de journal d'audit. Pour une base existante, créez les index utilisés par les filtres :

@@ -68,21 +68,50 @@ La restauration réactive uniquement le livre (`supprime = 0`) : ses exemplaires
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Alerte de stock bas, avec un seuil défini | [ ] | … | … |
-| Alerte de commandes en retard | [ ] | … | … |
-| Alertes affichées avec un texte et une icône, pas la couleur seule | [ ] | … | … |
-| Lien de chaque alerte vers la liste filtrée correspondante | [ ] | … | … |
-| Calcul des alertes réalisé côté base de données | [ ] | … | … |
+| Alerte de stock bas, avec un seuil défini | [x] | 11/12/2026 | À confirmer |
+| Alerte de commandes en retard | [x] | 11/12/2026 | À confirmer |
+| Alertes affichées avec un texte et une icône, pas la couleur seule | [x] | 11/12/2026 | À confirmer |
+| Lien de chaque alerte vers la liste filtrée correspondante | [x] | 11/12/2026 | À confirmer |
+| Calcul des alertes réalisé côté base de données | [x] | 11/12/2026 | À confirmer |
 
 **Définitions retenues :**
 
-- Seuil de stock bas (valeur fixe ou propre à chaque produit) : …
-- Critère d'une commande en retard : …
+- Seuil de stock bas (valeur fixe ou propre à chaque produit) : propre à chaque livre; aucun seuil par défaut. Le gestionnaire ou l'administrateur doit le saisir lors de la création ou modification. Alerte lorsque le nombre d'exemplaires en état « disponible », non engagés dans un emprunt actif, est inférieur ou égal au seuil. Les livres déjà en base sans seuil ne sont pas comptés tant qu'un seuil n'a pas été renseigné.
+- Critère d'une commande en retard : emprunt au statut `delivered`, sans date de retour réelle, dont la date de retour prévue est antérieure à la date du jour.
 
 **Requête SQL de l'alerte de stock bas (à coller) :**
 
 ```sql
-…
+SELECT l.id, l.titre, l.seuil_stock,
+       (SELECT COUNT(*)
+          FROM exemplaire e
+          INNER JOIN etat_exemplaire s ON s.id = e.id_etat
+         WHERE e.id_livre = l.id
+           AND s.nom = 'disponible'
+           AND NOT EXISTS (
+               SELECT 1
+                 FROM detail_emprunt d
+                 INNER JOIN emprunt em ON em.id = d.id_emprunt
+                WHERE d.id_exemplaire = e.id
+                  AND em.status IN ('draft', 'validated', 'delivered')
+                  AND em.date_retour_reelle IS NULL
+           )) AS stock_disponible
+  FROM livre l
+ WHERE l.supprime = 0
+   AND l.seuil_stock IS NOT NULL
+   AND (SELECT COUNT(*)
+          FROM exemplaire e
+          INNER JOIN etat_exemplaire s ON s.id = e.id_etat
+         WHERE e.id_livre = l.id
+           AND s.nom = 'disponible'
+           AND NOT EXISTS (
+               SELECT 1
+                 FROM detail_emprunt d
+                 INNER JOIN emprunt em ON em.id = d.id_emprunt
+                WHERE d.id_exemplaire = e.id
+                  AND em.status IN ('draft', 'validated', 'delivered')
+                  AND em.date_retour_reelle IS NULL
+           )) <= l.seuil_stock;
 ```
 
 ---

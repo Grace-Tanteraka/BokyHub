@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\models\EmpruntModel;
+use app\models\LivreModel;
 use app\utils\Flash;
 use app\utils\RoleView;
 use flight\Engine;
@@ -62,6 +63,7 @@ class PageController
         }
 
         $empruntModel = new EmpruntModel($this->app->db());
+        $livreModel = new LivreModel($this->app->db());
         $emprunts = $empruntModel->getForPeriod($dateDebut, $dateFin);
         $indicateurs = $this->calculerIndicateurs($emprunts);
         $graphiqueChiffreAffaires = $indicateurs['revenusParDate'] === []
@@ -81,6 +83,8 @@ class PageController
             'emprunts' => $emprunts,
             'chiffreAffaires' => $indicateurs['chiffreAffaires'],
             'commandesEnAttente' => $indicateurs['commandesEnAttente'],
+            'livresStockBas' => $livreModel->countLowStock(),
+            'empruntsEnRetard' => $empruntModel->countOverdue(),
             'graphiqueChiffreAffaires' => $graphiqueChiffreAffaires,
             'flash' => Flash::consume(),
             'nonce' => $this->app->get('csp_nonce'),
