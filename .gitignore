@@ -10,5 +10,6 @@ composer.lock
 .idea/BokyHub.iml
 /.idea
 app/database/bokyhub.db
+app/log/password-reset.log
 app/database/bokyhub.db
 app/database/bokyhub.db

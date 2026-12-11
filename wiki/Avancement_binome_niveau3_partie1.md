@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (user git) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (user git) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (nom, prénom) | Ju4n-tamby|
+| ETU 1 (numéro étudiant du membre 1) | 4094 |
+| Membre 2 (nom, prénom) | Grace-Tanteraka |
+| ETU 2 (numéro étudiant du membre 2) | 4178 |
+| Contexte choisi (gargote, papeterie, autre) | bibliotheque|
+| Nom du projet | BokyHub |
+| Adresse du dépôt Git | https://github.com/Grace-Tanteraka/BokyHub.git |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -22,11 +22,11 @@
 
 ## Prérequis : niveau 2 validé
 
-- [ ] Produits, commandes et lignes de commande fonctionnent, avec le total recalculé
-- [ ] Tri, recherche et filtres fonctionnent côté serveur
-- [ ] La suppression logique (`deleted_at`) fonctionne
-- [ ] Le tableau de bord, le profil et les retours à l'utilisateur sont en place
-- [ ] Le `README` et les scripts `schema.sql` et `seed.sql` sont à jour
+- [x] Produits, commandes et lignes de commande fonctionnent, avec le total recalculé
+- [x] Tri, recherche et filtres fonctionnent côté serveur
+- [x] La suppression logique (`deleted_at`) fonctionne
+- [x] Le tableau de bord, le profil et les retours à l'utilisateur sont en place
+- [x] Le `README` et les scripts `schema.sql` et `seed.sql` sont à jour
 
 **Points du niveau 2 encore fragiles à corriger avant de continuer :** …
 
@@ -36,7 +36,7 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Mot de passe oublié | À faire | … |
+| 1 | Mot de passe oublié | En cours | 11/12/2026 |
 | 2 | Vérification de l'adresse e-mail | À faire | … |
 | 3 | Journal des actions sensibles | À faire | … |
 | 4 | Historique des changements de statut des commandes | À faire | … |
@@ -49,23 +49,25 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Page de demande de réinitialisation | [ ] | … | … |
-| Jeton aléatoire stocké avec une date d'expiration | [ ] | … | … |
-| Lien de réinitialisation envoyé (envoi réel ou simulé) | [ ] | … | … |
-| Page de saisie du nouveau mot de passe | [ ] | … | … |
-| Jeton à usage unique, invalidé après emploi | [ ] | … | … |
-| Message identique que le compte existe ou non | [ ] | … | … |
-| Limite du nombre de demandes par adresse ou par période | [ ] | … | … |
+| Page de demande de réinitialisation | [x] | 11/12/2026 | ETU 2 |
+| Jeton aléatoire stocké avec une date d'expiration | [x] | 11/12/2026 | ETU 2 |
+| Lien de réinitialisation envoyé (envoi réel ou simulé) | [x] | 11/12/2026 | ETU 2 |
+| Page de saisie du nouveau mot de passe | [x] | 11/12/2026 | ETU 2 |
+| Jeton à usage unique, invalidé après emploi | [x] | 11/12/2026 | ETU 2 |
+| Message identique que le compte existe ou non | [x] | 11/12/2026 | ETU 2 |
+| Limite du nombre de demandes par adresse ou par période | [x] | 11/12/2026 | ETU 2 |
 
 **Choix à justifier :**
 
-- Durée de validité du jeton et raison de ce choix : …
-- Jeton stocké en clair ou haché, avec la raison : …
-- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : …
+- Durée de validité du jeton et raison de ce choix : 30 minutes, pour limiter la période d'utilisation d'un lien intercepté tout en laissant le temps de consulter le fichier d'envoi simulé.
+- Jeton stocké en clair ou haché, avec la raison : haché en SHA-256 avant stockage ; la base ne contient donc pas le jeton directement réutilisable.
+- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : envoi simulé dans `app/log/password-reset.log`, hors du répertoire public et avec des permissions privées.
 
 **Explication en 3 lignes : pourquoi le jeton doit expirer et ne servir qu'une fois :**
 
-…
+- Le jeton prouve que la personne qui demande le changement possède bien le lien de récupération.
+- Son expiration réduit la durée pendant laquelle un lien intercepté pourrait être utilisé.
+- Son usage unique empêche de réutiliser le même lien pour modifier le mot de passe une seconde fois.
 
 ---
 
@@ -155,7 +157,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Mot de passe oublié | Copilot dans VS Code | Implémenter le parcours de demande et de réinitialisation du mot de passe. | `php -l`, tests SQLite du modèle et de la migration, smoke tests HTTP ; fonctionnement confirmé dans le navigateur le 11/12/2026. Revue et explication par les deux membres à compléter. | Jeton haché et valable 30 minutes, envoi simulé en fichier privé, limite de trois demandes par adresse et par heure. |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

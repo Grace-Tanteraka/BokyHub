@@ -17,6 +17,7 @@ class UtilisateurModel
     private const LANGUE_PAR_DEFAUT = 'fr';
     private const MAX_ECHECS         = 5;   // échecs consécutifs avant blocage
     private const DUREE_BLOCAGE_MIN  = 15;  // durée du blocage temporaire
+    private const MAX_DEMANDES_REINITIALISATION = 3;
 
     private PDO $db;
 
@@ -63,6 +64,79 @@ class UtilisateurModel
 
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         return $row !== false ? $row : null;
+    }
+
+    public function enregistrerDemandeReinitialisation(string $emailHash): bool
+    {
+        $this->db->exec("DELETE FROM password_reset_requests WHERE requested_at <= datetime('now', '-1 hour')");
+
+        $stmt = $this->db->prepare(
+            "INSERT INTO password_reset_requests (email_hash, requested_at)
+             SELECT :email_hash, CURRENT_TIMESTAMP
+             WHERE (
+                 SELECT COUNT(*)
+                 FROM password_reset_requests
+                 WHERE email_hash = :count_hash
+                   AND requested_at > datetime('now', '-1 hour')
+             ) < :maximum"
+        );
+        $stmt->bindValue(':email_hash', $emailHash, PDO::PARAM_STR);
+        $stmt->bindValue(':count_hash', $emailHash, PDO::PARAM_STR);
+        $stmt->bindValue(':maximum', self::MAX_DEMANDES_REINITIALISATION, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->rowCount() === 1;
+    }
+
+    public function enregistrerJetonReinitialisation(int $id, string $tokenHash, string $expiration): void
+    {
+        $stmt = $this->db->prepare(
+            'UPDATE utilisateur
+             SET token_reset = :token, token_expire = :expiration
+             WHERE id = :id'
+        );
+        $stmt->bindValue(':token', $tokenHash, PDO::PARAM_STR);
+        $stmt->bindValue(':expiration', $expiration, PDO::PARAM_STR);
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        $stmt->execute();
+
+        if ($stmt->rowCount() !== 1) {
+            throw new RuntimeException('Le compte ciblé par la demande de réinitialisation est introuvable.');
+        }
+    }
+
+    public function trouverIdParJetonReinitialisation(string $tokenHash): ?int
+    {
+        $stmt = $this->db->prepare(
+            'SELECT id
+             FROM utilisateur
+             WHERE token_reset = :token AND token_expire > CURRENT_TIMESTAMP
+             LIMIT 1'
+        );
+        $stmt->bindValue(':token', $tokenHash, PDO::PARAM_STR);
+        $stmt->execute();
+
+        $id = $stmt->fetchColumn();
+        return $id !== false ? (int) $id : null;
+    }
+
+    public function reinitialiserMotDePasseAvecJeton(string $tokenHash, string $nouveauMotDePasse): bool
+    {
+        $hachage = password_hash($nouveauMotDePasse, PASSWORD_DEFAULT);
+        if (!is_string($hachage)) {
+            throw new RuntimeException('Le nouveau mot de passe n’a pas pu être haché.');
+        }
+
+        $stmt = $this->db->prepare(
+            'UPDATE utilisateur
+             SET mot_de_passe = :mot_de_passe, token_reset = NULL, token_expire = NULL
+             WHERE token_reset = :token AND token_expire > CURRENT_TIMESTAMP'
+        );
+        $stmt->bindValue(':mot_de_passe', $hachage, PDO::PARAM_STR);
+        $stmt->bindValue(':token', $tokenHash, PDO::PARAM_STR);
+        $stmt->execute();
+
+        return $stmt->rowCount() === 1;
     }
 
     /**

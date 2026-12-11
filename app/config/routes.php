@@ -43,6 +43,10 @@ $router->group('', function (Router $router) use ($app, $commun) {
     $router->post('/inscription', [AuthController::class, 'inscrire']);
     $router->get('/connexion',    [AuthController::class, 'afficherConnexion']);
     $router->post('/connexion',   [AuthController::class, 'connecter']);
+    $router->get('/mot-de-passe-oublie', [AuthController::class, 'afficherDemandeReinitialisation']);
+    $router->post('/mot-de-passe-oublie', [AuthController::class, 'demanderReinitialisation']);
+    $router->get('/mot-de-passe/reinitialiser', [AuthController::class, 'afficherReinitialisation']);
+    $router->post('/mot-de-passe/reinitialiser', [AuthController::class, 'reinitialiserMotDePasse']);
 
     // Catalogue public : consultation uniquement
     $router->get('/livres',     [LivreController::class, 'listLivres']);
