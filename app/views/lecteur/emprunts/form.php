@@ -17,8 +17,18 @@ require __DIR__ . '/../../partials/header.php';
     <?php endif; ?>
 
     <p><?= I18n::t('La demande sera transmise au bibliothécaire ou à l’administrateur pour validation.') ?></p>
-    <form method="post" action="<?= htmlspecialchars((string) $actionUrl, ENT_QUOTES, 'UTF-8') ?>">
+    <form method="post"
+          action="<?= htmlspecialchars((string) $actionUrl, ENT_QUOTES, 'UTF-8') ?>"
+          data-network-resilient
+          data-network-offline-message="<?= htmlspecialchars(I18n::t('Vous êtes hors ligne. Votre formulaire est conservé. Reconnectez-vous pour réessayer.'), ENT_QUOTES, 'UTF-8') ?>"
+          data-network-failure-message="<?= htmlspecialchars(I18n::t('L’envoi a échoué à cause du réseau. Vos données sont conservées; vous pouvez réessayer.'), ENT_QUOTES, 'UTF-8') ?>"
+          data-network-online-message="<?= htmlspecialchars(I18n::t('Connexion rétablie. Vos données sont conservées; vous pouvez réessayer.'), ENT_QUOTES, 'UTF-8') ?>"
+          data-network-duplicate-message="<?= htmlspecialchars(I18n::t('Ce formulaire a déjà été envoyé ou a expiré. Rechargez la page pour vérifier le résultat avant de recommencer.'), ENT_QUOTES, 'UTF-8') ?>"
+          data-network-server-error-message="<?= htmlspecialchars(I18n::t('Le serveur a répondu avec une erreur. Rechargez la page pour vérifier le résultat avant de recommencer.'), ENT_QUOTES, 'UTF-8') ?>"
+          data-network-validation-message="<?= htmlspecialchars(I18n::t('Veuillez corriger les champs indiqués avant de réessayer.'), ENT_QUOTES, 'UTF-8') ?>"
+          data-network-loading-message="<?= htmlspecialchars(I18n::t('Traitement...'), ENT_QUOTES, 'UTF-8') ?>">
         <input type="hidden" name="submission_token" value="<?= htmlspecialchars(\app\utils\Csrf::submissionToken(), ENT_QUOTES, 'UTF-8') ?>">
+        <p class="alert alert-warning" role="status" aria-live="polite" data-network-message hidden></p>
         <?php require __DIR__ . '/../../partials/emprunt-exemplaires-picker.php'; ?>
         <div>
             <label for="date_emprunt"><?= I18n::t('Date de la demande :') ?></label>
@@ -30,6 +40,7 @@ require __DIR__ . '/../../partials/header.php';
         </div>
         <div class="d-flex gap-2">
             <button type="submit" class="btn btn-bh-primary"><?= I18n::t('Envoyer la demande') ?></button>
+            <button type="button" class="btn btn-outline-primary" data-network-retry hidden disabled><?= I18n::t('Réessayer') ?></button>
             <a href="/emprunts"><?= I18n::t('Annuler') ?></a>
         </div>
     </form>

@@ -9,6 +9,7 @@ use app\models\ExemplaireModel;
 use app\models\RoleModel;
 use app\models\UtilisateurModel;
 use app\models\JournalModel;
+use app\utils\Csrf;
 
 class EmpruntController
 {
@@ -87,6 +88,7 @@ class EmpruntController
 
     public function storeEmprunt(): void
     {
+        $expectsJson = str_contains(strtolower((string) ($_SERVER['HTTP_ACCEPT'] ?? '')), 'application/json');
         $rawData = $this->app->request()->data->getData();
         $input = is_array($rawData) ? $rawData : [];
         $idLecteur = $this->idUtilisateurLecteur();
@@ -96,6 +98,14 @@ class EmpruntController
         [$data, $errors] = $this->empruntModel->validateInput($input);
 
         if (!empty($errors)) {
+            if ($expectsJson) {
+                $this->app->json([
+                    'errors' => array_values($errors),
+                    'submissionToken' => Csrf::submissionToken(),
+                ], 422);
+                return;
+            }
+
             $this->app->response()->status(422);
             $this->app->render(RoleView::path('emprunts/form'), [
                 'mode' => 'create',
@@ -123,7 +133,13 @@ class EmpruntController
             (int) ($_SESSION['user']['id'] ?? 0)
         );
 
-        $this->app->redirect('/emprunts/' . $newId . '?success=Demande+d%E2%80%99emprunt+enregistr%C3%A9e+en+attente+de+validation.');
+        $redirectUrl = '/emprunts/' . $newId . '?success=Demande+d%E2%80%99emprunt+enregistr%C3%A9e+en+attente+de+validation.';
+        if ($expectsJson) {
+            $this->app->json(['redirectUrl' => $redirectUrl], 201);
+            return;
+        }
+
+        $this->app->redirect($redirectUrl);
     }
 
     public function editEmprunt($id = null): void

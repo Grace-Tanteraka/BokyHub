@@ -502,7 +502,8 @@ a {
 }
 
 .bh-exemplaire-option[hidden],
-.bh-exemplaires-empty[hidden] {
+.bh-exemplaires-empty[hidden],
+[data-network-retry][hidden] {
   display: none !important;
 }
 
