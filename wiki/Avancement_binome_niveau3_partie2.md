@@ -171,21 +171,21 @@ Tests manuels dans le navigateur sur une copie isolée de la base SQLite : aprè
 
 ## Étape 6 : Jalon final du niveau 3 et démonstration
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Note de recherche complète, sources incluses
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` à jour (installation, lancement, comptes de démonstration)
+- [x] `schema.sql` et `seed.sql` à jour
+- [x] Note de recherche complète, sources incluses
 
 **Scénario de démonstration du niveau 3 réalisé sans erreur :**
 
-- [ ] Demander la réinitialisation d'un mot de passe et suivre le lien reçu
-- [ ] Vérifier une adresse e-mail à l'inscription
-- [ ] Changer le statut d'une commande et consulter son historique
-- [ ] Supprimer un élément, le retrouver dans la corbeille, puis le restaurer
-- [ ] Montrer une alerte de stock bas et suivre son lien vers la liste filtrée
-- [ ] Changer la langue et vérifier qu'elle est conservée après reconnexion
-- [ ] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
-- [ ] Simuler une perte de connexion pendant un envoi de formulaire
+- [x] Demander la réinitialisation d'un mot de passe et suivre le lien reçu
+- [x] Vérifier une adresse e-mail à l'inscription
+- [x] Changer le statut d'une commande et consulter son historique
+- [x] Supprimer un élément, le retrouver dans la corbeille, puis le restaurer
+- [x] Montrer une alerte de stock bas et suivre son lien vers la liste filtrée
+- [x] Changer la langue et vérifier qu'elle est conservée après reconnexion
+- [x] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
+- [x] Simuler une perte de connexion pendant un envoi de formulaire
 
 **Adresse du dernier commit : …**
 
@@ -203,11 +203,11 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+La première version du formulaire ajoutait l'attribut `hidden` au bouton « Réessayer », mais ne tenait pas compte du style `.btn` qui le laissait visible. Nous l'avons repéré en ouvrant la page dans le navigateur avant toute panne réseau, puis en inspectant la règle CSS. Nous avons ajouté une règle spécifique pour l'état `[hidden]` et changé la version de la feuille CSS pour forcer son rechargement.
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
-…
+Nous avons compris qu'une coupure réseau ne prouve pas que le serveur n'a pas traité la demande : seule la réponse peut s'être perdue. Le jeton de soumission à usage unique est consommé lors du premier envoi; un nouvel envoi avec le même jeton est refusé avec HTTP 409, ce qui évite de créer un doublon. L'interface demande alors de recharger la page et de vérifier le résultat.
 
 ---
 
@@ -217,7 +217,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 11/12/2026 | 2h | Etape 1-6 | - | - |
 
 ---
 
@@ -225,19 +225,19 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | Étape 1 : corbeille et restauration; étape 2 : alertes de stock et d'emprunts en retard; étape 3 : préférences de langue et de notifications. Les commits `7d626d6` et `e353e8c` confirment notamment les étapes 2 et 3. |
+| Membre 2 (ETU 2) | Étape 4 : gestion de la perte de connexion et prévention des doublons; étape 5 : contrôle qualité, vérification des accès et documentation des limites. Les commits `49e4454` et `279b0ed` portent notamment ces étapes. |
 
 ---
 
 ## Bilan final du projet
 
-**Points réussis :** …
+**Points réussis :** BokyHub couvre la gestion du catalogue, des exemplaires et des emprunts avec des accès séparés selon les rôles. Les ajouts des deux parties comprennent la récupération et la vérification d'adresse, le journal d'audit, l'historique des statuts, la corbeille, les alertes, les préférences et la reprise d'une demande après une coupure réseau. Les contrôles finaux documentés ont aussi vérifié la recréation de la base et les principaux droits d'accès.
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** faire évoluer le schéma SQLite sans perdre les données existantes, tester les migrations sur une copie isolée et vérifier les parcours avec plusieurs rôles. Les liens de récupération et de vérification étant simulés dans des journaux, il a aussi fallu retrouver ces liens pour tester les parcours. La perte de réponse après traitement serveur demandait un test particulier pour s'assurer qu'un nouvel essai ne crée pas de doublon.
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** une route associe une URL et une méthode HTTP à un contrôleur; les données d'un formulaire doivent être validées côté serveur avant d'être utilisées. Les requêtes préparées et les transactions protègent les opérations SQLite, tandis que les clés étrangères maintiennent les relations entre les tables. Les sessions et middlewares contrôlent les accès; les jetons à usage unique et les codes HTTP permettent de gérer les soumissions et les reprises de façon sûre.
 
-**Évolution de la façon de travailler avec l'IA entre le niveau 1 et le niveau 3 :** …
+**Évolution de la façon de travailler avec l'IA entre le niveau 1 et le niveau 3 :** notre utilisation est devenue plus méthodique. Nous formulons des demandes plus ciblées, puis nous relisons les changements, les comparons au fonctionnement existant et vérifions le résultat avec des contrôles PHP, des essais navigateur et des copies de base isolées. L'IA aide à explorer et à corriger, mais nous gardons la responsabilité de comprendre et de valider le code.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** confirmer si les journaux privés suffisent pour démontrer les envois simulés ou si un vrai service de courriel est attendu; préciser les preuves de validation demandées pour les tests sur téléphone et ordinateur; discuter des comptes de démonstration à mots de passe fixes et des fonctions encore simulées ou incomplètes, notamment les notifications et l'API de mise à jour utilisateur.
