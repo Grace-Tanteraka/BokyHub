@@ -26,7 +26,7 @@
 - [x] Vérification de l'adresse e-mail fonctionnelle
 - [x] Journal des actions sensibles consultable par l'administrateur
 - [x] Historique des changements de statut visible dans le détail d'une commande
-- [ ] Les tests de sécurité de la partie 1 sont réussis
+- [x] Les tests de sécurité de la partie 1 sont réussis
 
 **Points de la partie 1 encore fragiles à corriger avant de continuer :** Verification eamil et mot de passe (encore dans logs au lieu de mail)
 ---
@@ -37,8 +37,8 @@
 |---|---|---|---|
 | 1 | Corbeille et restauration | Terminé | 11/12/2026|
 | 2 | Alertes du tableau de bord | Terminé | 11/12/2026 |
-| 3 | Préférences de l'utilisateur | En cours | … |
-| 4 | Gestion de la perte de connexion | À faire | … |
+| 3 | Préférences de l'utilisateur | Terminé | 11/12/2026 |
+| 4 | Gestion de la perte de connexion | En cours | 11/12/2026 |
 | 5 | Contrôle qualité final | À faire | … |
 | 6 | Jalon final du niveau 3 et démonstration | À faire | … |
 
@@ -136,19 +136,21 @@ Les libellés de l’interface sont centralisés dans `app/lang/en.php` et appel
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Message clair lorsqu'une requête échoue faute de réseau | [ ] | … | … |
-| Saisie du formulaire conservée après l'échec | [ ] | … | … |
-| Bouton pour réessayer | [ ] | … | … |
-| Détection de l'état en ligne ou hors ligne | [ ] | … | … |
-| Aucun doublon créé lorsque l'utilisateur réessaie | [ ] | … | … |
+| Message clair lorsqu'une requête échoue faute de réseau | [x] | 11/12/2026 | ETU 2 |
+| Saisie du formulaire conservée après l'échec | [x] | 11/12/2026 | ETU 2 |
+| Bouton pour réessayer | [x] | 11/12/2026 | ETU 2 |
+| Détection de l'état en ligne ou hors ligne | [x] | 11/12/2026 | ETU 2 |
+| Aucun doublon créé lorsque l'utilisateur réessaie | [x] | 11/12/2026 | ETU 2 |
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
 
-…
+Tests manuels dans le navigateur sur une copie isolée de la base SQLite : après avoir sélectionné un exemplaire et saisi une date de retour, le navigateur a été placé hors ligne. Le message d'erreur est apparu, les champs et la sélection ont été conservés et le bouton de reprise est resté désactivé jusqu'à la reconnexion. Après reconnexion, la reprise a abouti à une seule demande. Un second essai a simulé la perte de la réponse après traitement serveur : le renvoi du même formulaire a reçu HTTP 409 et la base ne contenait qu'un seul emprunt pour l'exemplaire testé.
 
 **Explication en 3 lignes : pourquoi un nouvel essai peut créer un doublon et comment l'éviter :**
 
-…
+1. Si le serveur enregistre l'emprunt mais que la réponse se perd, le navigateur ne sait pas si l'opération a réussi; un renvoi aveugle pourrait le dupliquer.
+2. Le formulaire utilise un jeton de soumission à usage unique, consommé par le middleware avant le contrôleur.
+3. Le renvoi du même jeton reçoit HTTP 409; l'interface demande de recharger et vérifier le résultat, sans créer un second emprunt.
 
 ---
 
