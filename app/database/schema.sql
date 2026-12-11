@@ -33,12 +33,23 @@ CREATE TABLE utilisateur
     bloque_jusqua    TEXT,                           -- blocage temporaire (AAAA-MM-JJ HH:MM:SS)
     token_reset      VARCHAR(255),                   -- hachage SHA-256 du jeton de réinitialisation
     token_expire     TEXT,                           -- expiration du jeton
+    email_verified_at TEXT,                          -- NULL tant que l'adresse courante n'est pas vérifiée
+    pending_email   VARCHAR(255),                    -- nouvelle adresse, conservée en attente de confirmation
+    email_verification_token VARCHAR(64),             -- hachage SHA-256 du jeton
+    email_verification_expires TEXT,
+    email_verification_sent_at TEXT,
     date_creation    TEXT NOT NULL DEFAULT CURRENT_DATE,
     FOREIGN KEY (id_role)   REFERENCES role (id)   ON DELETE RESTRICT,
     FOREIGN KEY (id_langue) REFERENCES langue (id) ON DELETE RESTRICT
 );
 
 CREATE TABLE password_reset_requests
+(
+    email_hash  VARCHAR(64) NOT NULL,
+    requested_at TEXT NOT NULL
+);
+
+CREATE TABLE email_verification_requests
 (
     email_hash  VARCHAR(64) NOT NULL,
     requested_at TEXT NOT NULL
@@ -115,4 +126,7 @@ CREATE INDEX idx_emprunt_retour      ON emprunt (date_retour_prevue);
 CREATE INDEX idx_detail_emprunt_emprunt    ON detail_emprunt (id_emprunt);
 CREATE INDEX idx_detail_emprunt_exemplaire ON detail_emprunt (id_exemplaire);
 CREATE INDEX idx_utilisateur_token_reset ON utilisateur (token_reset);
+CREATE INDEX idx_utilisateur_email_verification_token ON utilisateur (email_verification_token);
+CREATE UNIQUE INDEX idx_utilisateur_pending_email ON utilisateur (pending_email) WHERE pending_email IS NOT NULL;
 CREATE INDEX idx_password_reset_requests_email_date ON password_reset_requests (email_hash, requested_at);
+CREATE INDEX idx_email_verification_requests_email_date ON email_verification_requests (email_hash, requested_at);

@@ -23,6 +23,8 @@ INSERT INTO utilisateur (id, nom, email, mot_de_passe, id_role, id_langue, notif
 (4, 'Andry',         'andry@bokyhub.mg',  '$2y$10$IUiL55LtgOWh/YxTOE1euut70ltxT7S.IG9HT8KtMCTN5RSF.2e/C', 1, 2, 0, 1),
 (5, 'Fanja',         'fanja@bokyhub.mg',  '$2y$10$IUiL55LtgOWh/YxTOE1euut70ltxT7S.IG9HT8KtMCTN5RSF.2e/C', 1, 1, 1, 0);
 
+UPDATE utilisateur SET email_verified_at = CURRENT_TIMESTAMP;
+
 INSERT INTO categorie (id, nom) VALUES
 (1, 'Roman'),
 (2, 'Science-fiction'),
