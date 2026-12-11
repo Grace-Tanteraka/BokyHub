@@ -36,8 +36,8 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Corbeille et restauration | Terminé | 11/12/2026|
-| 2 | Alertes du tableau de bord | À faire | … |
-| 3 | Préférences de l'utilisateur | À faire | … |
+| 2 | Alertes du tableau de bord | Terminé | 11/12/2026 |
+| 3 | Préférences de l'utilisateur | En cours | … |
 | 4 | Gestion de la perte de connexion | À faire | … |
 | 5 | Contrôle qualité final | À faire | … |
 | 6 | Jalon final du niveau 3 et démonstration | À faire | … |
@@ -120,15 +120,15 @@ SELECT l.id, l.titre, l.seuil_stock,
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [ ] | … | … |
-| Choix de la langue (au moins deux langues pour les libellés principaux) | [ ] | … | … |
-| Activation et désactivation des notifications | [ ] | … | … |
-| Préférences enregistrées côté serveur | [ ] | … | … |
-| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [ ] | … | … |
+| Stockage des préférences dans le schéma (`utilisateur.id_langue` et `notifications` existants réutilisés) | [x] | 11/12/2026 | À confirmer |
+| Choix de la langue (au moins deux langues pour les libellés principaux) | [x] | 11/12/2026 | À confirmer |
+| Activation et désactivation des notifications | [x] | 11/12/2026 | À confirmer |
+| Préférences enregistrées côté serveur | [x] | 11/12/2026 | À confirmer |
+| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [x] | 11/12/2026 | À confirmer |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
-…
+Les libellés de l’interface sont centralisés dans `app/lang/en.php` et appelés avec `app\utils\I18n::t()`. Le français est la langue source et reste le repli par défaut; l’anglais est sélectionnable pour la navigation, le profil, le catalogue, les emprunts et le tableau de bord. Les préférences sont conservées dans les champs `utilisateur.id_langue` et `utilisateur.notifications` déjà présents au schéma, sans table ni migration supplémentaire. Le réglage des notifications est persisté comme préférence, mais aucun canal d’envoi n’est configuré.
 
 ---
 
@@ -194,6 +194,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
 | Etape 2 | Copilot | Conception des livres dans la base pour ajouter stock et seuil | Vérification de la requête SQL générée | Ajustement de la requête pour correspondre à la structure de la base |
+| Etape 3 | Copilot | Traduction des libellés de l'interface en anglais | Vérification de la traduction et adaptation au contexte | Correction de certaines traductions pour correspondre au vocabulaire du projet |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
