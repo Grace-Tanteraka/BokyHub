@@ -25,20 +25,6 @@ $filtresActifs = $q !== '' || $categorieSelectionnee !== '' || $triSelectionne !
         </div>
 
         <div class="bh-champ-filtre">
-            <label for="filtre-tri">Trier par</label>
-            <select id="filtre-tri" name="tri" class="form-select">
-                <option value="id_desc" <?= $triSelectionne === 'id_desc' ? 'selected' : '' ?>>Plus récents</option>
-                <option value="titre_asc" <?= $triSelectionne === 'titre_asc' ? 'selected' : '' ?>>Titre (A → Z)</option>
-                <option value="titre_desc" <?= $triSelectionne === 'titre_desc' ? 'selected' : '' ?>>Titre (Z → A)</option>
-                <option value="auteur_asc" <?= $triSelectionne === 'auteur_asc' ? 'selected' : '' ?>>Auteur (A → Z)</option>
-                <option value="annee_desc" <?= $triSelectionne === 'annee_desc' ? 'selected' : '' ?>>Année (récent)</option>
-                <option value="annee_asc" <?= $triSelectionne === 'annee_asc' ? 'selected' : '' ?>>Année (ancien)</option>
-                <option value="prix_asc" <?= $triSelectionne === 'prix_asc' ? 'selected' : '' ?>>Prix (croissant)</option>
-                <option value="prix_desc" <?= $triSelectionne === 'prix_desc' ? 'selected' : '' ?>>Prix (décroissant)</option>
-            </select>
-        </div>
-
-        <div class="bh-champ-filtre">
             <label for="filtre-prix-min">Prix minimum (MGA)</label>
             <input type="number" id="filtre-prix-min" name="prix_min" class="form-control"
                    min="0" max="99999999.99" step="0.01" value="<?= htmlspecialchars($prixMin, ENT_QUOTES, 'UTF-8') ?>">
@@ -50,6 +36,10 @@ $filtresActifs = $q !== '' || $categorieSelectionnee !== '' || $triSelectionne !
                    min="0" max="99999999.99" step="0.01" value="<?= htmlspecialchars($prixMax, ENT_QUOTES, 'UTF-8') ?>">
         </div>
     </div>
+
+    <?php if ($triSelectionne !== 'id_desc'): ?>
+        <input type="hidden" name="tri" value="<?= htmlspecialchars($triSelectionne, ENT_QUOTES, 'UTF-8') ?>">
+    <?php endif; ?>
 
     <div class="bh-filtres-actions">
         <button type="submit" class="btn btn-bh-primary">

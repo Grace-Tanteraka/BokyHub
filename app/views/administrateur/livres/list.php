@@ -72,11 +72,7 @@ require __DIR__ . '/../../partials/header.php';
             <table class="table table-hover align-middle mb-0 bh-table">
                 <thead>
                     <tr>
-                        <th>Titre</th>
-                        <th>Auteur</th>
-                        <th>Année</th>
-                        <th>Catégorie</th>
-                        <th>Prix (MGA)</th>
+                        <?php require __DIR__ . '/../../partials/livres-tri-entete.php'; ?>
                         <th class="text-end">Actions</th>
                     </tr>
                 </thead>
@@ -110,26 +106,26 @@ require __DIR__ . '/../../partials/header.php';
                                 <?= $prix !== '-' ? htmlspecialchars($prix, ENT_QUOTES, 'UTF-8') : '<span class="text-muted">-</span>' ?>
                             </td>
                             <td class="text-end text-nowrap">
-                                <a href="/livres/<?= $livreId ?><?= htmlspecialchars($queryRetour, ENT_QUOTES, 'UTF-8') ?>" class="btn btn-sm btn-outline-secondary" title="Détail">
-                                    <i class="fa-solid fa-eye" aria-hidden="true"></i>
-                                </a>
-                                <?php if ($peutModifier): ?>
-                                    <a href="/livres/<?= $livreId ?>/modifier<?= htmlspecialchars($queryRetour, ENT_QUOTES, 'UTF-8') ?>" class="btn btn-sm btn-outline-primary" title="Modifier">
-                                        <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                                <div class="bh-actions">
+                                    <a href="/livres/<?= $livreId ?><?= htmlspecialchars($queryRetour, ENT_QUOTES, 'UTF-8') ?>" class="btn btn-sm btn-outline-secondary" title="Détail">
+                                        <i class="fa-solid fa-eye" aria-hidden="true"></i>
                                     </a>
-                                    <form method="post"
-                                          action="/livres/<?= $livreId ?>/supprimer<?= htmlspecialchars($queryRetour, ENT_QUOTES, 'UTF-8') ?>"
-                                          class="d-inline form-delete-livre"
-                                          data-titre="<?= htmlspecialchars($titre, ENT_QUOTES, 'UTF-8') ?>"
-                                          onsubmit="return confirm('Voulez-vous vraiment supprimer le livre « <?= htmlspecialchars(addslashes($titre), ENT_QUOTES, 'UTF-8') ?> » ?');">
-                                        <?php if (class_exists(Csrf::class)): ?>
-                                            <input type="hidden" name="csrf" value="<?= htmlspecialchars(Csrf::token(), ENT_QUOTES, 'UTF-8') ?>">
-                                        <?php endif; ?>
-                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">
-                                            <i class="fa-solid fa-trash" aria-hidden="true"></i>
-                                        </button>
-                                    </form>
-                                <?php endif; ?>
+                                    <?php if ($peutModifier): ?>
+                                        <a href="/livres/<?= $livreId ?>/modifier<?= htmlspecialchars($queryRetour, ENT_QUOTES, 'UTF-8') ?>" class="btn btn-sm btn-outline-primary" title="Modifier">
+                                            <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                                        </a>
+                                        <form method="post"
+                                              action="/livres/<?= $livreId ?>/supprimer<?= htmlspecialchars($queryRetour, ENT_QUOTES, 'UTF-8') ?>"
+                                              class="form-delete-livre"
+                                              data-titre="<?= htmlspecialchars($titre, ENT_QUOTES, 'UTF-8') ?>"
+                                              onsubmit="return confirm('Voulez-vous vraiment supprimer le livre « <?= htmlspecialchars(addslashes($titre), ENT_QUOTES, 'UTF-8') ?> » ?');">
+                                            <input type="hidden" name="submission_token" value="<?= htmlspecialchars(Csrf::submissionToken(), ENT_QUOTES, 'UTF-8') ?>">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">
+                                                <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                    <?php endif; ?>
+                                </div>
                             </td>
                         </tr>
                     <?php endforeach; ?>

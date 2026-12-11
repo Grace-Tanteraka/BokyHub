@@ -80,8 +80,11 @@ class LivreController
             'titre_asc' => ['titre', 'asc'],
             'titre_desc' => ['titre', 'desc'],
             'auteur_asc' => ['auteur', 'asc'],
+            'auteur_desc' => ['auteur', 'desc'],
             'annee_desc' => ['annee', 'desc'],
             'annee_asc' => ['annee', 'asc'],
+            'categorie_asc' => ['categorie', 'asc'],
+            'categorie_desc' => ['categorie', 'desc'],
             'prix_asc' => ['prix', 'asc'],
             'prix_desc' => ['prix', 'desc'],
         ];

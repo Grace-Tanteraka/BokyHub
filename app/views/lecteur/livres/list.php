@@ -60,11 +60,7 @@ require __DIR__ . '/../../partials/header.php';
             <table class="table table-hover align-middle mb-0 bh-table">
                 <thead>
                     <tr>
-                        <th>Titre</th>
-                        <th>Auteur</th>
-                        <th>Année</th>
-                        <th>Catégorie</th>
-                        <th>Prix (MGA)</th>
+                        <?php require __DIR__ . '/../../partials/livres-tri-entete.php'; ?>
                         <th class="text-end">Détail</th>
                     </tr>
                 </thead>

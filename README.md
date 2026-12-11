@@ -72,3 +72,5 @@ composer start
 ```
 
 Ouvrez ensuite [http://localhost:8000](http://localhost:8000) dans votre navigateur. Arrêtez le serveur avec `Ctrl+C`.
+
+Les comptes de test sont déjà présentes dans la page de connexion.

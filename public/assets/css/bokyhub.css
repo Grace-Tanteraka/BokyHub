@@ -1581,7 +1581,7 @@ a:hover {
 }
 
 .bh-filtres .bh-filtres-grille-livres {
-    grid-template-columns: minmax(200px, 1.5fr) repeat(4, minmax(120px, 1fr));
+    grid-template-columns: minmax(200px, 1.5fr) repeat(3, minmax(120px, 1fr));
 }
 
 .bh-champ-filtre label {
@@ -1784,6 +1784,19 @@ a:hover {
 }
 
 /* Boutons d'action du tableau */
+.bh-table .bh-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    gap: 0.3rem;
+}
+
+.bh-table .bh-actions form {
+    display: inline-flex;
+    margin: 0;
+}
+
 .bh-table .btn-sm svg {
     width: 15px;
     height: 15px;
