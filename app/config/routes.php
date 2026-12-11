@@ -47,6 +47,9 @@ $router->group('', function (Router $router) use ($app, $commun) {
     $router->post('/mot-de-passe-oublie', [AuthController::class, 'demanderReinitialisation']);
     $router->get('/mot-de-passe/reinitialiser', [AuthController::class, 'afficherReinitialisation']);
     $router->post('/mot-de-passe/reinitialiser', [AuthController::class, 'reinitialiserMotDePasse']);
+    $router->get('/email/verifier', [AuthController::class, 'afficherVerificationEmail']);
+    $router->post('/email/verifier', [AuthController::class, 'confirmerVerificationEmail']);
+    $router->post('/email/renvoyer', [AuthController::class, 'renvoyerVerificationEmail']);
 
     // Catalogue public : consultation uniquement
     $router->get('/livres',     [LivreController::class, 'listLivres']);
@@ -54,6 +57,9 @@ $router->group('', function (Router $router) use ($app, $commun) {
     // ───────── 2. Routes pour tout utilisateur connecté ─────────
     $router->group('', function (Router $router) {
         $router->post('/deconnexion', [AuthController::class, 'deconnecter']);
+    }, [new AuthMiddleware($app, true)]);
+
+    $router->group('', function (Router $router) {
         $router->get('/profil', [ProfilController::class, 'afficher']);
         $router->get('/profil/modifier', [ProfilController::class, 'modifier']);
         $router->post('/profil/modifier', [ProfilController::class, 'enregistrer']);
