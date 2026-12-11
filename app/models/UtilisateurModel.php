@@ -18,6 +18,7 @@ class UtilisateurModel
     private const MAX_ECHECS         = 5;   // échecs consécutifs avant blocage
     private const DUREE_BLOCAGE_MIN  = 15;  // durée du blocage temporaire
     private const MAX_DEMANDES_REINITIALISATION = 3;
+    private const MAX_DEMANDES_VERIFICATION = 3;
 
     private PDO $db;
 
@@ -28,8 +29,14 @@ class UtilisateurModel
 
     public function emailExiste(string $email): bool
     {
-        $stmt = $this->db->prepare('SELECT 1 FROM utilisateur WHERE email = :email LIMIT 1');
+        $stmt = $this->db->prepare(
+            'SELECT 1
+             FROM utilisateur
+             WHERE email = :email OR pending_email = :pending_email
+             LIMIT 1'
+        );
         $stmt->bindValue(':email', $email, PDO::PARAM_STR);
+        $stmt->bindValue(':pending_email', $email, PDO::PARAM_STR);
         $stmt->execute();
 
         return (bool) $stmt->fetchColumn();
@@ -49,6 +56,122 @@ class UtilisateurModel
         $stmt->execute();
 
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row !== false ? $row : null;
+    }
+
+    public function emailEstVerifie(int $id): bool
+    {
+        $stmt = $this->db->prepare('SELECT email_verified_at FROM utilisateur WHERE id = :id');
+        $stmt->execute([':id' => $id]);
+        $verifiedAt = $stmt->fetchColumn();
+
+        return $verifiedAt !== false && $verifiedAt !== null;
+    }
+
+    public function enregistrerJetonVerification(int $id, string $tokenHash, string $expiration): bool
+    {
+        $stmt = $this->db->prepare(
+            'UPDATE utilisateur
+             SET email_verification_token = :token,
+                 email_verification_expires = :expiration,
+                 email_verification_sent_at = CURRENT_TIMESTAMP
+             WHERE id = :id
+               AND (email_verified_at IS NULL OR pending_email IS NOT NULL)'
+        );
+        $stmt->execute([
+            ':token' => $tokenHash,
+            ':expiration' => $expiration,
+            ':id' => $id,
+        ]);
+
+        return $stmt->rowCount() === 1;
+    }
+
+    public function enregistrerDemandeVerification(string $emailHash): bool
+    {
+        $this->db->exec(
+            "DELETE FROM email_verification_requests
+             WHERE requested_at <= datetime('now', '-1 hour')"
+        );
+        $stmt = $this->db->prepare(
+            "INSERT INTO email_verification_requests (email_hash, requested_at)
+             SELECT :email_hash, CURRENT_TIMESTAMP
+             WHERE (
+                 SELECT COUNT(*)
+                 FROM email_verification_requests
+                 WHERE email_hash = :count_hash
+                   AND requested_at > datetime('now', '-1 hour')
+             ) < :maximum"
+        );
+        $stmt->bindValue(':email_hash', $emailHash, PDO::PARAM_STR);
+        $stmt->bindValue(':count_hash', $emailHash, PDO::PARAM_STR);
+        $stmt->bindValue(':maximum', self::MAX_DEMANDES_VERIFICATION, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->rowCount() === 1;
+    }
+
+    public function trouverPourVerification(string $email): ?array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT id, email, pending_email
+             FROM utilisateur
+             WHERE (email = :email AND email_verified_at IS NULL)
+                OR pending_email = :pending_email
+             LIMIT 1'
+        );
+        $stmt->execute([':email' => $email, ':pending_email' => $email]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $row !== false ? $row : null;
+    }
+
+    public function trouverIdParJetonVerification(string $tokenHash): ?int
+    {
+        $stmt = $this->db->prepare(
+            'SELECT id
+             FROM utilisateur
+             WHERE email_verification_token = :token
+               AND email_verification_expires > CURRENT_TIMESTAMP
+               AND (email_verified_at IS NULL OR pending_email IS NOT NULL)
+             LIMIT 1'
+        );
+        $stmt->execute([':token' => $tokenHash]);
+        $id = $stmt->fetchColumn();
+
+        return $id !== false ? (int) $id : null;
+    }
+
+    public function confirmerEmailAvecJeton(string $tokenHash): ?array
+    {
+        $id = $this->trouverIdParJetonVerification($tokenHash);
+        if ($id === null) {
+            return null;
+        }
+
+        $stmt = $this->db->prepare(
+            'UPDATE utilisateur
+             SET email = COALESCE(pending_email, email),
+                 pending_email = NULL,
+                 email_verified_at = CURRENT_TIMESTAMP,
+                 email_verification_token = NULL,
+                 email_verification_expires = NULL,
+                 email_verification_sent_at = NULL
+             WHERE id = :id
+               AND email_verification_token = :token
+               AND email_verification_expires > CURRENT_TIMESTAMP
+               AND (email_verified_at IS NULL OR pending_email IS NOT NULL)'
+        );
+        $stmt->execute([':id' => $id, ':token' => $tokenHash]);
+
+        if ($stmt->rowCount() !== 1) {
+            return null;
+        }
+
+        $stmt = $this->db->prepare('SELECT id, nom, email, id_role FROM utilisateur WHERE id = :id');
+        $stmt->execute([':id' => $id]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
         return $row !== false ? $row : null;
     }
 
@@ -153,8 +276,8 @@ class UtilisateurModel
 
         try {
             $stmt = $this->db->prepare(
-                'INSERT INTO utilisateur (nom, email, mot_de_passe, id_role, id_langue)
-                 VALUES (:nom, :email, :mot_de_passe, :id_role, :id_langue)'
+                'INSERT INTO utilisateur (nom, email, mot_de_passe, id_role, id_langue, email_verified_at)
+                 VALUES (:nom, :email, :mot_de_passe, :id_role, :id_langue, NULL)'
             );
             $stmt->bindValue(':nom', $nom, PDO::PARAM_STR);
             $stmt->bindValue(':email', $email, PDO::PARAM_STR);
@@ -273,7 +396,8 @@ class UtilisateurModel
             return null;
         }
 
-        $sql = 'SELECT u.id, u.nom, u.email, u.id_role, u.id_langue, u.notifications, u.actif, u.tentatives_echec, u.date_creation,
+        $sql = 'SELECT u.id, u.nom, u.email, u.email_verified_at, u.pending_email,
+                       u.id_role, u.id_langue, u.notifications, u.actif, u.tentatives_echec, u.date_creation,
                        r.nom AS role_nom, l.code AS langue_code
                 FROM utilisateur u
                 INNER JOIN role r ON u.id_role = r.id
@@ -291,8 +415,8 @@ class UtilisateurModel
 
     public function create(string $nom, string $email, string $motDePasse, int $idRole, int $idLangue, int $notifications, int $actif): int
     {
-        $sql = 'INSERT INTO utilisateur (nom, email, mot_de_passe, id_role, id_langue, notifications, actif)
-                VALUES (:nom, :email, :mot_de_passe, :id_role, :id_langue, :notifications, :actif)';
+        $sql = 'INSERT INTO utilisateur (nom, email, mot_de_passe, id_role, id_langue, notifications, actif, email_verified_at)
+                VALUES (:nom, :email, :mot_de_passe, :id_role, :id_langue, :notifications, :actif, CURRENT_TIMESTAMP)';
 
         $stmt = $this->db->prepare($sql);
         $stmt->bindValue(':nom', $nom, PDO::PARAM_STR);
@@ -311,11 +435,17 @@ class UtilisateurModel
     {
         if ($motDePasse !== null && $motDePasse !== '') {
             $sql = 'UPDATE utilisateur
-                    SET nom = :nom, email = :email, mot_de_passe = :mot_de_passe, id_role = :id_role, id_langue = :id_langue, notifications = :notifications, actif = :actif
+                    SET nom = :nom, email = :email, email_verified_at = CURRENT_TIMESTAMP,
+                        pending_email = NULL, email_verification_token = NULL, email_verification_expires = NULL,
+                        email_verification_sent_at = NULL, mot_de_passe = :mot_de_passe,
+                        id_role = :id_role, id_langue = :id_langue, notifications = :notifications, actif = :actif
                     WHERE id = :id';
         } else {
             $sql = 'UPDATE utilisateur
-                    SET nom = :nom, email = :email, id_role = :id_role, id_langue = :id_langue, notifications = :notifications, actif = :actif
+                    SET nom = :nom, email = :email, email_verified_at = CURRENT_TIMESTAMP,
+                        pending_email = NULL, email_verification_token = NULL, email_verification_expires = NULL,
+                        email_verification_sent_at = NULL, id_role = :id_role,
+                        id_langue = :id_langue, notifications = :notifications, actif = :actif
                     WHERE id = :id';
         }
 
@@ -362,10 +492,11 @@ class UtilisateurModel
             $stmt = $this->db->prepare(
                 'SELECT 1
                  FROM utilisateur
-                 WHERE email = :email AND id != :id
+                 WHERE (email = :email_current OR pending_email = :email_pending) AND id != :id
                  LIMIT 1'
             );
-            $stmt->bindValue(':email', $email, PDO::PARAM_STR);
+            $stmt->bindValue(':email_current', $email, PDO::PARAM_STR);
+            $stmt->bindValue(':email_pending', $email, PDO::PARAM_STR);
             $stmt->bindValue(':id', $excludeId, PDO::PARAM_INT);
             $stmt->execute();
             if ($stmt->fetchColumn() !== false) {
@@ -376,14 +507,13 @@ class UtilisateurModel
         return [['nom' => $nom, 'email' => $email], $errors];
     }
 
-    public function updateProfile(int $id, string $nom, string $email): void
+    public function updateProfile(int $id, string $nom): void
     {
         try {
             $stmt = $this->db->prepare(
-                'UPDATE utilisateur SET nom = :nom, email = :email WHERE id = :id'
+                'UPDATE utilisateur SET nom = :nom WHERE id = :id'
             );
             $stmt->bindValue(':nom', $nom, PDO::PARAM_STR);
-            $stmt->bindValue(':email', $email, PDO::PARAM_STR);
             $stmt->bindValue(':id', $id, PDO::PARAM_INT);
             $stmt->execute();
         } catch (PDOException $e) {
@@ -392,6 +522,39 @@ class UtilisateurModel
             }
             throw $e;
         }
+    }
+
+    public function demanderChangementEmail(int $id, string $email): void
+    {
+        try {
+            $stmt = $this->db->prepare(
+                'UPDATE utilisateur
+                 SET pending_email = :email,
+                     email_verification_token = NULL,
+                     email_verification_expires = NULL,
+                     email_verification_sent_at = NULL
+                 WHERE id = :id'
+            );
+            $stmt->execute([':email' => $email, ':id' => $id]);
+        } catch (PDOException $e) {
+            if ($e->getCode() === '23000' || (int) ($e->errorInfo[1] ?? 0) === 19) {
+                throw new DomainException('Cette adresse e-mail est déjà utilisée.', 0, $e);
+            }
+            throw $e;
+        }
+    }
+
+    public function annulerChangementEmail(int $id): void
+    {
+        $stmt = $this->db->prepare(
+            'UPDATE utilisateur
+             SET pending_email = NULL,
+                 email_verification_token = NULL,
+                 email_verification_expires = NULL,
+                 email_verification_sent_at = NULL
+             WHERE id = :id'
+        );
+        $stmt->execute([':id' => $id]);
     }
 
     public function changerMotDePasse(int $id, string $ancienMotDePasse, string $nouveauMotDePasse): bool
@@ -455,12 +618,13 @@ class UtilisateurModel
         } elseif (mb_strlen($email) > 255) {
             $errors['email'] = "L'email ne doit pas dépasser 255 caractères.";
         } else {
-            $sql = 'SELECT id FROM utilisateur WHERE email = :email';
+            $sql = 'SELECT id FROM utilisateur WHERE (email = :email OR pending_email = :pending_email)';
             if ($excludeId !== null) {
                 $sql .= ' AND id != :id';
             }
             $stmt = $this->db->prepare($sql . ' LIMIT 1');
             $stmt->bindValue(':email', $email, PDO::PARAM_STR);
+            $stmt->bindValue(':pending_email', $email, PDO::PARAM_STR);
             if ($excludeId !== null) {
                 $stmt->bindValue(':id', $excludeId, PDO::PARAM_INT);
             }
