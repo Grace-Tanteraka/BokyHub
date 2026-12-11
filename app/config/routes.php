@@ -187,6 +187,6 @@ $router->group('', function (Router $router) use ($app, $commun) {
     // ───────── 4. Routes API ─────────
     $router->group('/api', function () use ($router) {
         $router->post('/users/@id:[0-9]+', [ApiExampleController::class, 'updateUser']);
-    }, $commun);
+    }, array_merge($commun, [new RoleMiddleware($app, [RoleModel::ADMIN])]));
 
 }, [SecurityHeadersMiddleware::class, SubmissionTokenMiddleware::class]);
