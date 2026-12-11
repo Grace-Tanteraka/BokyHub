@@ -6,6 +6,7 @@ use app\utils\RoleView;
 
 use flight\Engine;
 use app\models\LangueModel;
+use app\models\JournalModel;
 
 class LangueController
 {
@@ -146,7 +147,20 @@ class LangueController
             return;
         }
 
-        $this->langueModel->delete((int) $langue['id']);
+        $langueId = (int) $langue['id'];
+        $journal = new JournalModel($this->app->db());
+        if (!$journal->executerEtEnregistrer(
+            (int) $_SESSION['user']['id'],
+            'suppression_langue',
+            'langue #' . $langueId,
+            function () use ($langueId): bool {
+                return $this->langueModel->delete($langueId);
+            }
+        )) {
+            $this->app->redirect('/langues?error=Suppression+impossible.');
+            return;
+        }
+
         $this->app->redirect('/langues?success=Langue+supprim%C3%A9e+avec+succ%C3%A8s.');
     }
 

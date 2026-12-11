@@ -8,6 +8,7 @@ use flight\Engine;
 use app\models\ExemplaireModel;
 use app\models\LivreModel;
 use app\models\EtatExemplaireModel;
+use app\models\JournalModel;
 
 class ExemplaireController
 {
@@ -178,7 +179,20 @@ class ExemplaireController
             return;
         }
 
-        $this->exemplaireModel->delete((int) $exemplaire['id']);
+        $exemplaireId = (int) $exemplaire['id'];
+        $journal = new JournalModel($this->app->db());
+        if (!$journal->executerEtEnregistrer(
+            (int) $_SESSION['user']['id'],
+            'suppression_exemplaire',
+            'exemplaire #' . $exemplaireId,
+            function () use ($exemplaireId): bool {
+                return $this->exemplaireModel->delete($exemplaireId);
+            }
+        )) {
+            $this->app->redirect('/exemplaires?error=Suppression+impossible.');
+            return;
+        }
+
         $this->app->redirect('/exemplaires?success=Exemplaire+supprim%C3%A9+avec+succ%C3%A8s.');
     }
 

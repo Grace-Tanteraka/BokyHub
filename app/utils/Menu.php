@@ -38,7 +38,7 @@ class Menu
         if ($role === RoleModel::ADMIN) {
             $items[] = ['Utilisateurs', '/utilisateurs', 'Les comptes et leurs rôles.'];
             $items[] = ['Rôles', '/roles', 'Gérer les rôles et les permissions des comptes.'];
-            $items[] = ['Journaux', '/journaux', 'Consulter le journal des actions.'];
+            $items[] = ['Journal des actions', '/admin/journal', 'Consulter le journal des actions sensibles.'];
         }
         return $items;
     }

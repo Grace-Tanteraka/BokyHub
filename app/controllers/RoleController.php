@@ -6,6 +6,7 @@ use app\utils\RoleView;
 
 use flight\Engine;
 use app\models\RoleModel;
+use app\models\JournalModel;
 
 class RoleController
 {
@@ -137,7 +138,20 @@ class RoleController
             return;
         }
 
-        $this->roleModel->delete((int) $role['id']);
+        $roleId = (int) $role['id'];
+        $journal = new JournalModel($this->app->db());
+        if (!$journal->executerEtEnregistrer(
+            (int) $_SESSION['user']['id'],
+            'suppression_role',
+            'role #' . $roleId,
+            function () use ($roleId): bool {
+                return $this->roleModel->delete($roleId);
+            }
+        )) {
+            $this->app->redirect('/roles?error=Suppression+impossible.');
+            return;
+        }
+
         $this->app->redirect('/roles?success=R%C3%B4le+supprim%C3%A9+avec+succ%C3%A8s.');
     }
 

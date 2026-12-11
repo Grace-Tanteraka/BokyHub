@@ -6,6 +6,7 @@ namespace app\middlewares;
 use app\models\JournalModel;
 use app\utils\Flash;
 use flight\Engine;
+use Tracy\Debugger;
 
 /**
  * Exige d'être connecté ET d'avoir l'un des rôles autorisés.
@@ -39,13 +40,15 @@ class RoleMiddleware
         // Connecté mais mauvais rôle : 403, et trace dans le journal
         if (!in_array($user['role'], $this->rolesAutorises, true)) {
             try {
+                $url = (string) $this->app->request()->url;
+                $chemin = parse_url($url, PHP_URL_PATH);
                 (new JournalModel($this->app->db()))->enregistrer(
                     (int) $user['id'],
                     'acces_refuse',
-                    $this->app->request()->method . ' ' . $this->app->request()->url
+                    $this->app->request()->method . ' ' . (is_string($chemin) ? $chemin : '/')
                 );
             } catch (\Throwable $e) {
-                // Le journal ne doit jamais empêcher le refus d'accès
+                Debugger::log($e, Debugger::ERROR);
             }
 
             // On capture la page dans une variable puis on l'envoie avec le code 403 :

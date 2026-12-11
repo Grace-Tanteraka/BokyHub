@@ -6,19 +6,16 @@ use app\utils\RoleView;
 
 use flight\Engine;
 use app\models\JournalModel;
-use app\models\UtilisateurModel;
 
 class JournalController
 {
     protected Engine $app;
     protected JournalModel $journalModel;
-    protected UtilisateurModel $utilisateurModel;
 
     public function __construct($app)
     {
         $this->app = $app;
         $this->journalModel = new JournalModel($app->db());
-        $this->utilisateurModel = new UtilisateurModel($app->db());
     }
 
     public function listJournaux($page = 1, $limit = 10): void
@@ -38,6 +35,115 @@ class JournalController
         ]);
     }
 
+    public function listAudit(): void
+    {
+        $requete = $this->app->request()->query->getData();
+        $requete = is_array($requete) ? $requete : [];
+        $erreurs = [];
+
+        $action = $requete['action'] ?? '';
+        if (!is_string($action)) {
+            $erreurs['action'] = "Le filtre d'action n'est pas valide.";
+            $action = '';
+        } else {
+            $action = trim($action);
+            if (mb_strlen($action) > 100) {
+                $erreurs['action'] = "Le filtre d'action est trop long.";
+                $action = '';
+            }
+        }
+
+        $cible = $requete['cible'] ?? '';
+        if (!is_string($cible)) {
+            $erreurs['cible'] = "Le filtre de cible n'est pas valide.";
+            $cible = '';
+        } else {
+            $cible = trim($cible);
+            if (mb_strlen($cible) > 255) {
+                $erreurs['cible'] = 'Le filtre de cible est trop long.';
+                $cible = '';
+            }
+        }
+
+        $idUtilisateur = $requete['id_utilisateur'] ?? '';
+        if ($idUtilisateur !== '' && (!is_scalar($idUtilisateur)
+            || filter_var($idUtilisateur, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) === false)) {
+            $erreurs['id_utilisateur'] = "Le filtre d'utilisateur n'est pas valide.";
+            $idUtilisateur = '';
+        } else {
+            $idUtilisateur = $idUtilisateur !== '' ? (string) (int) $idUtilisateur : '';
+        }
+
+        $dateDebut = $requete['date_debut'] ?? '';
+        if (!is_string($dateDebut) || ($dateDebut !== '' && !$this->dateFiltreValide($dateDebut))) {
+            $erreurs['date_debut'] = 'La date de début n’est pas valide.';
+            $dateDebut = '';
+        }
+
+        $dateFin = $requete['date_fin'] ?? '';
+        if (!is_string($dateFin) || ($dateFin !== '' && !$this->dateFiltreValide($dateFin))) {
+            $erreurs['date_fin'] = 'La date de fin n’est pas valide.';
+            $dateFin = '';
+        }
+
+        if ($dateDebut !== '' && $dateFin !== '' && $dateDebut > $dateFin) {
+            $erreurs['date_fin'] = 'La date de fin doit être égale ou postérieure à la date de début.';
+            $dateFin = '';
+        }
+
+        $filters = [
+            'action' => $action,
+            'cible' => $cible,
+            'id_utilisateur' => $idUtilisateur,
+            'date_debut' => $dateDebut,
+            'date_fin' => $dateFin,
+        ];
+        $filtresActifs = $action !== '' || $cible !== '' || $idUtilisateur !== ''
+            || $dateDebut !== '' || $dateFin !== '';
+        $triDemande = $requete['tri'] ?? 'date';
+        $tri = is_string($triDemande) && in_array($triDemande, ['date', 'utilisateur', 'action', 'cible'], true)
+            ? $triDemande
+            : 'date';
+        $ordre = ($requete['ordre'] ?? '') === 'asc' ? 'asc' : 'desc';
+        $params = array_merge($filters, [
+            'tri' => $tri,
+            'ordre' => $ordre,
+        ]);
+        $pageRaw = $requete['page'] ?? 1;
+        $page = is_scalar($pageRaw) && filter_var($pageRaw, FILTER_VALIDATE_INT) !== false
+            ? max(1, (int) $pageRaw)
+            : 1;
+        $limit = 10;
+
+        $total = $this->journalModel->countAll($filters);
+        $totalPages = max(1, (int) ceil($total / $limit));
+        $page = min($page, $totalPages);
+        $journaux = $this->journalModel->getPaginated(
+            $limit,
+            ($page - 1) * $limit,
+            $filters,
+            $tri,
+            $ordre
+        );
+
+        $this->app->render(RoleView::path('journaux/audit'), [
+            'titre' => 'Journal des actions sensibles',
+            'journaux' => $journaux,
+            'actions' => $this->journalModel->getActions(),
+            'utilisateurs' => $this->journalModel->getUtilisateursFiltres(),
+            'filtres' => $filters,
+            'filtresActifs' => $filtresActifs,
+            'params' => $params,
+            'tri' => $tri,
+            'ordre' => $ordre,
+            'erreurs' => $erreurs,
+            'total' => $total,
+            'currentPage' => $page,
+            'totalPages' => $totalPages,
+            'nonce' => $this->app->get('csp_nonce'),
+        ]);
+    }
+
     public function showJournal($id): void
     {
         $journal = $this->findOr404($id);
@@ -48,131 +154,6 @@ class JournalController
         $this->app->render(RoleView::path('journaux/detail'), [
             'journal' => $journal,
         ]);
-    }
-
-    public function creerJournal(): void
-    {
-        $this->app->render(RoleView::path('journaux/form'), [
-            'mode' => 'create',
-            'actionUrl' => '/journaux/creer',
-            'utilisateurs' => $this->utilisateurModel->getAll(),
-            'errors' => [],
-            'formData' => [
-                'id_utilisateur' => '',
-                'action' => '',
-                'cible' => '',
-            ],
-        ]);
-    }
-
-    public function storeJournal(): void
-    {
-        $rawData = $this->app->request()->data->getData();
-        [$data, $errors] = $this->journalModel->validateInput(is_array($rawData) ? $rawData : []);
-
-        if (!empty($errors)) {
-            $this->app->response()->status(422);
-            $this->app->render(RoleView::path('journaux/form'), [
-                'mode' => 'create',
-                'actionUrl' => '/journaux/creer',
-                'utilisateurs' => $this->utilisateurModel->getAll(),
-                'errors' => $errors,
-                'formData' => [
-                    'id_utilisateur' => $data['id_utilisateur'] !== null ? (string) $data['id_utilisateur'] : '',
-                    'action' => $data['action'],
-                    'cible' => $data['cible'],
-                ],
-            ]);
-            return;
-        }
-
-        $newId = $this->journalModel->create(
-            $data['id_utilisateur'],
-            $data['action'],
-            $data['cible']
-        );
-
-        $this->app->redirect('/journaux/' . $newId . '?success=Entr%C3%A9e+ajout%C3%A9e+avec+succ%C3%A8s.');
-    }
-
-    public function editJournal($id = null): void
-    {
-        $journal = $this->findOr404($id);
-        if ($journal === null) {
-            return;
-        }
-
-        $this->app->render(RoleView::path('journaux/form'), [
-            'mode' => 'edit',
-            'actionUrl' => '/journaux/' . (int) $journal['id'] . '/modifier',
-            'utilisateurs' => $this->utilisateurModel->getAll(),
-            'errors' => [],
-            'formData' => [
-                'id_utilisateur' => $journal['id_utilisateur'] !== null ? (string) $journal['id_utilisateur'] : '',
-                'action' => (string) $journal['action'],
-                'cible' => (string) $journal['cible'],
-            ],
-        ]);
-    }
-
-    public function updateJournal($id = null): void
-    {
-        $journal = $this->findOr404($id);
-        if ($journal === null) {
-            return;
-        }
-
-        $journalId = (int) $journal['id'];
-        $rawData = $this->app->request()->data->getData();
-        [$data, $errors] = $this->journalModel->validateInput(is_array($rawData) ? $rawData : []);
-
-        if (!empty($errors)) {
-            $this->app->response()->status(422);
-            $this->app->render(RoleView::path('journaux/form'), [
-                'mode' => 'edit',
-                'actionUrl' => '/journaux/' . $journalId . '/modifier',
-                'utilisateurs' => $this->utilisateurModel->getAll(),
-                'errors' => $errors,
-                'formData' => [
-                    'id_utilisateur' => $data['id_utilisateur'] !== null ? (string) $data['id_utilisateur'] : '',
-                    'action' => $data['action'],
-                    'cible' => $data['cible'],
-                ],
-            ]);
-            return;
-        }
-
-        $this->journalModel->update(
-            $journalId,
-            $data['id_utilisateur'],
-            $data['action'],
-            $data['cible']
-        );
-
-        $this->app->redirect('/journaux/' . $journalId . '?success=Entr%C3%A9e+modifi%C3%A9e+avec+succ%C3%A8s.');
-    }
-
-    public function deleteJournal($id = null): void
-    {
-        $journal = $this->findOr404($id);
-        if ($journal === null) {
-            return;
-        }
-
-        $this->app->render(RoleView::path('journaux/delete'), [
-            'journal' => $journal,
-        ]);
-    }
-
-    public function confirmDeleteJournal($id = null): void
-    {
-        $journal = $this->findOr404($id);
-        if ($journal === null) {
-            return;
-        }
-
-        $this->journalModel->delete((int) $journal['id']);
-        $this->app->redirect('/journaux?success=Entr%C3%A9e+supprim%C3%A9e+avec+succ%C3%A8s.');
     }
 
     private function findOr404($id): ?array
@@ -189,5 +170,12 @@ class JournalController
         }
 
         return $journal;
+    }
+
+    private function dateFiltreValide(string $date): bool
+    {
+        $dateFormatee = \DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+
+        return $dateFormatee !== false && $dateFormatee->format('Y-m-d') === $date;
     }
 }

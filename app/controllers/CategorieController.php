@@ -6,6 +6,7 @@ use app\utils\RoleView;
 
 use flight\Engine;
 use app\models\CategorieModel;
+use app\models\JournalModel;
 
 class CategorieController
 {
@@ -137,7 +138,20 @@ class CategorieController
             return;
         }
 
-        $this->categorieModel->delete((int) $categorie['id']);
+        $categorieId = (int) $categorie['id'];
+        $journal = new JournalModel($this->app->db());
+        if (!$journal->executerEtEnregistrer(
+            (int) $_SESSION['user']['id'],
+            'suppression_categorie',
+            'categorie #' . $categorieId,
+            function () use ($categorieId): bool {
+                return $this->categorieModel->delete($categorieId);
+            }
+        )) {
+            $this->app->redirect('/categories?error=Suppression+impossible.');
+            return;
+        }
+
         $this->app->redirect('/categories?success=Cat%C3%A9gorie+supprim%C3%A9e+avec+succ%C3%A8s.');
     }
 

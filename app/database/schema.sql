@@ -97,6 +97,7 @@ CREATE TABLE detail_emprunt
     FOREIGN KEY (id_exemplaire) REFERENCES exemplaire (id) ON DELETE RESTRICT
 );
 
+-- Journal d'audit des actions sensibles.
 CREATE TABLE journal
 (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -116,3 +117,6 @@ CREATE INDEX idx_detail_emprunt_emprunt    ON detail_emprunt (id_emprunt);
 CREATE INDEX idx_detail_emprunt_exemplaire ON detail_emprunt (id_exemplaire);
 CREATE INDEX idx_utilisateur_token_reset ON utilisateur (token_reset);
 CREATE INDEX idx_password_reset_requests_email_date ON password_reset_requests (email_hash, requested_at);
+CREATE INDEX idx_journal_action ON journal (action);
+CREATE INDEX idx_journal_id_utilisateur ON journal (id_utilisateur);
+CREATE INDEX idx_journal_date_action ON journal (date_action);

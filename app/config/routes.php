@@ -128,6 +128,8 @@ $router->group('', function (Router $router) use ($app, $commun) {
 
     // Admin seulement
     $router->group('', function (Router $router) {
+        $router->get('/admin/journal', [JournalController::class, 'listAudit']);
+
         // Toute suppression physique est réservée à l'administrateur.
         $router->get('/corbeille/livres/@id/supprimer-definitivement', [LivreController::class, 'deleteLivrePermanently']);
         $router->post('/corbeille/livres/@id/supprimer-definitivement', [LivreController::class, 'confirmDeleteLivrePermanently']);
@@ -166,13 +168,7 @@ $router->group('', function (Router $router) use ($app, $commun) {
         $router->post('/roles/@id/supprimer',[RoleController::class, 'confirmDeleteRole']);
 
         $router->get('/journaux',               [JournalController::class, 'listJournaux']);
-        $router->get('/journaux/creer',         [JournalController::class, 'creerJournal']);
-        $router->post('/journaux/creer',        [JournalController::class, 'storeJournal']);
         $router->get('/journaux/@id',           [JournalController::class, 'showJournal']);
-        $router->get('/journaux/@id/modifier',  [JournalController::class, 'editJournal']);
-        $router->post('/journaux/@id/modifier', [JournalController::class, 'updateJournal']);
-        $router->get('/journaux/@id/supprimer', [JournalController::class, 'deleteJournal']);
-        $router->post('/journaux/@id/supprimer',[JournalController::class, 'confirmDeleteJournal']);
 
         $router->get('/test-db', function () {
             $nb = Flight::db()->query('SELECT COUNT(*) FROM livre')->fetchColumn();

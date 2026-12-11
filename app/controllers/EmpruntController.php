@@ -8,6 +8,7 @@ use app\models\EmpruntModel;
 use app\models\ExemplaireModel;
 use app\models\RoleModel;
 use app\models\UtilisateurModel;
+use app\models\JournalModel;
 
 class EmpruntController
 {
@@ -219,7 +220,16 @@ class EmpruntController
         if (!$this->requireDraft($emprunt)) {
             return;
         }
-        if (!$this->empruntModel->delete((int) $emprunt['id'])) {
+        $empruntId = (int) $emprunt['id'];
+        $journal = new JournalModel($this->app->db());
+        if (!$journal->executerEtEnregistrer(
+            (int) $_SESSION['user']['id'],
+            'suppression_emprunt',
+            'emprunt #' . $empruntId,
+            function () use ($empruntId): bool {
+                return $this->empruntModel->delete($empruntId);
+            }
+        )) {
             $this->app->redirect('/emprunts/' . (int) $emprunt['id'] . '?error=Seuls+les+brouillons+peuvent+%C3%AAtre+supprim%C3%A9s.');
             return;
         }
