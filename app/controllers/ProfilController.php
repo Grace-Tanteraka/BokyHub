@@ -43,7 +43,10 @@ class ProfilController
         }
 
         $this->rendreFormulaire(
-            ['nom' => (string) $utilisateur['nom'], 'email' => (string) $utilisateur['email']],
+            [
+                'nom' => (string) $utilisateur['nom'],
+                'email' => (string) (($utilisateur['pending_email'] ?? '') ?: $utilisateur['email']),
+            ],
             []
         );
     }
@@ -74,16 +77,54 @@ class ProfilController
         }
 
         try {
-            $this->utilisateurModel->updateProfile($idUtilisateur, $data['nom'], $data['email']);
+            $this->utilisateurModel->updateProfile($idUtilisateur, $data['nom']);
+            if ($data['email'] !== (string) $utilisateur['email']) {
+                $this->utilisateurModel->demanderChangementEmail($idUtilisateur, $data['email']);
+                $emailHash = hash('sha256', $data['email']);
+                if (!$this->utilisateurModel->enregistrerDemandeVerification($emailHash)) {
+                    Flash::set('erreur', "La limite d'envoi est atteinte. Vous pouvez renvoyer le lien plus tard.");
+                    $this->app->redirect('/email/verifier');
+                    return;
+                }
+
+                $jeton = bin2hex(random_bytes(32));
+                $expiration = gmdate('Y-m-d H:i:s', time() + 1800);
+                if (!$this->utilisateurModel->enregistrerJetonVerification(
+                    $idUtilisateur,
+                    hash('sha256', $jeton),
+                    $expiration
+                )) {
+                    throw new \RuntimeException('Le lien de confirmation de la nouvelle adresse n’a pas pu être créé.');
+                }
+                \app\utils\EmailVerificationSender::send($data['email'], $jeton);
+            } elseif (!empty($utilisateur['pending_email'])) {
+                $this->utilisateurModel->annulerChangementEmail($idUtilisateur);
+            }
         } catch (\DomainException $e) {
             $erreurs['email'] = 'Cette adresse e-mail est déjà utilisée.';
             $this->app->response()->status(422);
             $this->rendreFormulaire($data, $erreurs);
             return;
+        } catch (\Throwable $e) {
+            \Tracy\Debugger::log($e, \Tracy\Debugger::ERROR);
+            Flash::set('erreur', "Le profil a été enregistré, mais l'envoi du lien a échoué. Réessayez depuis la page de vérification.");
+            $this->app->redirect('/email/verifier');
+            return;
         }
 
         $_SESSION['user']['nom'] = $data['nom'];
-        $_SESSION['user']['email'] = $data['email'];
+        if ($data['email'] !== (string) $utilisateur['email']) {
+            Flash::set('info', 'Votre adresse actuelle reste active jusqu’à la confirmation du lien envoyé à la nouvelle adresse.');
+            $this->app->redirect('/email/verifier');
+            return;
+        }
+
+        if (!empty($utilisateur['pending_email'])) {
+            Flash::set('info', 'La demande de changement d’adresse a été annulée.');
+            $this->app->redirect('/profil');
+            return;
+        }
+
         Flash::set('succes', 'Votre profil a été mis à jour.');
         $this->app->redirect('/profil');
     }

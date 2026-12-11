@@ -4,6 +4,7 @@ namespace app\controllers;
 
 use app\models\UtilisateurModel;
 use app\utils\Csrf;
+use app\utils\EmailVerificationSender;
 use app\utils\Flash;
 use flight\Engine;
 use Tracy\Debugger;
@@ -11,6 +12,7 @@ use Tracy\Debugger;
 class AuthController
 {
     private const DUREE_JETON_REINITIALISATION = 1800;
+    private const DUREE_JETON_VERIFICATION = 1800;
 
     protected Engine $app;
     private UtilisateurModel $utilisateurs;
@@ -99,7 +101,7 @@ class AuthController
 
         // 5. Création du compte (le modèle fixe le rôle et la langue)
         try {
-            $this->utilisateurs->creerLecteur($saisie['nom'], $saisie['email'], $motDePasse);
+            $idUtilisateur = $this->utilisateurs->creerLecteur($saisie['nom'], $saisie['email'], $motDePasse);
         } catch (\DomainException $e) {
             // Deux inscriptions simultanées avec le même e-mail : la contrainte UNIQUE tranche
             $erreurs['email'] = "Cette adresse e-mail est déjà utilisée.";
@@ -110,9 +112,18 @@ class AuthController
             return;
         }
 
+        try {
+            $this->envoyerLienVerification($idUtilisateur, $saisie['email'], false);
+        } catch (\Throwable $e) {
+            Debugger::log($e, Debugger::ERROR);
+            Flash::set('erreur', "Le compte a été créé, mais l'envoi du lien a échoué. Utilisez le formulaire de renvoi ci-dessous.");
+            $this->app->redirect('/email/verifier');
+            return;
+        }
+
         // 6. Succès : message flash puis redirection (évite le double envoi au rafraîchissement)
-        Flash::set('succes', "Compte créé. Vous pouvez maintenant vous connecter.");
-        $this->app->redirect('/connexion');
+        Flash::set('info', "Compte créé. Consultez le lien de vérification envoyé avant de vous connecter.");
+        $this->app->redirect('/email/verifier');
     }
 
     /** GET /connexion */
@@ -194,6 +205,11 @@ class AuthController
             }
 
             $id = (int) $utilisateur['id'];
+            if (!$this->utilisateurs->emailEstVerifie($id)) {
+                Flash::set('info', "Vérifiez votre adresse e-mail avant de vous connecter. Vous pouvez demander un nouveau lien.");
+                $this->app->redirect('/email/verifier');
+                return;
+            }
             $this->utilisateurs->reinitialiserEchecs($id);
             $this->utilisateurs->rehacherSiNecessaire($id, $motDePasse, $utilisateur['mot_de_passe']);
         } catch (\Throwable $e) {
@@ -281,6 +297,126 @@ class AuthController
             "Si un compte est associé à cette adresse, un lien de réinitialisation sera envoyé."
         );
         $this->app->redirect('/mot-de-passe-oublie');
+    }
+
+    /** GET /email/verifier */
+    public function afficherVerificationEmail(): void
+    {
+        $requete = $this->app->request()->query->getData();
+        $jeton = is_array($requete) && is_string($requete['token'] ?? null) ? $requete['token'] : '';
+        try {
+            $valide = preg_match('/\A[a-f0-9]{64}\z/', $jeton) === 1
+                && $this->utilisateurs->trouverIdParJetonVerification(hash('sha256', $jeton)) !== null;
+            $email = '';
+            $sessionId = filter_var($_SESSION['user']['id'] ?? null, FILTER_VALIDATE_INT, [
+                'options' => ['min_range' => 1],
+            ]);
+            if ($sessionId !== false) {
+                $compte = $this->utilisateurs->getById((int) $sessionId);
+                $email = (string) (($compte['pending_email'] ?? '') ?: ($compte['email'] ?? ''));
+            }
+        } catch (\Throwable $e) {
+            $this->erreurTechnique($e, '/email/verifier');
+            return;
+        }
+
+        $this->app->response()->header('Referrer-Policy', 'no-referrer');
+        $this->app->response()->header('Cache-Control', 'no-store, private');
+        $this->app->response()->header('X-Robots-Tag', 'noindex, nofollow');
+        $this->app->render('email-verifier', [
+            'titre' => 'Vérifier mon adresse e-mail',
+            'token' => $valide ? $jeton : '',
+            'valide' => $valide,
+            'email' => $email,
+            'csrf' => Csrf::token(),
+            'flash' => Flash::consume(),
+            'nonce' => $this->app->get('csp_nonce'),
+        ]);
+    }
+
+    /** POST /email/verifier */
+    public function confirmerVerificationEmail(): void
+    {
+        $data = $this->app->request()->data;
+        if (!Csrf::verify($data->csrf ?? null)) {
+            Flash::set('erreur', 'Votre session a expiré. Merci de réessayer.');
+            $this->app->redirect('/email/verifier');
+            return;
+        }
+
+        $jeton = is_string($data->token ?? null) ? $data->token : '';
+        if (preg_match('/\A[a-f0-9]{64}\z/', $jeton) !== 1) {
+            Flash::set('erreur', 'Ce lien de vérification est invalide ou a expiré.');
+            $this->app->redirect('/email/verifier');
+            return;
+        }
+
+        try {
+            $utilisateur = $this->utilisateurs->confirmerEmailAvecJeton(hash('sha256', $jeton));
+        } catch (\Throwable $e) {
+            $this->erreurTechnique($e, '/email/verifier');
+            return;
+        }
+
+        if ($utilisateur === null) {
+            Flash::set('erreur', 'Ce lien de vérification est invalide ou a expiré.');
+            $this->app->redirect('/email/verifier');
+            return;
+        }
+
+        if ((int) ($_SESSION['user']['id'] ?? 0) === (int) $utilisateur['id']) {
+            $_SESSION['user']['email'] = $utilisateur['email'];
+        }
+
+        Flash::set('succes', 'Votre adresse e-mail est vérifiée.');
+        $this->app->redirect(!empty($_SESSION['user']) ? '/' : '/connexion');
+    }
+
+    /** POST /email/renvoyer */
+    public function renvoyerVerificationEmail(): void
+    {
+        $data = $this->app->request()->data;
+        if (!Csrf::verify($data->csrf ?? null)) {
+            Flash::set('erreur', 'Votre session a expiré. Merci de réessayer.');
+            $this->app->redirect('/email/verifier');
+            return;
+        }
+
+        $email = mb_strtolower(trim((string) ($data->email ?? '')));
+        if ($email === '' || mb_strlen($email) > 255 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            Flash::set('erreur', "Saisissez une adresse e-mail valide.");
+            $this->app->redirect('/email/verifier');
+            return;
+        }
+
+        try {
+            $autorisee = $this->utilisateurs->enregistrerDemandeVerification(hash('sha256', $email));
+            $utilisateur = $autorisee ? $this->utilisateurs->trouverPourVerification($email) : null;
+            if ($utilisateur !== null) {
+                $this->envoyerLienVerification((int) $utilisateur['id'], $email, false);
+            }
+        } catch (\Throwable $e) {
+            $this->erreurTechnique($e, '/email/verifier');
+            return;
+        }
+
+        Flash::set('info', "Si cette adresse attend une vérification, un nouveau lien lui sera envoyé.");
+        $this->app->redirect('/email/verifier');
+    }
+
+    private function envoyerLienVerification(int $idUtilisateur, string $email, bool $verifierLimite = true): void
+    {
+        if ($verifierLimite && !$this->utilisateurs->enregistrerDemandeVerification(hash('sha256', $email))) {
+            throw new \RuntimeException('La limite d’envoi du lien de vérification est atteinte.');
+        }
+
+        $jeton = bin2hex(random_bytes(32));
+        $expiration = gmdate('Y-m-d H:i:s', time() + self::DUREE_JETON_VERIFICATION);
+        if (!$this->utilisateurs->enregistrerJetonVerification($idUtilisateur, hash('sha256', $jeton), $expiration)) {
+            throw new \RuntimeException('Le compte ne peut pas recevoir de lien de vérification.');
+        }
+
+        EmailVerificationSender::send($email, $jeton);
     }
 
     /** GET /mot-de-passe/reinitialiser */
