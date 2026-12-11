@@ -10,4 +10,13 @@ $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 $pdo->exec(file_get_contents(__DIR__ . '/schema.sql'));
 $pdo->exec(file_get_contents(__DIR__ . '/seed.sql'));
 
+$appliquerMigration = static function (string $nomFichier) use ($fichier): void {
+    $argv = [PHP_BINARY, $fichier];
+    require __DIR__ . '/migrations/' . $nomFichier;
+};
+
+$appliquerMigration('20261211_03_mot_de_passe_oublie.php');
+$appliquerMigration('20261211_04_verification_email.php');
+$appliquerMigration('20261211_05_historique_statut_emprunt.php');
+
 echo "Base créée : bokyhub.db\n";

@@ -97,6 +97,20 @@ CREATE TABLE emprunt
     FOREIGN KEY (id_utilisateur) REFERENCES utilisateur (id) ON DELETE RESTRICT
 );
 
+CREATE TABLE historique_statut_emprunt
+(
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_emprunt     INTEGER NOT NULL,
+    ancien_statut  VARCHAR(20),
+    nouveau_statut VARCHAR(20) NOT NULL
+                   CHECK (nouveau_statut IN ('draft', 'validated', 'delivered', 'cancelled')),
+    id_utilisateur INTEGER,
+    date_changement TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CHECK (ancien_statut IS NULL OR ancien_statut IN ('draft', 'validated', 'delivered', 'cancelled')),
+    FOREIGN KEY (id_emprunt) REFERENCES emprunt (id) ON DELETE CASCADE,
+    FOREIGN KEY (id_utilisateur) REFERENCES utilisateur (id) ON DELETE SET NULL
+);
+
 CREATE TABLE detail_emprunt
 (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -124,6 +138,7 @@ CREATE INDEX idx_livre_categorie     ON livre (id_categorie);
 CREATE INDEX idx_exemplaire_livre    ON exemplaire (id_livre);
 CREATE INDEX idx_emprunt_utilisateur ON emprunt (id_utilisateur);
 CREATE INDEX idx_emprunt_retour      ON emprunt (date_retour_prevue);
+CREATE INDEX idx_historique_statut_emprunt_date ON historique_statut_emprunt (id_emprunt, date_changement, id);
 CREATE INDEX idx_detail_emprunt_emprunt    ON detail_emprunt (id_emprunt);
 CREATE INDEX idx_detail_emprunt_exemplaire ON detail_emprunt (id_exemplaire);
 CREATE INDEX idx_utilisateur_token_reset ON utilisateur (token_reset);

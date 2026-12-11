@@ -145,9 +145,34 @@ class EmpruntModel
     }
 
     /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function getStatusHistory(int $idEmprunt): array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT h.ancien_statut, h.nouveau_statut, h.date_changement,
+                    u.nom AS utilisateur_nom
+             FROM historique_statut_emprunt h
+             LEFT JOIN utilisateur u ON u.id = h.id_utilisateur
+             WHERE h.id_emprunt = :id_emprunt
+             ORDER BY h.date_changement ASC, h.id ASC'
+        );
+        $stmt->bindValue(':id_emprunt', $idEmprunt, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
      * @param array<int, int> $idExemplaires
      */
-    public function create(array $idExemplaires, int $idUtilisateur, string $dateEmprunt, string $dateRetourPrevue): int
+    public function create(
+        array $idExemplaires,
+        int $idUtilisateur,
+        string $dateEmprunt,
+        string $dateRetourPrevue,
+        int $idCreateur
+    ): int
     {
         $this->db->beginTransaction();
         try {
@@ -168,6 +193,7 @@ class EmpruntModel
             $stmt->execute();
             $idEmprunt = (int) $this->db->lastInsertId();
 
+            $this->recordStatusChange($idEmprunt, null, self::STATUS_DRAFT, $idCreateur);
             foreach ($idExemplaires as $idExemplaire) {
                 $this->insertDetail($idEmprunt, $idExemplaire);
             }
@@ -252,34 +278,49 @@ class EmpruntModel
         }
     }
 
-    public function transitionStatus(int $id, string $nextStatus): bool
+    public function transitionStatus(int $id, string $nextStatus, int $idUtilisateur): bool
     {
-        $allowedFrom = [
-            self::STATUS_VALIDATED => [self::STATUS_DRAFT],
-            self::STATUS_DELIVERED => [self::STATUS_VALIDATED],
-            self::STATUS_CANCELLED => [self::STATUS_DRAFT, self::STATUS_VALIDATED],
+        $allowedTransitions = [
+            self::STATUS_DRAFT => [self::STATUS_VALIDATED, self::STATUS_CANCELLED],
+            self::STATUS_VALIDATED => [self::STATUS_DELIVERED, self::STATUS_CANCELLED],
         ];
-        if (!isset($allowedFrom[$nextStatus])) {
+        if ($idUtilisateur <= 0) {
             return false;
         }
 
-        $fromPlaceholders = [];
-        foreach (array_values($allowedFrom[$nextStatus]) as $index => $fromStatus) {
-            $fromPlaceholders[] = ':from_' . $index;
-        }
-        $stmt = $this->db->prepare(
-            'UPDATE emprunt
-             SET status = :next_status
-             WHERE id = :id AND status IN (' . implode(', ', $fromPlaceholders) . ')'
-        );
-        $stmt->bindValue(':next_status', $nextStatus, PDO::PARAM_STR);
-        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
-        foreach (array_values($allowedFrom[$nextStatus]) as $index => $fromStatus) {
-            $stmt->bindValue(':from_' . $index, $fromStatus, PDO::PARAM_STR);
-        }
-        $stmt->execute();
+        $this->db->beginTransaction();
+        try {
+            $stmt = $this->db->prepare('SELECT status FROM emprunt WHERE id = :id');
+            $stmt->execute([':id' => $id]);
+            $currentStatus = $stmt->fetchColumn();
+            if (!is_string($currentStatus)
+                || !in_array($nextStatus, $allowedTransitions[$currentStatus] ?? [], true)) {
+                $this->db->rollBack();
+                return false;
+            }
 
-        return $stmt->rowCount() === 1;
+            $update = $this->db->prepare(
+                'UPDATE emprunt SET status = :next_status WHERE id = :id AND status = :current_status'
+            );
+            $update->execute([
+                ':next_status' => $nextStatus,
+                ':id' => $id,
+                ':current_status' => $currentStatus,
+            ]);
+            if ($update->rowCount() !== 1) {
+                $this->db->rollBack();
+                return false;
+            }
+
+            $this->recordStatusChange($id, $currentStatus, $nextStatus, $idUtilisateur);
+            $this->db->commit();
+            return true;
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
+        }
     }
 
     public function returnLoan(int $id, string $dateRetourReelle): bool
@@ -460,6 +501,20 @@ class EmpruntModel
         );
         $stmt->bindValue(':detail_emprunt_id', $idEmprunt, PDO::PARAM_INT);
         $stmt->bindValue(':emprunt_id', $idEmprunt, PDO::PARAM_INT);
+        $stmt->execute();
+    }
+
+    private function recordStatusChange(int $idEmprunt, ?string $ancienStatut, string $nouveauStatut, int $idUtilisateur): void
+    {
+        $stmt = $this->db->prepare(
+            'INSERT INTO historique_statut_emprunt
+                (id_emprunt, ancien_statut, nouveau_statut, id_utilisateur)
+             VALUES (:id_emprunt, :ancien_statut, :nouveau_statut, :id_utilisateur)'
+        );
+        $stmt->bindValue(':id_emprunt', $idEmprunt, PDO::PARAM_INT);
+        $stmt->bindValue(':ancien_statut', $ancienStatut, $ancienStatut === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
+        $stmt->bindValue(':nouveau_statut', $nouveauStatut, PDO::PARAM_STR);
+        $stmt->bindValue(':id_utilisateur', $idUtilisateur, PDO::PARAM_INT);
         $stmt->execute();
     }
 

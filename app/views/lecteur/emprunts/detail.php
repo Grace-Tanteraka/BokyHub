@@ -38,5 +38,6 @@ require __DIR__ . '/../../partials/header.php';
             </tfoot>
         </table>
     </div>
+    <?php require __DIR__ . '/../../partials/emprunt-historique-statuts.php'; ?>
 </div>
 <?php require __DIR__ . '/../../partials/footer.php'; ?>

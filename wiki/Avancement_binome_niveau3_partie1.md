@@ -39,7 +39,7 @@
 | 1 | Mot de passe oublié | En cours | 11/12/2026 |
 | 2 | Vérification de l'adresse e-mail | En cours | … |
 | 3 | Journal des actions sensibles | À faire | … |
-| 4 | Historique des changements de statut des commandes | À faire | … |
+| 4 | Historique des changements de statut des commandes | En cours | … |
 | 5 | Tests de sécurité de la partie 1 | À faire | … |
 | 6 | Jalon de la partie 1 | À faire | … |
 
@@ -75,12 +75,12 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 11/12/2026 | À confirmer |
-| Lien de vérification envoyé à l'inscription | [x] | 11/12/2026 | À confirmer |
-| Renvoi possible du lien | [x] | 11/12/2026 | À confirmer |
-| Accès limité tant que l'adresse n'est pas vérifiée | [x] | 11/12/2026 | À confirmer |
-| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | 11/12/2026 | À confirmer |
-| Ancienne adresse conservée jusqu'à la confirmation | [x] | 11/12/2026 | À confirmer |
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 11/12/2026 | ETU 1|
+| Lien de vérification envoyé à l'inscription | [x] | 11/12/2026 | ETU 1|
+| Renvoi possible du lien | [x] | 11/12/2026 | ETU 1|
+| Accès limité tant que l'adresse n'est pas vérifiée | [x] | 11/12/2026 | ETU 1|
+| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | 11/12/2026 | ETU 1|
+| Ancienne adresse conservée jusqu'à la confirmation | [x] | 11/12/2026 | ETU 1|
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
@@ -119,16 +119,21 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [ ] | … | … |
-| Enregistrement automatique à chaque changement de statut | [ ] | … | … |
-| Affichage chronologique dans le détail d'une commande | [ ] | … | … |
-| Transitions de statut autorisées définies et contrôlées côté serveur | [ ] | … | … |
+| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [x] | 11/12/2026 | ETU 1|
+| Enregistrement automatique à chaque changement de statut | [x] | 11/12/2026 | ETU 1|
+| Affichage chronologique dans le détail d'une commande | [x] | 11/12/2026 | ETU 1|
+| Transitions de statut autorisées définies et contrôlées côté serveur | [x] | 11/12/2026 | ETU 1|
 
 **Transitions autorisées (à compléter) :**
 
 | Statut de départ | Statuts possibles ensuite | Rôle autorisé |
 |---|---|---|
-| … | … | … |
+| `draft` (en attente) | `validated` (validé), `cancelled` (annulé) | Gestionnaire ou administrateur |
+| `validated` | `delivered` (remis), `cancelled` (annulé) | Gestionnaire ou administrateur |
+| `delivered` | Aucun changement de statut; le retour est enregistré par sa date réelle | Gestionnaire ou administrateur |
+| `cancelled` | Aucun | Aucun |
+
+La création est enregistrée comme état initial (`NULL` → `draft`). L'historique est écrit dans la même transaction que le changement; le projet doit appliquer `20261211_05_historique_statut_emprunt.php` à sa base existante. Tests de migration et de parcours dans l'application à compléter avant clôture.
 
 ---
 
@@ -167,6 +172,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Mot de passe oublié | Copilot dans VS Code | Implémenter le parcours de demande et de réinitialisation du mot de passe. | `php -l`, tests SQLite du modèle et de la migration, smoke tests HTTP ; fonctionnement confirmé dans le navigateur le 11/12/2026. Revue et explication par les deux membres à compléter. | Jeton haché et valable 30 minutes, envoi simulé en fichier privé, limite de trois demandes par adresse et par heure. |
 | etape 2 | Copilot | Implémenter la vérification de l'adresse e-mail à l'inscription et au changement d'adresse. | `php -l`, tests SQLite du modèle et de la migration, smoke tests HTTP ; fonctionnement confirmé dans le navigateur le 11/12/2026. Revue et explication par les deux membres à compléter. | Champ `email_verified_at` ajouté, envoi simulé en fichier privé, accès limité aux fonctions protégées tant que l'adresse n'est pas vérifiée. |
 | Journal des actions sensibles | Copilot dans VS Code | Enregistrer les actions sensibles et fournir une consultation administrateur filtrable. | Tests SQLite des filtres, de la pagination et du rollback transactionnel; tests HTTP de la page et de ses filtres. Revue et attribution ETU par les deux membres à compléter. | Réutilisation de la table `journal`, journalisation transactionnelle, page `/admin/journal`, migration des index et retrait des routes de mutation du journal. |
+| Etape 4 | Compilot | Ajoutes les interfaces pour l'historique des changements de statut des commandes. | `php -l`, tests SQLite du modèle et de la migration, smoke tests HTTP ; fonctionnement confirmé dans le navigateur le 11/12/2026. Revue et explication par les deux membres à compléter. | Table d'historique créée, enregistrement automatique à chaque changement de statut, affichage chronologique dans le détail d'une commande, transitions de statut autorisées définies et contrôlées côté serveur. |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
