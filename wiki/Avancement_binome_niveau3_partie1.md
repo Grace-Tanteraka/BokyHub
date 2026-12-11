@@ -159,7 +159,7 @@ La création est enregistrée comme état initial (`NULL` → `draft`). L'histor
 - [x] `schema.sql` et `seed.sql` à jour
 - [x] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : …**[https://github.com/Grace-Tanteraka/BokyHub/commit/a17e61bfac63e7f9ba77efdd0f89897f0566459d](https://github.com/Grace-Tanteraka/BokyHub/commit/a17e61bfac63e7f9ba77efdd0f89897f0566459d)
 
 ---
 
