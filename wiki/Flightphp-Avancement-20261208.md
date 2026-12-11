@@ -241,7 +241,7 @@ ORDER BY em.id DESC;
 - [x] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
 - [x] Changer son mot de passe en saisissant l'ancien
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : https://github.com/Grace-Tanteraka/BokyHub/commit/6147324cca69f6d40594ae3e56160d118063a687**
 
 ---
 
