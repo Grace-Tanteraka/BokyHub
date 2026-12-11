@@ -8,6 +8,7 @@ use flight\Engine;
 use app\models\UtilisateurModel;
 use app\models\RoleModel;
 use app\models\LangueModel;
+use app\models\JournalModel;
 
 class UtilisateurController
 {
@@ -165,16 +166,37 @@ class UtilisateurController
             return;
         }
 
-        $this->utilisateurModel->update(
-            $utilisateurId,
-            $data['nom'],
-            $data['email'],
-            $data['mot_de_passe'] !== '' ? $data['mot_de_passe'] : null,
-            $data['id_role'],
-            $data['id_langue'],
-            $data['notifications'],
-            $data['actif']
-        );
+        $roleAvant = (int) $utilisateur['id_role'];
+        $roleApres = (int) $data['id_role'];
+        $mettreAJour = function () use ($utilisateurId, $data): bool {
+            return $this->utilisateurModel->update(
+                $utilisateurId,
+                $data['nom'],
+                $data['email'],
+                $data['mot_de_passe'] !== '' ? $data['mot_de_passe'] : null,
+                $data['id_role'],
+                $data['id_langue'],
+                $data['notifications'],
+                $data['actif']
+            );
+        };
+
+        if ($roleAvant !== $roleApres) {
+            $journal = new JournalModel($this->app->db());
+            $modifie = $journal->executerEtEnregistrer(
+                (int) $_SESSION['user']['id'],
+                'changement_role_utilisateur',
+                'utilisateur #' . $utilisateurId . ': role_id ' . $roleAvant . ' -> ' . $roleApres,
+                $mettreAJour
+            );
+        } else {
+            $modifie = $mettreAJour();
+        }
+
+        if (!$modifie) {
+            $this->app->redirect('/utilisateurs/' . $utilisateurId . '/modifier?error=Modification+impossible.');
+            return;
+        }
 
         $this->app->redirect('/utilisateurs/' . $utilisateurId . '?success=Utilisateur+modifi%C3%A9+avec+succ%C3%A8s.');
     }
@@ -198,7 +220,20 @@ class UtilisateurController
             return;
         }
 
-        $this->utilisateurModel->delete((int) $utilisateur['id']);
+        $utilisateurId = (int) $utilisateur['id'];
+        $journal = new JournalModel($this->app->db());
+        if (!$journal->executerEtEnregistrer(
+            (int) $_SESSION['user']['id'],
+            'suppression_utilisateur',
+            'utilisateur #' . $utilisateurId,
+            function () use ($utilisateurId): bool {
+                return $this->utilisateurModel->delete($utilisateurId);
+            }
+        )) {
+            $this->app->redirect('/utilisateurs?error=Suppression+impossible.');
+            return;
+        }
+
         $this->app->redirect('/utilisateurs?success=Utilisateur+supprim%C3%A9+avec+succ%C3%A8s.');
     }
 

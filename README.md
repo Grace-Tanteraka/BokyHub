@@ -57,6 +57,15 @@ php app/database/migrations/20261211_04_verification_email.php
 ```
 
 Les nouveaux comptes doivent confirmer leur adresse avant de se connecter. Les liens de vérification expirent après 30 minutes; les renvois sont limités à trois par adresse et par heure. L’envoi est simulé dans `app/log/email-verification.log` (fichier privé et ignoré par Git). Lors d’un changement d’adresse dans le profil, l’adresse actuelle reste active jusqu’à la confirmation de la nouvelle. La migration marque les comptes déjà existants comme vérifiés pour préserver leur accès.
+### Journal des actions sensibles
+
+La table `journal` existante sert de journal d'audit. Pour une base existante, créez les index utilisés par les filtres :
+
+```bash
+php app/database/migrations/20261211_04_journal_audit.php
+```
+
+Le journal enregistre les échecs de connexion, les suppressions d'entités (logiques et définitives), les changements de rôle et les accès refusés. Les événements générés automatiquement n'enregistrent ni mot de passe ni jeton; les refus d'accès ne conservent pas les paramètres d'URL. Dans l'application, les entrées sont consultables mais ne peuvent pas être créées, modifiées ou supprimées manuellement. L'écran réservé à l'administrateur est disponible à `/admin/journal`, avec filtres par action, utilisateur et date.
 
 Pour ajouter les prix et convertir les emprunts existants vers le modèle avec lignes de détail sans recréer la base, exécutez la migration :
 

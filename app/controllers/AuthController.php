@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\models\UtilisateurModel;
+use app\models\JournalModel;
 use app\utils\Csrf;
 use app\utils\EmailVerificationSender;
 use app\utils\Flash;
@@ -16,11 +17,13 @@ class AuthController
 
     protected Engine $app;
     private UtilisateurModel $utilisateurs;
+    private JournalModel $journal;
 
     public function __construct($app)
     {
         $this->app = $app;
         $this->utilisateurs = new UtilisateurModel($app->db());
+        $this->journal = new JournalModel($app->db());
     }
 
     /** GET /inscription */
@@ -173,6 +176,7 @@ class AuthController
             // Compte temporairement bloqué : on ne teste même pas le mot de passe
             if ($utilisateur && $this->utilisateurs->estBloque($utilisateur)) {
                 $minutes = $this->utilisateurs->minutesRestantes($utilisateur);
+                $this->journaliserEchecConnexion($utilisateur, $email, false, 'compte bloqué');
                 Flash::set('erreur', "Trop de tentatives échouées. Réessayez dans $minutes minute(s).");
                 $this->rendreConnexion($email, []);
                 return;
@@ -188,9 +192,7 @@ class AuthController
             }
 
             if (!$valide) {
-                if ($utilisateur) {
-                    $this->utilisateurs->enregistrerEchec((int) $utilisateur['id']);
-                }
+                $this->journaliserEchecConnexion($utilisateur, $email, $utilisateur !== null);
                 // Message unique : on ne dit jamais si c'est l'e-mail ou le mot de passe
                 Flash::set('erreur', "E-mail ou mot de passe incorrect.");
                 $this->rendreConnexion($email, []);
@@ -199,6 +201,7 @@ class AuthController
 
             // Mot de passe correct, mais compte désactivé par l'administrateur
             if ((int) $utilisateur['actif'] !== 1) {
+                $this->journaliserEchecConnexion($utilisateur, $email, false, 'compte désactivé');
                 Flash::set('erreur', "Ce compte est désactivé. Contactez l'administrateur.");
                 $this->rendreConnexion($email, []);
                 return;
@@ -541,6 +544,34 @@ class AuthController
             'flash'   => Flash::consume(),
             'nonce'   => $this->app->get('csp_nonce'),
         ]);
+    }
+
+    private function journaliserEchecConnexion(
+        ?array $utilisateur,
+        string $email,
+        bool $incrementeTentatives,
+        string $precision = ''
+    ): void {
+        $idUtilisateur = $utilisateur !== null ? (int) $utilisateur['id'] : null;
+        $cible = $idUtilisateur !== null
+            ? 'utilisateur #' . $idUtilisateur
+            : 'adresse_sha256:' . hash('sha256', $email);
+        if ($precision !== '') {
+            $cible .= ' (' . $precision . ')';
+        }
+
+        $this->journal->executerEtEnregistrer(
+            $idUtilisateur,
+            'connexion_echouee',
+            $cible,
+            function () use ($idUtilisateur, $incrementeTentatives): bool {
+                if ($incrementeTentatives && $idUtilisateur !== null) {
+                    $this->utilisateurs->enregistrerEchec($idUtilisateur);
+                }
+
+                return true;
+            }
+        );
     }
 
     private function rendreDemandeReinitialisation(string $email, array $erreurs): void

@@ -8,6 +8,7 @@ use app\utils\Csrf;
 use flight\Engine;
 use app\models\LivreModel;
 use app\models\CategorieModel;
+use app\models\JournalModel;
 
 class LivreController
 {
@@ -332,7 +333,20 @@ class LivreController
             return;
         }
 
-        $this->livreModel->softDelete((int) $livre['id']);
+        $livreId = (int) $livre['id'];
+        $journal = new JournalModel($this->app->db());
+        if (!$journal->executerEtEnregistrer(
+            (int) $_SESSION['user']['id'],
+            'suppression_logique_livre',
+            'livre #' . $livreId,
+            function () use ($livreId): bool {
+                return $this->livreModel->softDelete($livreId);
+            }
+        )) {
+            $this->app->redirect($this->ajouterMessageQuery($this->urlRetourListe(), 'error', 'Suppression impossible.'));
+            return;
+        }
+
         $this->app->redirect(
             $this->ajouterMessageQuery($this->urlRetourListe(), 'success', 'Livre supprimé avec succès.')
         );
@@ -381,7 +395,16 @@ class LivreController
             return;
         }
 
-        if (!$this->livreModel->deletePermanently((int) $livre['id'])) {
+        $livreId = (int) $livre['id'];
+        $journal = new JournalModel($this->app->db());
+        if (!$journal->executerEtEnregistrer(
+            (int) $_SESSION['user']['id'],
+            'suppression_definitive_livre',
+            'livre #' . $livreId,
+            function () use ($livreId): bool {
+                return $this->livreModel->deletePermanently($livreId);
+            }
+        )) {
             $this->app->redirect('/corbeille?error=Suppression+impossible+tant+que+des+exemplaires+sont+li%C3%A9s+%C3%A0+ce+livre.');
             return;
         }

@@ -12,10 +12,5 @@ require __DIR__ . "/../../partials/header.php";
         <div class="bh-detail-item"><dt>Cible</dt><dd><?= htmlspecialchars((string) $journal['cible'], ENT_QUOTES, 'UTF-8') ?></dd></div>
         <div class="bh-detail-item"><dt>Date</dt><dd><?= htmlspecialchars((string) $journal['date_action'], ENT_QUOTES, 'UTF-8') ?></dd></div>
     </dl>
-    
-    <div class="d-flex gap-2">
-        <a href="/journaux/<?= (int) $journal['id'] ?>/modifier" class="btn btn-outline-primary">Modifier</a>
-        <a href="/journaux/<?= (int) $journal['id'] ?>/supprimer" class="btn btn-outline-danger">Supprimer</a>
-    </div>
 </div>
 <?php require __DIR__ . "/../../partials/footer.php"; ?>

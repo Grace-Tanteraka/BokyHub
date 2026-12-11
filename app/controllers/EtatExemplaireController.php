@@ -6,6 +6,7 @@ use app\utils\RoleView;
 
 use flight\Engine;
 use app\models\EtatExemplaireModel;
+use app\models\JournalModel;
 
 class EtatExemplaireController
 {
@@ -137,7 +138,20 @@ class EtatExemplaireController
             return;
         }
 
-        $this->etatModel->delete((int) $etat['id']);
+        $etatId = (int) $etat['id'];
+        $journal = new JournalModel($this->app->db());
+        if (!$journal->executerEtEnregistrer(
+            (int) $_SESSION['user']['id'],
+            'suppression_etat_exemplaire',
+            'etat_exemplaire #' . $etatId,
+            function () use ($etatId): bool {
+                return $this->etatModel->delete($etatId);
+            }
+        )) {
+            $this->app->redirect('/etats-exemplaires?error=Suppression+impossible.');
+            return;
+        }
+
         $this->app->redirect('/etats-exemplaires?success=%C3%89tat+supprim%C3%A9+avec+succ%C3%A8s.');
     }
 

@@ -94,19 +94,24 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table `AuditLog` ajoutée au schéma | [ ] | … | … |
-| Connexions échouées enregistrées | [ ] | … | … |
-| Suppressions (logiques et définitives) enregistrées | [ ] | … | … |
-| Changements de rôle enregistrés | [ ] | … | … |
-| Écran `/admin/journal` réservé à l'administrateur | [ ] | … | … |
-| Liste paginée avec filtre par action, utilisateur et date | [ ] | … | … |
-| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [ ] | … | … |
+| Table `journal` existante réutilisée et index d'audit ajoutés au schéma | [x] | 11/12/2026 | ETU 2 |
+| Connexions échouées enregistrées | [x] | 11/12/2026 | ETU 2 |
+| Suppressions (logiques et définitives) enregistrées | [x] | 11/12/2026 | ETU 2 |
+| Changements de rôle enregistrés | [x] | 11/12/2026 | ETU 2 |
+| Accès refusés enregistrés sans la chaîne de requête | [x] | 11/12/2026 | ETU 2 |
+| Écran `/admin/journal` réservé à l'administrateur | [x] | 11/12/2026 | ETU 2 |
+| Liste paginée avec filtre par action, utilisateur et date | [x] | 11/12/2026 | ETU 2 |
+| Journal en lecture seule dans l'application (routes de mutation retirées) | [x] | 11/12/2026 | ETU 2 |
+| Aucun mot de passe ni jeton enregistré par les événements automatiques | [x] | 11/12/2026 | ETU 2 |
 
 **Liste des actions journalisées et justification de chacune :**
 
 | Action | Raison de la journaliser |
 |---|---|
-| … | … |
+| `connexion_echouee` | Repérer les tentatives de connexion échouées; l'adresse inconnue est stockée sous forme d'empreinte, jamais le mot de passe. |
+| `suppression_logique_livre`, `suppression_definitive_livre`, et suppressions de livres, emprunts, exemplaires, catégories, états, langues, rôles et utilisateurs | Garder une trace de l'entité supprimée, de l'auteur et de la date, y compris pour les suppressions définitives. |
+| `changement_role_utilisateur` | Repérer les changements de privilèges et identifier l'ancien et le nouveau rôle. |
+| `acces_refuse` | Détecter les accès non autorisés; seul le chemin est conservé, sans paramètres d'URL susceptibles de contenir un jeton. |
 
 ---
 
@@ -161,6 +166,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 |---|---|---|---|---|
 | Mot de passe oublié | Copilot dans VS Code | Implémenter le parcours de demande et de réinitialisation du mot de passe. | `php -l`, tests SQLite du modèle et de la migration, smoke tests HTTP ; fonctionnement confirmé dans le navigateur le 11/12/2026. Revue et explication par les deux membres à compléter. | Jeton haché et valable 30 minutes, envoi simulé en fichier privé, limite de trois demandes par adresse et par heure. |
 | etape 2 | Copilot | Implémenter la vérification de l'adresse e-mail à l'inscription et au changement d'adresse. | `php -l`, tests SQLite du modèle et de la migration, smoke tests HTTP ; fonctionnement confirmé dans le navigateur le 11/12/2026. Revue et explication par les deux membres à compléter. | Champ `email_verified_at` ajouté, envoi simulé en fichier privé, accès limité aux fonctions protégées tant que l'adresse n'est pas vérifiée. |
+| Journal des actions sensibles | Copilot dans VS Code | Enregistrer les actions sensibles et fournir une consultation administrateur filtrable. | Tests SQLite des filtres, de la pagination et du rollback transactionnel; tests HTTP de la page et de ses filtres. Revue et attribution ETU par les deux membres à compléter. | Réutilisation de la table `journal`, journalisation transactionnelle, page `/admin/journal`, migration des index et retrait des routes de mutation du journal. |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
