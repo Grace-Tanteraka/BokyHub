@@ -27,6 +27,11 @@ class SessionExpirationMiddleware
             return;
         }
 
+        $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+        if ($path === '/email/verifier' || $path === '/email/renvoyer') {
+            return;
+        }
+
         $derniere = $_SESSION['derniere_activite'] ?? 0;
 
         if (time() - $derniere > self::DUREE_INACTIVITE) {
