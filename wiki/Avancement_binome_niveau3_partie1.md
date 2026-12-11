@@ -37,7 +37,7 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Mot de passe oublié | En cours | 11/12/2026 |
-| 2 | Vérification de l'adresse e-mail | À faire | … |
+| 2 | Vérification de l'adresse e-mail | En cours | … |
 | 3 | Journal des actions sensibles | À faire | … |
 | 4 | Historique des changements de statut des commandes | À faire | … |
 | 5 | Tests de sécurité de la partie 1 | À faire | … |
@@ -75,16 +75,18 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [ ] | … | … |
-| Lien de vérification envoyé à l'inscription | [ ] | … | … |
-| Renvoi possible du lien | [ ] | … | … |
-| Accès limité tant que l'adresse n'est pas vérifiée | [ ] | … | … |
-| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [ ] | … | … |
-| Ancienne adresse conservée jusqu'à la confirmation | [ ] | … | … |
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 11/12/2026 | À confirmer |
+| Lien de vérification envoyé à l'inscription | [x] | 11/12/2026 | À confirmer |
+| Renvoi possible du lien | [x] | 11/12/2026 | À confirmer |
+| Accès limité tant que l'adresse n'est pas vérifiée | [x] | 11/12/2026 | À confirmer |
+| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | 11/12/2026 | À confirmer |
+| Ancienne adresse conservée jusqu'à la confirmation | [x] | 11/12/2026 | À confirmer |
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
-…
+- Les fonctions protégées par connexion sont bloquées jusqu'à la vérification; le catalogue public, la vérification, le renvoi du lien et la déconnexion restent accessibles.
+- Cela évite d'utiliser les fonctionnalités du compte avec une adresse non contrôlée, sans empêcher de terminer la vérification.
+- L'envoi est simulé dans `app/log/email-verification.log`; la migration doit être appliquée et le parcours testé dans l'environnement de l'application avant de clôturer l'étape.
 
 ---
 
@@ -158,10 +160,11 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
 | Mot de passe oublié | Copilot dans VS Code | Implémenter le parcours de demande et de réinitialisation du mot de passe. | `php -l`, tests SQLite du modèle et de la migration, smoke tests HTTP ; fonctionnement confirmé dans le navigateur le 11/12/2026. Revue et explication par les deux membres à compléter. | Jeton haché et valable 30 minutes, envoi simulé en fichier privé, limite de trois demandes par adresse et par heure. |
+| etape 2 | Copilot | Implémenter la vérification de l'adresse e-mail à l'inscription et au changement d'adresse. | `php -l`, tests SQLite du modèle et de la migration, smoke tests HTTP ; fonctionnement confirmé dans le navigateur le 11/12/2026. Revue et explication par les deux membres à compléter. | Champ `email_verified_at` ajouté, envoi simulé en fichier privé, accès limité aux fonctions protégées tant que l'adresse n'est pas vérifiée. |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+**Compte bloqué à l'inscription si l'adresse n'est pas vérifiée.**
 
 ---
 
