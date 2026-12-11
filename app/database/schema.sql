@@ -68,6 +68,7 @@ CREATE TABLE livre
     auteur           VARCHAR(255) NOT NULL,
     annee            INTEGER,                        -- année vérifiée côté PHP
     prix             DECIMAL(10, 2) NOT NULL DEFAULT 0 CHECK (prix >= 0),
+    seuil_stock      INTEGER CHECK (seuil_stock IS NULL OR seuil_stock > 0),
     id_categorie     INTEGER NOT NULL,
     supprime         INTEGER NOT NULL DEFAULT 0,     -- suppression logique : 1 = dans la corbeille
     date_suppression TEXT,
