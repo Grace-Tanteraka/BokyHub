@@ -30,8 +30,16 @@ require __DIR__ . '/../partials/header.php';
                             <td><?= htmlspecialchars((string) $livre['date_suppression'], ENT_QUOTES, 'UTF-8') ?></td>
                             <td><?= (int) $livre['nombre_exemplaires'] ?></td>
                             <td class="text-nowrap">
+                                <form method="post" action="/corbeille/livres/<?= (int) $livre['id'] ?>/restaurer" class="d-inline">
+                                    <input type="hidden" name="submission_token" value="<?= htmlspecialchars(\app\utils\Csrf::submissionToken(), ENT_QUOTES, 'UTF-8') ?>">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">
+                                        <i class="fa-solid fa-rotate-left me-1" aria-hidden="true"></i>Restaurer
+                                    </button>
+                                </form>
                                 <?php if ((int) $livre['nombre_exemplaires'] === 0): ?>
-                                    <a href="/corbeille/livres/<?= (int) $livre['id'] ?>/supprimer-definitivement" class="btn btn-sm btn-outline-danger">Supprimer définitivement</a>
+                                    <a href="/corbeille/livres/<?= (int) $livre['id'] ?>/supprimer-definitivement" class="btn btn-sm btn-outline-danger">
+                                        <i class="fa-solid fa-trash me-1" aria-hidden="true"></i>Supprimer définitivement
+                                    </a>
                                 <?php else: ?>
                                     <span class="text-muted">Conservé pour l'historique</span>
                                 <?php endif; ?>

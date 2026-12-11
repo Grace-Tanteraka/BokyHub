@@ -18,7 +18,7 @@ require __DIR__ . '/../partials/header.php';
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0 bh-table">
                 <thead>
-                    <tr><th>ID</th><th>Titre</th><th>Auteur</th><th>Catégorie</th><th>Date de suppression</th><th>Exemplaires liés</th></tr>
+                    <tr><th>ID</th><th>Titre</th><th>Auteur</th><th>Catégorie</th><th>Date de suppression</th><th>Exemplaires liés</th><th>Action</th></tr>
                 </thead>
                 <tbody>
                     <?php foreach ($livres as $livre): ?>
@@ -29,6 +29,14 @@ require __DIR__ . '/../partials/header.php';
                             <td><?= htmlspecialchars((string) $livre['categorie_nom'], ENT_QUOTES, 'UTF-8') ?></td>
                             <td><?= htmlspecialchars((string) $livre['date_suppression'], ENT_QUOTES, 'UTF-8') ?></td>
                             <td><?= (int) $livre['nombre_exemplaires'] ?></td>
+                            <td class="text-nowrap">
+                                <form method="post" action="/corbeille/livres/<?= (int) $livre['id'] ?>/restaurer" class="d-inline">
+                                    <input type="hidden" name="submission_token" value="<?= htmlspecialchars(\app\utils\Csrf::submissionToken(), ENT_QUOTES, 'UTF-8') ?>">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">
+                                        <i class="fa-solid fa-rotate-left me-1" aria-hidden="true"></i>Restaurer
+                                    </button>
+                                </form>
+                            </td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>

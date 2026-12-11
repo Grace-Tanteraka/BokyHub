@@ -156,6 +156,21 @@ class LivreController
         ]);
     }
 
+    public function restoreLivre($id = null): void
+    {
+        $livre = $this->findDeletedLivreOr404($id);
+        if ($livre === null) {
+            return;
+        }
+
+        if (!$this->livreModel->restore((int) $livre['id'])) {
+            $this->app->redirect('/corbeille?error=La+restauration+du+livre+a+%C3%A9chou%C3%A9.');
+            return;
+        }
+
+        $this->app->redirect('/corbeille?success=Livre+restaur%C3%A9+avec+succ%C3%A8s.');
+    }
+
     /**
      * Affiche le formulaire de création d'un livre (GET /livres/creer).
      */

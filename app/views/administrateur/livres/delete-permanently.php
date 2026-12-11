@@ -19,6 +19,7 @@ require __DIR__ . '/../../partials/header.php';
         </div>
     <?php else: ?>
         <form method="post" action="/corbeille/livres/<?= (int) $livre['id'] ?>/supprimer-definitivement" class="d-flex gap-2 mt-4">
+            <input type="hidden" name="submission_token" value="<?= htmlspecialchars(\app\utils\Csrf::submissionToken(), ENT_QUOTES, 'UTF-8') ?>">
             <input type="hidden" name="csrf" value="<?= htmlspecialchars(\app\utils\Csrf::token(), ENT_QUOTES, 'UTF-8') ?>">
             <button type="submit" class="btn btn-danger">Confirmer la suppression définitive</button>
             <a href="/corbeille" class="btn btn-outline-secondary">Annuler</a>

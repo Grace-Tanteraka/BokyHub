@@ -351,6 +351,23 @@ class LivreModel
         return $stmt->rowCount() > 0;
     }
 
+    /**
+     * Restaure un livre depuis la corbeille.
+     */
+    public function restore(int $id): bool
+    {
+        $stmt = $this->db->prepare(
+            'UPDATE livre
+             SET supprime = 0,
+                 date_suppression = NULL
+             WHERE id = :id AND supprime = 1'
+        );
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->rowCount() === 1;
+    }
+
     public function deletePermanently(int $id): bool
     {
         $stmt = $this->db->prepare(

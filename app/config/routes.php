@@ -87,6 +87,7 @@ $router->group('', function (Router $router) use ($app, $commun) {
     $router->group('', function (Router $router) {
         $router->get('/tableau-de-bord', [PageController::class, 'tableauDeBord']);
         $router->get('/corbeille',       [LivreController::class, 'listCorbeille']);
+        $router->post('/corbeille/livres/@id/restaurer', [LivreController::class, 'restoreLivre']);
 
         // Catégories
         $router->get('/categories',               [CategorieController::class, 'listCategories']);
