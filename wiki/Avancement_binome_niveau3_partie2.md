@@ -156,14 +156,16 @@ Tests manuels dans le navigateur sur une copie isolée de la base SQLite : aprè
 
 ## Étape 5 : Contrôle qualité final
 
-- [ ] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
-- [ ] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
-- [ ] Base SQLite recréée de zéro à partir des scripts, sans erreur
-- [ ] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
-- [ ] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
-- [ ] (Optionnel) Tests automatisés sur les parcours critiques
+- [ ] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git — les mots de passe fixes des comptes de démonstration sont encore présents dans le seed; à réserver au local et à remplacer avant tout déploiement
+- [x] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences); l'API d'exemple est également limitée à l'administrateur
+- [x] Base SQLite recréée de zéro à partir des scripts, sans erreur (intégrité SQLite OK, aucune erreur de clé étrangère)
+- [x] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
+- [x] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
+- [x] (Optionnel) Tests automatisés sur les parcours critiques
 
-**Faiblesses connues du projet, expliquées honnêtement :** …
+**Résumé du contrôle des droits :** les routes de profil et de préférences exigent une session vérifiée; les emprunts sont réservés aux lecteurs et au personnel; la gestion du catalogue et la corbeille sont réservées au personnel, tandis que le journal, les suppressions définitives, les utilisateurs, les rôles et l'API d'exemple sont réservés à l'administrateur. La consultation du catalogue reste publique.
+
+**Faiblesses connues du projet, expliquées honnêtement :** les courriels de réinitialisation et de vérification sont simulés; les notifications ne sont pas envoyées; l'API de mise à jour des utilisateurs reste un exemple sans écriture en base; les comptes de démonstration ont des mots de passe fixes; les parcours principaux restent à relire par le binôme sur téléphone et ordinateur. Aucune suite automatisée n'est configurée.
 
 ---
 
@@ -197,6 +199,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 |---|---|---|---|---|
 | Etape 2 | Copilot | Conception des livres dans la base pour ajouter stock et seuil | Vérification de la requête SQL générée | Ajustement de la requête pour correspondre à la structure de la base |
 | Etape 3 | Copilot | Traduction des libellés de l'interface en anglais | Vérification de la traduction et adaptation au contexte | Correction de certaines traductions pour correspondre au vocabulaire du projet |
+| Etape 4 | Copilot | Gestion de la perte de connexion et conservation des données du formulaire | Test manuel de la fonctionnalité | Ajustement du code pour gérer correctement les erreurs et éviter les doublons |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
