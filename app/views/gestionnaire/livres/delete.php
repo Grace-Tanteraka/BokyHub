@@ -1,9 +1,11 @@
 <?php
 $pageTitle = 'BokyHub - Confirmer la suppression';
 require __DIR__ . '/../../partials/header.php';
+$urlRetour = $urlRetour ?? '/livres';
+$queryRetour = '?' . http_build_query(['retour' => $urlRetour]);
 ?>
 <p class="mb-3">
-    <a href="/livres" class="text-decoration-none">
+    <a href="<?= htmlspecialchars($urlRetour, ENT_QUOTES, 'UTF-8') ?>" class="text-decoration-none">
         <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i> Retour à la liste
     </a>
 </p>
@@ -19,12 +21,12 @@ require __DIR__ . '/../../partials/header.php';
         <li><strong>Prix (MGA) :</strong> <?= number_format((float) $livre['prix'], 2, ',', ' ') ?></li>
         <li><strong>Catégorie :</strong> <?= htmlspecialchars((string) $livre['categorie_nom'], ENT_QUOTES, 'UTF-8') ?></li>
     </ul>
-    <form method="post" action="/livres/<?= (int) $livre['id'] ?>/supprimer" class="d-flex gap-2 mt-4">
+    <form method="post" action="<?= htmlspecialchars($actionUrl ?? '/livres/' . (int) $livre['id'] . '/supprimer', ENT_QUOTES, 'UTF-8') ?>" class="d-flex gap-2 mt-4">
         <input type="hidden" name="submission_token" value="<?= htmlspecialchars(\app\utils\Csrf::submissionToken(), ENT_QUOTES, 'UTF-8') ?>">
         <button type="submit" class="btn btn-danger">
             <i class="fa-solid fa-trash me-1" aria-hidden="true"></i> Oui, supprimer
         </button>
-        <a href="/livres/<?= (int) $livre['id'] ?>" class="btn btn-outline-secondary">Non, annuler</a>
+        <a href="/livres/<?= (int) $livre['id'] ?><?= htmlspecialchars($queryRetour, ENT_QUOTES, 'UTF-8') ?>" class="btn btn-outline-secondary">Non, annuler</a>
     </form>
 </div>
 <?php require __DIR__ . '/../../partials/footer.php'; ?>

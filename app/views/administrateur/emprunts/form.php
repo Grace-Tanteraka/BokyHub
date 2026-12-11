@@ -17,17 +17,7 @@ require __DIR__ . "/../../partials/header.php";
 
     <form method="post" action="<?= htmlspecialchars((string) $actionUrl, ENT_QUOTES, 'UTF-8') ?>">
         <input type="hidden" name="submission_token" value="<?= htmlspecialchars(\app\utils\Csrf::submissionToken(), ENT_QUOTES, 'UTF-8') ?>">
-        <div>
-            <label for="id_exemplaires">Livres / exemplaires :</label>
-            <select id="id_exemplaires" name="id_exemplaires[]" multiple size="8" required>
-                <?php foreach ($exemplaires as $ex): ?>
-                    <option value="<?= (int) $ex['id'] ?>" <?= in_array((int) $ex['id'], $selectedExemplaires, true) ? 'selected' : '' ?>>
-                        <?= htmlspecialchars((string) $ex['code'] . ' (' . $ex['livre_titre'] . ', ' . number_format((float) $ex['livre_prix'], 2, ',', ' ') . ' MGA)', ENT_QUOTES, 'UTF-8') ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
-            <small>Vous pouvez sélectionner plusieurs exemplaires avec Ctrl (Windows/Linux) ou Cmd (Mac).</small>
-        </div>
+        <?php require __DIR__ . '/../../partials/emprunt-exemplaires-picker.php'; ?>
         <p>Le prix courant de chaque livre est enregistré dans son détail au moment de la création. La date de retour réelle s'applique à tout l'emprunt.</p>
         <?php if (!empty($lecteur)): ?>
             <p>Demande pour <?= htmlspecialchars((string) $lecteur['nom'], ENT_QUOTES, 'UTF-8') ?>. Elle sera enregistrée en brouillon et devra être validée par le personnel.</p>

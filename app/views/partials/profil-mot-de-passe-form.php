@@ -36,7 +36,7 @@ require __DIR__ . '/header.php';
         <div>
             <label class="form-label" for="nouveau_mot_de_passe">Nouveau mot de passe</label>
             <input class="form-control<?= isset($erreurs['nouveau_mot_de_passe']) ? ' is-invalid' : '' ?>"
-                   type="password" id="nouveau_mot_de_passe" name="nouveau_mot_de_passe" required minlength="8" maxlength="72"
+                   type="password" id="nouveau_mot_de_passe" name="nouveau_mot_de_passe" required minlength="6" maxlength="72"
                    autocomplete="new-password"
                    <?= isset($erreurs['nouveau_mot_de_passe']) ? 'aria-invalid="true" aria-describedby="erreur-nouveau-mot-de-passe"' : '' ?>>
             <?php if (isset($erreurs['nouveau_mot_de_passe'])): ?>
@@ -47,7 +47,7 @@ require __DIR__ . '/header.php';
         <div>
             <label class="form-label" for="confirmation">Confirmer le nouveau mot de passe</label>
             <input class="form-control<?= isset($erreurs['confirmation']) ? ' is-invalid' : '' ?>"
-                   type="password" id="confirmation" name="confirmation" required minlength="8" maxlength="72"
+                   type="password" id="confirmation" name="confirmation" required minlength="6" maxlength="72"
                    autocomplete="new-password"
                    <?= isset($erreurs['confirmation']) ? 'aria-invalid="true" aria-describedby="erreur-confirmation"' : '' ?>>
             <?php if (isset($erreurs['confirmation'])): ?>

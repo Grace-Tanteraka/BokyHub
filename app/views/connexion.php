@@ -48,7 +48,7 @@
                 <p>Cliquez sur un rôle pour préremplir les identifiants, puis connectez-vous.</p>
                 <div class="comptes-test-actions">
                     <button type="button" class="compte-test"
-                            data-email="rakoto@bokyhub.mg" data-password="user123">
+                            data-email="rakoto@bokyhub.mg" data-password="user123!">
                         <span>Lecteur</span><small>rakoto@bokyhub.mg</small>
                     </button>
                     <button type="button" class="compte-test"

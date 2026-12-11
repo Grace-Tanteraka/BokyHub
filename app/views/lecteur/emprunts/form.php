@@ -17,17 +17,8 @@ require __DIR__ . '/../../partials/header.php';
 
     <p>La demande sera transmise au bibliothécaire ou à l’administrateur pour validation.</p>
     <form method="post" action="<?= htmlspecialchars((string) $actionUrl, ENT_QUOTES, 'UTF-8') ?>">
-        <div>
-            <label for="id_exemplaires">Livres / exemplaires :</label>
-            <select id="id_exemplaires" name="id_exemplaires[]" multiple size="8" required>
-                <?php foreach ($exemplaires as $ex): ?>
-                    <option value="<?= (int) $ex['id'] ?>" <?= in_array((int) $ex['id'], $selectedExemplaires, true) ? 'selected' : '' ?>>
-                        <?= htmlspecialchars((string) $ex['code'] . ' (' . $ex['livre_titre'] . ', ' . number_format((float) $ex['livre_prix'], 2, ',', ' ') . ' MGA)', ENT_QUOTES, 'UTF-8') ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
-            <small>Vous pouvez sélectionner plusieurs exemplaires avec Ctrl (Windows/Linux) ou Cmd (Mac).</small>
-        </div>
+        <input type="hidden" name="submission_token" value="<?= htmlspecialchars(\app\utils\Csrf::submissionToken(), ENT_QUOTES, 'UTF-8') ?>">
+        <?php require __DIR__ . '/../../partials/emprunt-exemplaires-picker.php'; ?>
         <div>
             <label for="date_emprunt">Date de la demande :</label>
             <input type="date" id="date_emprunt" name="date_emprunt" value="<?= htmlspecialchars((string) ($formData['date_emprunt'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required>

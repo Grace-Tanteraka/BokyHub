@@ -1,9 +1,10 @@
 <?php
 $pageTitle = 'BokyHub - ' . ($mode === 'edit' ? 'Modifier un livre' : 'Ajouter un livre');
 require __DIR__ . '/../../partials/header.php';
+$urlRetour = $urlRetour ?? '/livres';
 ?>
 <p class="mb-3">
-    <a href="/livres" class="text-decoration-none">
+    <a href="<?= htmlspecialchars($urlRetour, ENT_QUOTES, 'UTF-8') ?>" class="text-decoration-none">
         <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i> Retour à la liste
     </a>
 </p>

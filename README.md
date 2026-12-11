@@ -49,6 +49,20 @@ Les livres existants reçoivent `0` pour `prix` si aucun prix n'était enregistr
 
 La migration ajoute aussi `total_price` aux emprunts existants et l'initialise à partir de la somme des `unit_price` de leurs détails. Chaque emprunt suit le cycle `draft` → `validated` → `delivered`, avec annulation possible avant la remise. Les demandes commencent en brouillon; un gestionnaire ou un administrateur les valide et enregistre ensuite la remise. Le retour est indiqué par `date_retour_reelle` sans ajouter de statut supplémentaire. Les anciennes lignes d'emprunt sont migrées en `delivered` afin de conserver leur sens et de ne pas réserver de nouveau les exemplaires déjà rendus.
 
+### Tester l'état vide des emprunts
+
+Ces scripts s'appliquent uniquement à une copie de test de la base. Ils refusent le fichier `app/database/bokyhub.db` du projet et demandent une confirmation explicite. Le premier sauvegarde les emprunts et leurs détails dans des tables de sauvegarde de la copie, puis vide `emprunt` (les détails sont supprimés par la clé étrangère `ON DELETE CASCADE`). Le second supprime les emprunts créés pendant le test, restaure les données sauvegardées et supprime les tables de sauvegarde.
+
+Arrêtez d'abord le serveur, puis créez la copie de test :
+
+```bash
+cp app/database/bokyhub.db /tmp/bokyhub-emprunts-test.db
+php app/database/migrations/20261211_01_vider_emprunts_test.php /tmp/bokyhub-emprunts-test.db
+php app/database/migrations/20261211_02_restaurer_emprunts_test.php /tmp/bokyhub-emprunts-test.db
+```
+
+Confirmez respectivement avec `VIDER LES EMPRUNTS` et `RESTAURER LES EMPRUNTS`. N'exécutez pas ces scripts sur une base de production.
+
 ## Lancement
 
 Démarrez le serveur de développement depuis la racine du projet :

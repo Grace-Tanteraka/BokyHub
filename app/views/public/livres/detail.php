@@ -1,17 +1,18 @@
 <?php
 $pageTitle = 'BokyHub - Détail du livre';
 require __DIR__ . '/../../partials/header.php';
+$urlRetour = $urlRetour ?? '/livres';
 ?>
 <p class="mb-3">
-    <a href="/livres" class="text-decoration-none">
+    <a href="<?= htmlspecialchars($urlRetour, ENT_QUOTES, 'UTF-8') ?>" class="text-decoration-none">
         <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i> Retour à la liste
     </a>
 </p>
 
 <div class="bh-card p-4">
-    <div class="d-flex justify-content-between align-items-start mb-3">
-        <h1 class="mb-0"><?= htmlspecialchars((string) $livre['titre'], ENT_QUOTES, 'UTF-8') ?></h1>
-        <span class="badge bh-badge-category">
+    <div class="bh-livre-detail-header">
+        <h1 class="bh-livre-detail-title mb-0"><?= htmlspecialchars((string) $livre['titre'], ENT_QUOTES, 'UTF-8') ?></h1>
+        <span class="badge bh-badge-category bh-livre-detail-category">
             <i class="fa-solid fa-tag me-1" aria-hidden="true"></i>
             <?= htmlspecialchars((string) $livre['categorie_nom'], ENT_QUOTES, 'UTF-8') ?>
         </span>

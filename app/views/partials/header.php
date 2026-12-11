@@ -3,12 +3,16 @@
 declare(strict_types=1);
 
 use app\utils\Csrf;
+use app\utils\Breadcrumb;
 use app\utils\Menu;
 
 $utilisateurConnecte = $_SESSION['user'] ?? null;
 $chemin = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $estActif = fn(string $url): bool => $chemin === $url || str_starts_with($chemin, $url . '/');
 $titrePage = htmlspecialchars((string) ($titre ?? ($pageTitle ?? 'BokyHub')), ENT_QUOTES, 'UTF-8');
+$requestQuery = $_GET;
+$urlRetourListe = Breadcrumb::validatedBookListUrl($requestQuery['retour'] ?? null);
+$filAriane = Breadcrumb::forPath($chemin, $urlRetourListe);
 
 $successMsg = $flashSuccess ?? ($_GET['success'] ?? null);
 $errorMsg = $flashError ?? ($_GET['error'] ?? null);
@@ -25,7 +29,7 @@ $errorMsg = $flashError ?? ($_GET['error'] ?? null);
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/bokyhub.css?v=books-filter-1">
+    <link rel="stylesheet" href="/assets/css/bokyhub.css?v=book-detail-mobile-1">
 </head>
 <body>
 <a class="lien-evitement visually-hidden-focusable" href="#contenu">Aller au contenu</a>
@@ -92,6 +96,22 @@ $errorMsg = $flashError ?? ($_GET['error'] ?? null);
 </nav>
 
 <main class="container conteneur pb-5" id="contenu">
+    <?php if ($filAriane !== []): ?>
+        <nav class="bh-breadcrumb-wrap" aria-label="Fil d’Ariane">
+            <ol class="bh-breadcrumb">
+                <?php foreach ($filAriane as $element): ?>
+                    <li<?= $element['url'] === null ? ' aria-current="page"' : '' ?>>
+                        <?php if ($element['url'] !== null): ?>
+                            <a href="<?= htmlspecialchars($element['url'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($element['label'], ENT_QUOTES, 'UTF-8') ?></a>
+                        <?php else: ?>
+                            <span><?= htmlspecialchars($element['label'], ENT_QUOTES, 'UTF-8') ?></span>
+                        <?php endif; ?>
+                    </li>
+                <?php endforeach; ?>
+            </ol>
+        </nav>
+    <?php endif; ?>
+
     <?php foreach (($flash ?? []) as $f): ?>
         <?php
         $type = (string) ($f['type'] ?? 'info');

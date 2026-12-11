@@ -2,6 +2,7 @@
 
 namespace app\controllers;
 
+use app\utils\Breadcrumb;
 use app\utils\RoleView;
 use app\utils\Csrf;
 use flight\Engine;
@@ -39,6 +40,21 @@ class LivreController
             $nombre = filter_var($valeur, FILTER_VALIDATE_INT, ['options' => ['min_range' => $min, 'max_range' => $max]]);
             return $nombre === false ? null : (int) $nombre;
         };
+        $prixOuNull = static function ($valeur): ?string {
+            if (!is_scalar($valeur)) {
+                return null;
+            }
+
+            $prix = trim((string) $valeur);
+            if ($prix === '' || !preg_match('/\A\d{1,8}(?:\.\d{1,2})?\z/D', $prix)) {
+                return null;
+            }
+
+            [$entier, $decimales] = array_pad(explode('.', $prix, 2), 2, '');
+            $entier = ltrim($entier, '0');
+
+            return ($entier === '' ? '0' : $entier) . '.' . str_pad($decimales, 2, '0');
+        };
 
         $criteres = [
             'q'            => mb_substr(trim((string) ($requete['q'] ?? '')), 0, 100),
@@ -46,15 +62,38 @@ class LivreController
             'statut'       => in_array($requete['statut'] ?? '', ['disponible', 'indisponible'], true) ? $requete['statut'] : '',
             'annee_min'    => $entierOuNull($requete['annee_min'] ?? null, 1000, $anneeMax),
             'annee_max'    => $entierOuNull($requete['annee_max'] ?? null, 1000, $anneeMax),
+            'prix_min'     => $prixOuNull($requete['prix_min'] ?? null),
+            'prix_max'     => $prixOuNull($requete['prix_max'] ?? null),
         ];
 
         // Bornes inversées : on les remet dans l'ordre plutôt que d'afficher une liste vide
         if ($criteres['annee_min'] !== null && $criteres['annee_max'] !== null && $criteres['annee_min'] > $criteres['annee_max']) {
             [$criteres['annee_min'], $criteres['annee_max']] = [$criteres['annee_max'], $criteres['annee_min']];
         }
+        if ($criteres['prix_min'] !== null && $criteres['prix_max'] !== null
+            && (float) $criteres['prix_min'] > (float) $criteres['prix_max']) {
+            [$criteres['prix_min'], $criteres['prix_max']] = [$criteres['prix_max'], $criteres['prix_min']];
+        }
 
-        $tri = in_array($requete['tri'] ?? '', ['titre', 'auteur', 'annee', 'categorie'], true) ? $requete['tri'] : '';
-        $ordre = ($requete['ordre'] ?? '') === 'desc' ? 'desc' : 'asc';
+        $trisDisponibles = [
+            'id_desc' => ['', 'desc'],
+            'titre_asc' => ['titre', 'asc'],
+            'titre_desc' => ['titre', 'desc'],
+            'auteur_asc' => ['auteur', 'asc'],
+            'annee_desc' => ['annee', 'desc'],
+            'annee_asc' => ['annee', 'asc'],
+            'prix_asc' => ['prix', 'asc'],
+            'prix_desc' => ['prix', 'desc'],
+        ];
+        $triDemande = is_string($requete['tri'] ?? null) ? $requete['tri'] : '';
+        if (isset($trisDisponibles[$triDemande])) {
+            [$tri, $ordre] = $trisDisponibles[$triDemande];
+            $triSelectionne = $triDemande;
+        } else {
+            $tri = in_array($triDemande, ['titre', 'auteur', 'annee', 'categorie', 'prix'], true) ? $triDemande : '';
+            $ordre = ($requete['ordre'] ?? '') === 'desc' ? 'desc' : 'asc';
+            $triSelectionne = $tri !== '' ? $tri . '_' . $ordre : 'id_desc';
+        }
 
         // 2. Requêtes SQL : le total d'abord, pour borner la page demandée
         $total = $this->livreModel->countSearch($criteres);
@@ -70,11 +109,14 @@ class LivreController
             'statut'    => $criteres['statut'],
             'annee_min' => $criteres['annee_min'],
             'annee_max' => $criteres['annee_max'],
+            'prix_min'  => $criteres['prix_min'],
+            'prix_max'  => $criteres['prix_max'],
             'tri'       => $tri,
             'ordre'     => $tri !== '' ? $ordre : '',
         ];
         $filtresActifs = ($criteres['q'] !== '' || $criteres['id_categorie'] !== null || $criteres['statut'] !== ''
-            || $criteres['annee_min'] !== null || $criteres['annee_max'] !== null);
+            || $criteres['annee_min'] !== null || $criteres['annee_max'] !== null
+            || $criteres['prix_min'] !== null || $criteres['prix_max'] !== null);
 
         $this->app->render(RoleView::path('livres/list'), [
             'livres'        => $livres,
@@ -85,6 +127,7 @@ class LivreController
             'filtres'       => $criteres,
             'params'        => $params,
             'tri'           => $tri,
+            'triSelectionne' => $triSelectionne,
             'ordre'         => $ordre,
             'filtresActifs' => $filtresActifs,
         ]);
@@ -99,6 +142,7 @@ class LivreController
 
         $this->app->render(RoleView::path('livres/detail'), [
             'livre' => $livre,
+            'urlRetour' => $this->urlRetourListe(),
         ]);
     }
 
@@ -178,7 +222,8 @@ class LivreController
 
         $this->app->render(RoleView::path('livres/form'), [
             'mode' => 'edit',
-            'actionUrl' => '/livres/' . (int) $livre['id'] . '/modifier',
+            'actionUrl' => $this->urlAvecRetour('/livres/' . (int) $livre['id'] . '/modifier'),
+            'urlRetour' => $this->urlRetourListe(),
             'categories' => $this->categorieModel->getCategories(),
             'errors' => [],
             'formData' => [
@@ -209,7 +254,8 @@ class LivreController
             $this->app->response()->status(422);
             $this->app->render(RoleView::path('livres/form'), [
                 'mode' => 'edit',
-                'actionUrl' => '/livres/' . $livreId . '/modifier',
+                'actionUrl' => $this->urlAvecRetour('/livres/' . $livreId . '/modifier'),
+                'urlRetour' => $this->urlRetourListe(),
                 'categories' => $this->categorieModel->getCategories(),
                 'errors' => $errors,
                 'formData' => [
@@ -232,7 +278,13 @@ class LivreController
             $data['id_categorie']
         );
 
-        $this->app->redirect('/livres/' . $livreId . '?success=Livre+modifi%C3%A9+avec+succ%C3%A8s.');
+        $this->app->redirect(
+            $this->ajouterMessageQuery(
+                $this->urlAvecRetour('/livres/' . $livreId),
+                'success',
+                'Livre modifié avec succès.'
+            )
+        );
     }
 
     /**
@@ -247,6 +299,8 @@ class LivreController
 
         $this->app->render(RoleView::path('livres/delete'), [
             'livre' => $livre,
+            'urlRetour' => $this->urlRetourListe(),
+            'actionUrl' => $this->urlAvecRetour('/livres/' . (int) $livre['id'] . '/supprimer'),
         ]);
     }
 
@@ -261,7 +315,27 @@ class LivreController
         }
 
         $this->livreModel->softDelete((int) $livre['id']);
-        $this->app->redirect('/livres?success=Livre+supprim%C3%A9+avec+succ%C3%A8s.');
+        $this->app->redirect(
+            $this->ajouterMessageQuery($this->urlRetourListe(), 'success', 'Livre supprimé avec succès.')
+        );
+    }
+
+    private function urlRetourListe(): string
+    {
+        $query = $this->app->request()->query->getData();
+        $returnUrl = is_array($query) ? ($query['retour'] ?? null) : null;
+
+        return Breadcrumb::validatedBookListUrl(is_string($returnUrl) ? $returnUrl : null) ?? '/livres';
+    }
+
+    private function urlAvecRetour(string $url): string
+    {
+        return $url . '?' . http_build_query(['retour' => $this->urlRetourListe()]);
+    }
+
+    private function ajouterMessageQuery(string $url, string $type, string $message): string
+    {
+        return $url . (str_contains($url, '?') ? '&' : '?') . http_build_query([$type => $message]);
     }
 
     public function deleteLivrePermanently($id = null): void

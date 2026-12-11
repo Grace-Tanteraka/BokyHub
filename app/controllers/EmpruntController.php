@@ -39,6 +39,7 @@ class EmpruntController
             'emprunts' => $emprunts,
             'currentPage' => $page,
             'totalPages' => $totalPages,
+            'nonce' => $this->app->get('csp_nonce'),
         ]);
     }
 
@@ -52,6 +53,7 @@ class EmpruntController
         $this->app->render(RoleView::path('emprunts/detail'), [
             'emprunt' => $emprunt,
             'details' => $this->empruntModel->getDetails((int) $emprunt['id']),
+            'nonce' => $this->app->get('csp_nonce'),
         ]);
     }
 
@@ -65,6 +67,7 @@ class EmpruntController
             'utilisateurs' => $idLecteur === null ? $this->utilisateurModel->getAll() : [],
             'lecteur' => $idLecteur === null ? null : $this->utilisateurModel->getById($idLecteur),
             'errors' => [],
+            'nonce' => $this->app->get('csp_nonce'),
             'formData' => [
                 'id_exemplaires' => [],
                 'id_utilisateur' => $idLecteur !== null ? (string) $idLecteur : '',
@@ -93,6 +96,7 @@ class EmpruntController
                 'utilisateurs' => $idLecteur === null ? $this->utilisateurModel->getAll() : [],
                 'lecteur' => $idLecteur === null ? null : $this->utilisateurModel->getById($idLecteur),
                 'errors' => $errors,
+                'nonce' => $this->app->get('csp_nonce'),
                 'formData' => [
                     'id_exemplaires' => $data['id_exemplaires'],
                     'id_utilisateur' => $data['id_utilisateur'] > 0 ? (string) $data['id_utilisateur'] : '',
@@ -130,6 +134,7 @@ class EmpruntController
             'utilisateurs' => $this->utilisateurModel->getAll(),
             'lecteur' => null,
             'errors' => [],
+            'nonce' => $this->app->get('csp_nonce'),
             'formData' => [
                 'id_exemplaires' => array_map('intval', array_column(
                     $this->empruntModel->getDetails((int) $emprunt['id']),
@@ -165,6 +170,7 @@ class EmpruntController
                 'utilisateurs' => $this->utilisateurModel->getAll(),
                 'lecteur' => null,
                 'errors' => $errors,
+                'nonce' => $this->app->get('csp_nonce'),
                 'formData' => [
                     'id_exemplaires' => $data['id_exemplaires'],
                     'id_utilisateur' => $data['id_utilisateur'] > 0 ? (string) $data['id_utilisateur'] : '',
@@ -199,6 +205,7 @@ class EmpruntController
         $this->app->render(RoleView::path('emprunts/delete'), [
             'emprunt' => $emprunt,
             'details' => $this->empruntModel->getDetails((int) $emprunt['id']),
+            'nonce' => $this->app->get('csp_nonce'),
         ]);
     }
 

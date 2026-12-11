@@ -111,12 +111,13 @@ class LivreModel
         'auteur'    => 'l.auteur COLLATE NOCASE',
         'annee'     => 'l.annee IS NULL, l.annee',   // les livres sans année en dernier
         'categorie' => 'c.nom COLLATE NOCASE',
+        'prix'      => 'l.prix',
     ];
 
     /**
      * Construit la clause WHERE commune à la liste et au comptage.
      *
-     * @param array{q?: string, id_categorie?: ?int, statut?: string, annee_min?: ?int, annee_max?: ?int} $criteres
+     * @param array{q?: string, id_categorie?: ?int, statut?: string, annee_min?: ?int, annee_max?: ?int, prix_min?: ?string, prix_max?: ?string} $criteres
      * @param array<string, array{0: mixed, 1: int}> $liaisons rempli avec les valeurs à lier (nom => [valeur, type PDO])
      */
     private function construireWhere(array $criteres, array &$liaisons): string
@@ -155,6 +156,13 @@ class LivreModel
         if (!empty($criteres['annee_max'])) {
             $conditions[] = 'l.annee <= :annee_max';
             $liaisons[':annee_max'] = [(int) $criteres['annee_max'], PDO::PARAM_INT];
+        }
+
+        foreach (['prix_min' => '>=', 'prix_max' => '<='] as $cle => $operateur) {
+            if (isset($criteres[$cle]) && $criteres[$cle] !== '') {
+                $conditions[] = 'l.prix ' . $operateur . ' :' . $cle;
+                $liaisons[':' . $cle] = [(string) $criteres[$cle], PDO::PARAM_STR];
+            }
         }
 
         return 'WHERE ' . implode(' AND ', $conditions);
@@ -212,6 +220,7 @@ class LivreModel
                     l.titre,
                     l.auteur,
                     l.annee,
+                    l.prix,
                     l.id_categorie,
                     c.nom AS categorie_nom,
                     (SELECT COUNT(*)

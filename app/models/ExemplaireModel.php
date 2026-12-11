@@ -39,7 +39,8 @@ class ExemplaireModel
      */
     public function getAvailableForLoan(?int $empruntId = null): array
     {
-        $sql = "SELECT e.id, e.code, l.titre AS livre_titre, l.prix AS livre_prix
+        $sql = "SELECT e.id, e.code, l.titre AS livre_titre, l.auteur AS livre_auteur,
+                       l.annee AS livre_annee, l.prix AS livre_prix
                 FROM exemplaire e
                 INNER JOIN livre l ON l.id = e.id_livre
                 WHERE NOT EXISTS (

@@ -13,24 +13,29 @@ $filtres = $filtres ?? [
     'tri' => 'id_desc',
 ];
 $q = (string) ($filtres['q'] ?? '');
-$categorieSelectionnee = (string) ($filtres['categorie'] ?? '');
-$triSelectionne = (string) ($filtres['tri'] ?? 'id_desc');
+$categorieSelectionnee = (string) ($filtres['id_categorie'] ?? '');
+$triSelectionne = (string) ($triSelectionne ?? 'id_desc');
+$prixMin = (string) ($filtres['prix_min'] ?? '');
+$prixMax = (string) ($filtres['prix_max'] ?? '');
 
 $categories = $categories ?? [];
 $livres = $livres ?? [];
 $currentPage = (int) ($currentPage ?? 1);
 $totalPages = (int) ($totalPages ?? 1);
 
-$buildQuery = function (array $override = []) use ($q, $categorieSelectionnee, $triSelectionne, $currentPage): string {
+$buildQuery = function (array $override = []) use ($q, $categorieSelectionnee, $triSelectionne, $prixMin, $prixMax, $currentPage): string {
     $params = array_filter([
         'q' => $override['q'] ?? $q,
         'categorie' => $override['categorie'] ?? $categorieSelectionnee,
         'tri' => $override['tri'] ?? $triSelectionne,
+        'prix_min' => $override['prix_min'] ?? $prixMin,
+        'prix_max' => $override['prix_max'] ?? $prixMax,
         'page' => $override['page'] ?? $currentPage,
     ], fn($val) => $val !== '' && $val !== null);
 
     return $params ? ('?' . http_build_query($params)) : '';
 };
+$queryRetour = '?retour=' . rawurlencode('/livres' . $buildQuery());
 
 require __DIR__ . '/../../partials/header.php';
 ?>
@@ -87,7 +92,7 @@ require __DIR__ . '/../../partials/header.php';
                         ?>
                         <tr>
                             <td class="fw-semibold">
-                                <a href="/livres/<?= $livreId ?>" class="text-decoration-none text-dark">
+                                <a href="/livres/<?= $livreId ?><?= htmlspecialchars($queryRetour, ENT_QUOTES, 'UTF-8') ?>" class="text-decoration-none text-dark">
                                     <?= htmlspecialchars($titre, ENT_QUOTES, 'UTF-8') ?>
                                 </a>
                             </td>
@@ -105,15 +110,15 @@ require __DIR__ . '/../../partials/header.php';
                                 <?= $prix !== '-' ? htmlspecialchars($prix, ENT_QUOTES, 'UTF-8') : '<span class="text-muted">-</span>' ?>
                             </td>
                             <td class="text-end text-nowrap">
-                                <a href="/livres/<?= $livreId ?>" class="btn btn-sm btn-outline-secondary" title="Détail">
+                                <a href="/livres/<?= $livreId ?><?= htmlspecialchars($queryRetour, ENT_QUOTES, 'UTF-8') ?>" class="btn btn-sm btn-outline-secondary" title="Détail">
                                     <i class="fa-solid fa-eye" aria-hidden="true"></i>
                                 </a>
                                 <?php if ($peutModifier): ?>
-                                    <a href="/livres/<?= $livreId ?>/modifier" class="btn btn-sm btn-outline-primary" title="Modifier">
+                                    <a href="/livres/<?= $livreId ?>/modifier<?= htmlspecialchars($queryRetour, ENT_QUOTES, 'UTF-8') ?>" class="btn btn-sm btn-outline-primary" title="Modifier">
                                         <i class="fa-solid fa-pen" aria-hidden="true"></i>
                                     </a>
                                     <form method="post"
-                                          action="/livres/<?= $livreId ?>/supprimer"
+                                          action="/livres/<?= $livreId ?>/supprimer<?= htmlspecialchars($queryRetour, ENT_QUOTES, 'UTF-8') ?>"
                                           class="d-inline form-delete-livre"
                                           data-titre="<?= htmlspecialchars($titre, ENT_QUOTES, 'UTF-8') ?>"
                                           onsubmit="return confirm('Voulez-vous vraiment supprimer le livre « <?= htmlspecialchars(addslashes($titre), ENT_QUOTES, 'UTF-8') ?> » ?');">
