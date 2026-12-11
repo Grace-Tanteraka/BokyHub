@@ -27,19 +27,25 @@ class EmpruntController
 
     public function listEmprunts($page = 1, $limit = 10): void
     {
-        $page = max(1, (int) $page);
-        $limit = max(1, (int) $limit);
-        $offset = ($page - 1) * $limit;
-
         $idUtilisateur = $this->idUtilisateurLecteur();
-        $emprunts = $this->empruntModel->getPaginated($limit, $offset, $idUtilisateur);
-        $total = $this->empruntModel->countAll($idUtilisateur);
-        $totalPages = ceil($total / $limit);
+        $requete = $this->app->request()->query->getData();
+        $requete = is_array($requete) ? $requete : [];
+        $pageDemandee = filter_var($requete['page'] ?? $page, FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1],
+        ]);
+        $page = $pageDemandee === false ? 1 : (int) $pageDemandee;
+        $limit = max(1, (int) $limit);
+        $enRetard = ($requete['retard'] ?? '') === '1';
+        $total = $this->empruntModel->countAll($idUtilisateur, $enRetard);
+        $totalPages = max(1, (int) ceil($total / $limit));
+        $page = min($page, $totalPages);
+        $emprunts = $this->empruntModel->getPaginated($limit, ($page - 1) * $limit, $idUtilisateur, $enRetard);
 
         $this->app->render(RoleView::path('emprunts/list'), [
             'emprunts' => $emprunts,
             'currentPage' => $page,
             'totalPages' => $totalPages,
+            'filtreRetard' => $enRetard,
             'nonce' => $this->app->get('csp_nonce'),
         ]);
     }

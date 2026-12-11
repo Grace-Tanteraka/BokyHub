@@ -8,6 +8,20 @@ use PDO;
 
 class LivreModel
 {
+    private const STOCK_DISPONIBLE_SQL = "(SELECT COUNT(*)
+                                           FROM exemplaire e
+                                           INNER JOIN etat_exemplaire s ON s.id = e.id_etat
+                                           WHERE e.id_livre = l.id
+                                             AND s.nom = 'disponible'
+                                             AND NOT EXISTS (
+                                                 SELECT 1
+                                                 FROM detail_emprunt d
+                                                 INNER JOIN emprunt em ON em.id = d.id_emprunt
+                                                 WHERE d.id_exemplaire = e.id
+                                                   AND em.status IN ('draft', 'validated', 'delivered')
+                                                   AND em.date_retour_reelle IS NULL
+                                             ))";
+
     private PDO $db;
 
     public function __construct(PDO $db)
@@ -117,7 +131,7 @@ class LivreModel
     /**
      * Construit la clause WHERE commune à la liste et au comptage.
      *
-     * @param array{q?: string, id_categorie?: ?int, statut?: string, annee_min?: ?int, annee_max?: ?int, prix_min?: ?string, prix_max?: ?string} $criteres
+     * @param array{q?: string, id_categorie?: ?int, statut?: string, annee_min?: ?int, annee_max?: ?int, prix_min?: ?string, prix_max?: ?string, stock_bas?: bool} $criteres
      * @param array<string, array{0: mixed, 1: int}> $liaisons rempli avec les valeurs à lier (nom => [valeur, type PDO])
      */
     private function construireWhere(array $criteres, array &$liaisons): string
@@ -165,6 +179,10 @@ class LivreModel
             }
         }
 
+        if (!empty($criteres['stock_bas'])) {
+            $conditions[] = 'l.seuil_stock IS NOT NULL AND ' . self::STOCK_DISPONIBLE_SQL . ' <= l.seuil_stock';
+        }
+
         return 'WHERE ' . implode(' AND ', $conditions);
     }
 
@@ -190,6 +208,11 @@ class LivreModel
         $stmt->execute();
 
         return (int) $stmt->fetchColumn();
+    }
+
+    public function countLowStock(): int
+    {
+        return $this->countSearch(['stock_bas' => true]);
     }
 
     /**
@@ -221,12 +244,10 @@ class LivreModel
                     l.auteur,
                     l.annee,
                     l.prix,
+                    l.seuil_stock,
                     l.id_categorie,
                     c.nom AS categorie_nom,
-                    (SELECT COUNT(*)
-                       FROM exemplaire e
-                       INNER JOIN etat_exemplaire s ON e.id_etat = s.id
-                      WHERE e.id_livre = l.id AND s.nom = 'disponible') AS nb_disponibles
+                    " . self::STOCK_DISPONIBLE_SQL . " AS nb_disponibles
                 FROM livre l
                 INNER JOIN categorie c ON l.id_categorie = c.id
                 {$where}
@@ -261,6 +282,7 @@ class LivreModel
                 l.auteur,
                 l.annee,
                 l.prix,
+                l.seuil_stock,
                 l.id_categorie,
                 c.nom AS categorie_nom
             FROM livre l
@@ -281,10 +303,17 @@ class LivreModel
     /**
      * Insère un nouveau livre actif et retourne son ID.
      */
-    public function create(string $titre, string $auteur, ?int $annee, string $prix, int $idCategorie): int
+    public function create(
+        string $titre,
+        string $auteur,
+        ?int $annee,
+        string $prix,
+        int $idCategorie,
+        int $seuilStock
+    ): int
     {
-        $sql = 'INSERT INTO livre (titre, auteur, annee, prix, id_categorie, supprime, date_suppression)
-            VALUES (:titre, :auteur, :annee, :prix, :id_categorie, 0, NULL)';
+        $sql = 'INSERT INTO livre (titre, auteur, annee, prix, seuil_stock, id_categorie, supprime, date_suppression)
+            VALUES (:titre, :auteur, :annee, :prix, :seuil_stock, :id_categorie, 0, NULL)';
 
         $stmt = $this->db->prepare($sql);
         $stmt->bindValue(':titre', $titre, PDO::PARAM_STR);
@@ -297,6 +326,7 @@ class LivreModel
         }
 
         $stmt->bindValue(':prix', $prix, PDO::PARAM_STR);
+        $stmt->bindValue(':seuil_stock', $seuilStock, PDO::PARAM_INT);
         $stmt->bindValue(':id_categorie', $idCategorie, PDO::PARAM_INT);
         $stmt->execute();
 
@@ -306,13 +336,22 @@ class LivreModel
     /**
      * Met à jour un livre actif existant.
      */
-    public function update(int $id, string $titre, string $auteur, ?int $annee, string $prix, int $idCategorie): bool
+    public function update(
+        int $id,
+        string $titre,
+        string $auteur,
+        ?int $annee,
+        string $prix,
+        int $idCategorie,
+        int $seuilStock
+    ): bool
     {
         $sql = 'UPDATE livre
             SET titre = :titre,
                 auteur = :auteur,
                 annee = :annee,
                 prix = :prix,
+                seuil_stock = :seuil_stock,
                 id_categorie = :id_categorie
             WHERE id = :id AND supprime = 0';
 
@@ -328,6 +367,7 @@ class LivreModel
         }
 
         $stmt->bindValue(':prix', $prix, PDO::PARAM_STR);
+        $stmt->bindValue(':seuil_stock', $seuilStock, PDO::PARAM_INT);
         $stmt->bindValue(':id_categorie', $idCategorie, PDO::PARAM_INT);
         $stmt->execute();
 

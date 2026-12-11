@@ -18,5 +18,6 @@ $appliquerMigration = static function (string $nomFichier) use ($fichier): void 
 $appliquerMigration('20261211_03_mot_de_passe_oublie.php');
 $appliquerMigration('20261211_04_verification_email.php');
 $appliquerMigration('20261211_05_historique_statut_emprunt.php');
+$appliquerMigration('20261211_06_seuil_stock_livre.php');
 
 echo "Base créée : bokyhub.db\n";

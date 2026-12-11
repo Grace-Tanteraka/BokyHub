@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const options = Array.from(picker.querySelectorAll('[data-exemplaire-option]'));
         const messageVide = picker.querySelector('[data-exemplaires-empty]');
         const compteurSelection = picker.querySelector('[data-exemplaires-count]');
+        const anglais = picker.dataset.locale === 'en';
 
         if (!recherche || !compteurSelection) {
             return;
@@ -34,13 +35,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const actualiserSelection = () => {
             const nombreSelectionne = picker.querySelectorAll('input[name="id_exemplaires[]"]:checked').length;
-            compteurSelection.textContent = `${nombreSelectionne} exemplaire${nombreSelectionne === 1 ? '' : 's'} sélectionné${nombreSelectionne === 1 ? '' : 's'}`;
+            compteurSelection.textContent = anglais
+                ? `${nombreSelectionne} cop${nombreSelectionne === 1 ? 'y' : 'ies'} selected`
+                : `${nombreSelectionne} exemplaire${nombreSelectionne === 1 ? '' : 's'} sélectionné${nombreSelectionne === 1 ? '' : 's'}`;
             recherche.setCustomValidity(
                 nombreSelectionne > 0
                     ? ''
                     : options.length > 0
-                        ? 'Sélectionnez au moins un exemplaire.'
-                        : 'Aucun exemplaire n’est disponible pour cet emprunt.'
+                        ? (anglais ? 'Select at least one copy.' : 'Sélectionnez au moins un exemplaire.')
+                        : (anglais ? 'No copies are available for this loan.' : 'Aucun exemplaire n’est disponible pour cet emprunt.')
             );
         };
 

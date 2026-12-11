@@ -23,11 +23,18 @@ class EmpruntModel
         $this->db = $db;
     }
 
-    public function countAll(?int $idUtilisateur = null): int
+    public function countAll(?int $idUtilisateur = null, bool $enRetard = false): int
     {
         $sql = 'SELECT COUNT(*) FROM emprunt';
+        $conditions = [];
         if ($idUtilisateur !== null) {
-            $sql .= ' WHERE id_utilisateur = :id_utilisateur';
+            $conditions[] = 'id_utilisateur = :id_utilisateur';
+        }
+        if ($enRetard) {
+            $conditions[] = "status = 'delivered' AND date_retour_reelle IS NULL AND date_retour_prevue < date('now')";
+        }
+        if ($conditions !== []) {
+            $sql .= ' WHERE ' . implode(' AND ', $conditions);
         }
 
         $stmt = $this->db->prepare($sql);
@@ -42,7 +49,7 @@ class EmpruntModel
     /**
      * @return array<int, array<string, mixed>>
      */
-    public function getPaginated(int $limit, int $offset, ?int $idUtilisateur = null): array
+    public function getPaginated(int $limit, int $offset, ?int $idUtilisateur = null, bool $enRetard = false): array
     {
         $limit = max(1, $limit);
         $offset = max(0, $offset);
@@ -53,8 +60,15 @@ class EmpruntModel
                 FROM emprunt em
                 INNER JOIN utilisateur u ON u.id = em.id_utilisateur
                 LEFT JOIN detail_emprunt d ON d.id_emprunt = em.id';
+        $conditions = [];
         if ($idUtilisateur !== null) {
-            $sql .= ' WHERE em.id_utilisateur = :id_utilisateur';
+            $conditions[] = 'em.id_utilisateur = :id_utilisateur';
+        }
+        if ($enRetard) {
+            $conditions[] = "em.status = 'delivered' AND em.date_retour_reelle IS NULL AND em.date_retour_prevue < date('now')";
+        }
+        if ($conditions !== []) {
+            $sql .= ' WHERE ' . implode(' AND ', $conditions);
         }
         $sql .= ' GROUP BY em.id, em.total_price, u.nom
                   ORDER BY em.id DESC
@@ -69,6 +83,11 @@ class EmpruntModel
         $stmt->execute();
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function countOverdue(?int $idUtilisateur = null): int
+    {
+        return $this->countAll($idUtilisateur, true);
     }
 
     /**

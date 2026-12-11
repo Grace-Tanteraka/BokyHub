@@ -3,7 +3,9 @@
 namespace app\controllers;
 
 use app\models\EmpruntModel;
+use app\models\LivreModel;
 use app\utils\Flash;
+use app\utils\I18n;
 use app\utils\RoleView;
 use flight\Engine;
 
@@ -34,9 +36,9 @@ class PageController
         $periode = isset($requete['periode']) ? trim((string) $requete['periode']) : 'aujourdhui';
 
         $presets = [
-            'aujourdhui' => [$today, $today, "Aujourd'hui"],
-            '7-jours' => [$today->modify('-6 days'), $today, '7 derniers jours'],
-            'mois' => [$today->modify('first day of this month'), $today, 'Mois en cours'],
+            'aujourdhui' => [$today, $today, I18n::t('Aujourd’hui')],
+            '7-jours' => [$today->modify('-6 days'), $today, I18n::t('7 derniers jours')],
+            'mois' => [$today->modify('first day of this month'), $today, I18n::t('Mois en cours')],
         ];
 
         if ($periode === 'personnalisee') {
@@ -49,8 +51,8 @@ class PageController
             }
 
             $libellePeriode = $dateDebut === $dateFin
-                ? 'Le ' . date('d/m/Y', strtotime($dateDebut))
-                : 'Du ' . date('d/m/Y', strtotime($dateDebut)) . ' au ' . date('d/m/Y', strtotime($dateFin));
+                ? I18n::t('Le ') . date('d/m/Y', strtotime($dateDebut))
+                : I18n::t('Du ') . date('d/m/Y', strtotime($dateDebut)) . I18n::t(' au ') . date('d/m/Y', strtotime($dateFin));
         } elseif (isset($presets[$periode])) {
             [$debut, $fin, $libellePeriode] = $presets[$periode];
             $dateDebut = $debut->format('Y-m-d');
@@ -62,6 +64,7 @@ class PageController
         }
 
         $empruntModel = new EmpruntModel($this->app->db());
+        $livreModel = new LivreModel($this->app->db());
         $emprunts = $empruntModel->getForPeriod($dateDebut, $dateFin);
         $indicateurs = $this->calculerIndicateurs($emprunts);
         $graphiqueChiffreAffaires = $indicateurs['revenusParDate'] === []
@@ -81,6 +84,8 @@ class PageController
             'emprunts' => $emprunts,
             'chiffreAffaires' => $indicateurs['chiffreAffaires'],
             'commandesEnAttente' => $indicateurs['commandesEnAttente'],
+            'livresStockBas' => $livreModel->countLowStock(),
+            'empruntsEnRetard' => $empruntModel->countOverdue(),
             'graphiqueChiffreAffaires' => $graphiqueChiffreAffaires,
             'flash' => Flash::consume(),
             'nonce' => $this->app->get('csp_nonce'),
