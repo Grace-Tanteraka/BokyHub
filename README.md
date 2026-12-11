@@ -29,7 +29,7 @@ Puis configurez le tableau `database` dans `app/config/config.php` ainsi :
 ],
 ```
 
-Initialisez la base de données et ses données de démonstration :
+Initialisez la base de données et ses données de démonstration (la commande applique aussi les migrations de réinitialisation du mot de passe, de vérification d’adresse et d’historique des statuts) :
 
 ```bash
 php app/database/init_db.php
@@ -49,14 +49,17 @@ Le chemin de la base peut être fourni en argument si `DB_PATH` pointe vers un a
 
 Le jeton de réinitialisation est aléatoire, stocké sous forme de hachage et expire après 30 minutes. Une adresse peut demander au maximum trois liens par heure. L'envoi est simulé : les liens sont ajoutés dans `app/log/password-reset.log`, hors du répertoire public et avec des permissions privées. Ce fichier contient des liens utilisables : ne le partagez pas et supprimez-le après les essais.
 
-Après avoir mis à jour le code, appliquez les migrations de réinitialisation du mot de passe puis de vérification d’adresse sur la base configurée :
+Pour une base existante, après avoir mis à jour le code, appliquez les migrations de réinitialisation du mot de passe, de vérification d’adresse et d’historique des statuts sur la base configurée :
 
 ```bash
 php app/database/migrations/20261211_03_mot_de_passe_oublie.php
 php app/database/migrations/20261211_04_verification_email.php
+php app/database/migrations/20261211_05_historique_statut_emprunt.php
 ```
 
 Les nouveaux comptes doivent confirmer leur adresse avant de se connecter. Les liens de vérification expirent après 30 minutes; les renvois sont limités à trois par adresse et par heure. L’envoi est simulé dans `app/log/email-verification.log` (fichier privé et ignoré par Git). Lors d’un changement d’adresse dans le profil, l’adresse actuelle reste active jusqu’à la confirmation de la nouvelle. La migration marque les comptes déjà existants comme vérifiés pour préserver leur accès.
+
+La migration d’historique ajoute la table `historique_statut_emprunt`. Les changements de statut sont réservés au personnel : `draft` peut devenir `validated` ou `cancelled`, et `validated` peut devenir `delivered` ou `cancelled`. La création d’un emprunt est aussi inscrite comme événement initial (`NULL` vers `draft`); les changements sont affichés par ordre chronologique dans le détail.
 
 Pour ajouter les prix et convertir les emprunts existants vers le modèle avec lignes de détail sans recréer la base, exécutez la migration :
 
