@@ -44,24 +44,29 @@ require __DIR__ . "/../../partials/header.php";
             <a href="/emprunts/<?= (int) $emprunt['id'] ?>/modifier" class="btn btn-outline-primary">Modifier le brouillon</a>
             <a href="/emprunts/<?= (int) $emprunt['id'] ?>/supprimer" class="btn btn-outline-danger">Supprimer le brouillon</a>
             <form method="post" action="/emprunts/<?= (int) $emprunt['id'] ?>/statut">
+                <input type="hidden" name="submission_token" value="<?= htmlspecialchars(\app\utils\Csrf::submissionToken(), ENT_QUOTES, 'UTF-8') ?>">
                 <input type="hidden" name="status" value="validated">
                 <button type="submit" class="btn btn-bh-primary">Valider la demande</button>
             </form>
             <form method="post" action="/emprunts/<?= (int) $emprunt['id'] ?>/statut">
+                <input type="hidden" name="submission_token" value="<?= htmlspecialchars(\app\utils\Csrf::submissionToken(), ENT_QUOTES, 'UTF-8') ?>">
                 <input type="hidden" name="status" value="cancelled">
                 <button type="submit" class="btn btn-outline-danger">Annuler la demande</button>
             </form>
         <?php elseif ($emprunt['status'] === 'validated'): ?>
             <form method="post" action="/emprunts/<?= (int) $emprunt['id'] ?>/statut">
+                <input type="hidden" name="submission_token" value="<?= htmlspecialchars(\app\utils\Csrf::submissionToken(), ENT_QUOTES, 'UTF-8') ?>">
                 <input type="hidden" name="status" value="delivered">
                 <button type="submit" class="btn btn-bh-primary">Confirmer la remise des livres</button>
             </form>
             <form method="post" action="/emprunts/<?= (int) $emprunt['id'] ?>/statut">
+                <input type="hidden" name="submission_token" value="<?= htmlspecialchars(\app\utils\Csrf::submissionToken(), ENT_QUOTES, 'UTF-8') ?>">
                 <input type="hidden" name="status" value="cancelled">
                 <button type="submit" class="btn btn-outline-danger">Annuler l'emprunt</button>
             </form>
         <?php elseif ($emprunt['status'] === 'delivered' && empty($emprunt['date_retour_reelle'])): ?>
             <form method="post" action="/emprunts/<?= (int) $emprunt['id'] ?>/retour" class="d-flex flex-wrap align-items-end gap-2">
+                <input type="hidden" name="submission_token" value="<?= htmlspecialchars(\app\utils\Csrf::submissionToken(), ENT_QUOTES, 'UTF-8') ?>">
                 <div>
                     <label for="date_retour_reelle">Date de retour réelle (commune)</label>
                     <input type="date" id="date_retour_reelle" name="date_retour_reelle" value="<?= date('Y-m-d') ?>" required>
@@ -70,5 +75,6 @@ require __DIR__ . "/../../partials/header.php";
             </form>
         <?php endif; ?>
     </div>
+    <?php require __DIR__ . '/../../partials/emprunt-historique-statuts.php'; ?>
 </div>
 <?php require __DIR__ . "/../../partials/footer.php"; ?>
