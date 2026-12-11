@@ -5,7 +5,7 @@ require __DIR__ . '/header.php';
 <p class="mb-3"><a href="/profil" class="text-decoration-none">&laquo; Retour à mon profil</a></p>
 <section class="bh-card bh-crud-form p-4">
     <h1>Modifier mes informations</h1>
-    <p>Modifiez votre nom et votre adresse e-mail. Le mot de passe n'est pas modifié ici.</p>
+    <p>Modifiez votre nom et votre adresse e-mail. Une nouvelle adresse ne remplacera l’ancienne qu’après confirmation. Le mot de passe n'est pas modifié ici.</p>
 
     <?php if ($erreurs !== []): ?>
         <div class="alert alert-danger" role="alert">
