@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
-$pageTitle = 'BokyHub - Catalogue des livres';
+use app\utils\I18n;
+
+$pageTitle = 'BokyHub - ' . I18n::t('Catalogue des livres');
 $peutModifier = false;
 
 $filtres = $filtres ?? [
@@ -41,7 +43,7 @@ require __DIR__ . '/../../partials/header.php';
 ?>
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-    <h1 class="mb-0"><?= $stockBas ? 'Livres sous leur seuil de stock' : 'Catalogue des livres' ?></h1>
+    <h1 class="mb-0"><?= I18n::t($stockBas ? 'Livres sous leur seuil de stock' : 'Catalogue des livres') ?></h1>
 </div>
 
 <?php require __DIR__ . '/../../partials/livres-filtres.php'; ?>
@@ -49,10 +51,10 @@ require __DIR__ . '/../../partials/header.php';
 <?php if (empty($livres)): ?>
     <div class="bh-empty-state">
         <div class="bh-empty-icon"><i class="fa-solid fa-box-open" aria-hidden="true"></i></div>
-        <p class="mb-3"><?= $stockBas ? 'Aucun livre n’est sous son seuil de stock disponible.' : 'Aucun livre enregistré pour le moment.' ?></p>
+        <p class="mb-3"><?= I18n::t($stockBas ? 'Aucun livre n’est sous son seuil de stock disponible.' : 'Aucun livre enregistré pour le moment.') ?></p>
         <?php if ($q !== '' || $categorieSelectionnee !== ''): ?>
             <a href="/livres" class="btn btn-outline-secondary">
-                <i class="fa-solid fa-rotate-left me-1" aria-hidden="true"></i>Réinitialiser les filtres
+                <i class="fa-solid fa-rotate-left me-1" aria-hidden="true"></i><?= I18n::t('Réinitialiser les filtres') ?>
             </a>
         <?php endif; ?>
     </div>
@@ -63,8 +65,8 @@ require __DIR__ . '/../../partials/header.php';
                 <thead>
                     <tr>
                         <?php require __DIR__ . '/../../partials/livres-tri-entete.php'; ?>
-                        <th>Stock (disponible / seuil)</th>
-                        <th class="text-end">Détail</th>
+                        <th><?= I18n::t('Stock (disponible / seuil)') ?></th>
+                        <th class="text-end"><?= I18n::t('Détail') ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -74,7 +76,7 @@ require __DIR__ . '/../../partials/header.php';
                         $titre = (string) ($livre['titre'] ?? '');
                         $auteur = (string) ($livre['auteur'] ?? '');
                         $annee = $livre['annee'] ?? null;
-                        $categorieNom = (string) ($livre['categorie_nom'] ?? 'Non catégorisé');
+                        $categorieNom = I18n::t((string) ($livre['categorie_nom'] ?? 'Non catégorisé'));
                         $prix = isset($livre['prix']) && $livre['prix'] !== null ? number_format((float) $livre['prix'], 2, ',', ' ') : '-';
                         ?>
                         <tr>
@@ -98,7 +100,7 @@ require __DIR__ . '/../../partials/header.php';
                             </td>
                             <td><?= (int) $livre['nb_disponibles'] ?> / <?= $livre['seuil_stock'] !== null ? (int) $livre['seuil_stock'] : '—' ?></td>
                             <td class="text-end text-nowrap">
-                                <a href="/livres/<?= $livreId ?><?= htmlspecialchars($queryRetour, ENT_QUOTES, 'UTF-8') ?>" class="btn btn-sm btn-outline-secondary" title="Détail">
+                                <a href="/livres/<?= $livreId ?><?= htmlspecialchars($queryRetour, ENT_QUOTES, 'UTF-8') ?>" class="btn btn-sm btn-outline-secondary" title="<?= I18n::t('Détail') ?>">
                                     <i class="fa-solid fa-eye" aria-hidden="true"></i>
                                 </a>
                             </td>

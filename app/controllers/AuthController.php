@@ -228,6 +228,7 @@ class AuthController
             'nom'   => $utilisateur['nom'],
             'email' => $utilisateur['email'],
             'role'  => $utilisateur['role'], // le rôle vient de la base, jamais du client
+            'langue' => $utilisateur['langue_code'],
         ];
         $_SESSION['derniere_activite'] = time();
 
