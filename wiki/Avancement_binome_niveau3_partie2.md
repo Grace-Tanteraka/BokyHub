@@ -187,7 +187,7 @@ Tests manuels dans le navigateur sur une copie isolée de la base SQLite : aprè
 - [x] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
 - [x] Simuler une perte de connexion pendant un envoi de formulaire
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : …** [https://github.com/Grace-Tanteraka/BokyHub/commit/a8335f58cd7e8230a0667e02541355d7e4c35a04](https://github.com/Grace-Tanteraka/BokyHub/commit/a8335f58cd7e8230a0667e02541355d7e4c35a04)
 
 ---
 
