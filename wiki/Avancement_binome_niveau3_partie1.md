@@ -136,14 +136,14 @@
 
 | Test | Résultat attendu | Résultat constaté |
 |---|---|---|
-| Jeton de réinitialisation expiré | Refusé avec un message clair | … |
-| Jeton de réinitialisation déjà utilisé | Refusé | … |
-| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | … |
-| Plusieurs demandes rapprochées | Limite appliquée | … |
-| Accès au journal avec un compte non administrateur | Refus (403) | … |
-| Changement de statut non autorisé par un utilisateur | Refus | … |
+| Jeton de réinitialisation expiré | Refusé avec un message clair | Refusé; l’application affiche « Ce lien est invalide ou a expiré ». |
+| Jeton de réinitialisation déjà utilisé | Refusé | Après une première réinitialisation réussie, le même jeton est refusé. |
+| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | Message générique identique pour l’adresse connue et l’adresse inconnue. |
+| Plusieurs demandes rapprochées | Limite appliquée | 4 demandes tentées en moins d’une heure; seules 3 sont enregistrées, la 4e est limitée. |
+| Accès au journal avec un compte non administrateur | Refus (403) | Le compte lecteur reçoit HTTP 403 sur `/admin/journal`. |
+| Changement de statut non autorisé par un utilisateur | Refus | POST lecteur sur `/emprunts/1/statut` reçoit HTTP 403; le statut reste `delivered`. |
 
-**Autres tests réalisés :** …
+**Autres tests réalisés :** un jeton valide permet une seule réinitialisation; le nouveau mot de passe est enregistré et le jeton est consommé. Tous les scénarios ont été exécutés sur une copie temporaire isolée de la base.
 
 ---
 
