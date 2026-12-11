@@ -228,7 +228,7 @@ ORDER BY em.id DESC;
 - [x] `README` à jour (installation, lancement, comptes de démonstration)
 - [x] `schema.sql` et `seed.sql` à jour
 - [ ] Maquettes et charte ajoutées au dépôt
-- [ ] Note de recherche complète, sources incluses
+- [x] Note de recherche complète, sources incluses
 
 **Scénario de démonstration réalisé sans erreur :**
 
@@ -237,7 +237,7 @@ ORDER BY em.id DESC;
 - [x] Créer une commande de deux lignes pour ce client
 - [x] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
 - [x] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
-- [ ] Supprimer un élément avec confirmation et vérifier le comportement des données liées
+- [x] Supprimer un élément avec confirmation et vérifier le comportement des données liées
 - [x] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
 - [x] Changer son mot de passe en saisissant l'ancien
 
@@ -251,14 +251,20 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 3 | Copilot et documentation officielle | En te basant sur les codes back de app, fais les interfaces avec fitres et tri avec le css | Test en direct du page | Pages bien designée et fonctionnelles |
+| 4| Claude | Ajoute la protection contre le double envoi par des jetons csrf | Curl de double envoi | Double envoi empeché |
+| 5| Copilot| Les interfaces de suppressions (bouton supprimer et page corbeille) | Test sur les pages, suppression et verifié si il y a dans corbeille | Ajout de la fonctionnalité corbeille|
+| 6 | Copilot | Génère le code pour le tableau de bord avec les graphiques | Test sur la page du tableau de bord | Graphique fonctionnel et correct |
+| 7 | Copilot | Modifie la page de profil pour que le role ne soit pas modifiable et le mot de passe modifiable | Test sur la page de profil | Le role ne change pas meme si on ajoute un champ role dans la requete de modification du profil. Le role reste celui de l'utilisateur connecté. |
+| 8 | Copilot | Ajoute le fil d'Ariane sur les pages de détail et de formulaire | Test sur les pages de detail et formulaire | Fil d'Ariane fonctionnel |
+| 9 | Copilot | Ameliore le design de toutes les pages avec un theme cohérent | Test sur toutes les pages | Design fonctionnel et correct |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
-
+> Suppression definitive d'un livre avec des exemplaires liés : l'IA a proposé de supprimer le livre et ses exemplaires, ce qui est interdit par la règle de gestion. Repéré en testant la suppression sur un livre avec exemplaires : la suppression physique échoue côté serveur avec un message d'erreur clair.
 …
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
-
+> Middlewares et filtres côté serveur : l'IA a suggéré d'utiliser un middleware pour vérifier les droits d'accès aux routes. Nous avons compris que le middleware agit comme un filtre avant d'exécuter la logique de la route, permettant de centraliser la vérification des permissions et d'éviter la duplication de code dans chaque contrôleur. Cela nous a aidés à mieux structurer notre application et à renforcer la sécurité.
 …
 
 ---
@@ -269,7 +275,9 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 08/12/2026 | 6h | Etape 1 à 5 | Etape 6 à 10 | Suppression |
+| 10/12/2026 | 4h | Etape 6 et 7 | Etape 8 à 10 | Design des tri et filtres, getsion de travail car on a fait le meme travail 2 fois |
+| 11/12/2026 | 2h | Etape 8 eà 10 | Etape 10 et 9 | test d'un membre exterieur du groupe, maquettes car on manque de temps |
 
 ---
 
@@ -277,17 +285,17 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | Design des pages, suppression definitive ou logique, messages d'erreur, tri et filtres |
+| Membre 2 (ETU 2) | Tableau de bord, integration de prix, modification mot de passe, Retour utilisateur |
 
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** Tous sauf quelques details de test et maquettes.
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** test du projet par une personne exterieure, manque de temps pour les maquettes et le design final.
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** Middlewares et filtres côté serveur, gestion des droits d'accès aux routes, validation des données côté serveur et côté client, utilisation de requêtes préparées pour interagir avec la base de données, gestion des relations entre les tables avec des clés étrangères et des contraintes.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** Gestion du temps et de partage de travail, test du projet.
