@@ -37,6 +37,18 @@ php app/database/init_db.php
 
 > Cette commande recrée la base de données. Ne la relancez pas si vous souhaitez conserver les données existantes.
 
+### Réinitialisation du mot de passe
+
+Pour une base existante, ajoutez les tables et index nécessaires sans recréer la base :
+
+```bash
+php app/database/migrations/20261211_03_mot_de_passe_oublie.php
+```
+
+Le chemin de la base peut être fourni en argument si `DB_PATH` pointe vers un autre fichier. Lors de sa première exécution, la migration invalide les éventuels anciens jetons de réinitialisation stockés en clair ; les exécutions suivantes préservent les nouveaux jetons.
+
+Le jeton de réinitialisation est aléatoire, stocké sous forme de hachage et expire après 30 minutes. Une adresse peut demander au maximum trois liens par heure. L'envoi est simulé : les liens sont ajoutés dans `app/log/password-reset.log`, hors du répertoire public et avec des permissions privées. Ce fichier contient des liens utilisables : ne le partagez pas et supprimez-le après les essais.
+
 Pour ajouter les prix et convertir les emprunts existants vers le modèle avec lignes de détail sans recréer la base, exécutez la migration :
 
 ```bash

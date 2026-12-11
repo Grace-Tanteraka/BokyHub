@@ -1,0 +1,1 @@
+[2026-12-11 12-54-59] PDOException: SQLSTATE[HY000]: General error: 1 no such table: password_reset_requests #HY000 in /home/tanteraka/Documents/Studies/WEB/S5/BokyHub/vendor/flightphp/tracy-extensions/src/debug/database/PdoQueryCapture.php:64  @  http://localhost:8000/mot-de-passe-oublie  @@  error--2026-12-11--12-54--5561ba5e89.html

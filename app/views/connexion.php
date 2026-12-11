@@ -39,6 +39,7 @@
                 <a href="/" class="lien-simple">Annuler</a>
             </div>
 
+            <p class="lien-bas"><a href="/mot-de-passe-oublie">Mot de passe oublié ?</a></p>
             <p class="lien-bas">Pas encore de compte ? <a href="/inscription">Créer un compte</a></p>
         </form>
 

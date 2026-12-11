@@ -10,6 +10,8 @@ use Tracy\Debugger;
 
 class AuthController
 {
+    private const DUREE_JETON_REINITIALISATION = 1800;
+
     protected Engine $app;
     private UtilisateurModel $utilisateurs;
 
@@ -214,6 +216,185 @@ class AuthController
         $this->app->redirect('/');
     }
 
+    /** GET /mot-de-passe-oublie */
+    public function afficherDemandeReinitialisation(): void
+    {
+        if (!empty($_SESSION['user'])) {
+            $this->app->redirect('/');
+            return;
+        }
+
+        $this->rendreDemandeReinitialisation('', []);
+    }
+
+    /** POST /mot-de-passe-oublie */
+    public function demanderReinitialisation(): void
+    {
+        if (!empty($_SESSION['user'])) {
+            $this->app->redirect('/');
+            return;
+        }
+
+        $data = $this->app->request()->data;
+        if (!Csrf::verify($data->csrf ?? null)) {
+            Flash::set('erreur', "Votre session a expiré. Merci de réessayer.");
+            $this->app->redirect('/mot-de-passe-oublie');
+            return;
+        }
+
+        $email = mb_strtolower(trim((string) ($data->email ?? '')));
+        $erreurs = [];
+        if ($email === '') {
+            $erreurs['email'] = "L'adresse e-mail est obligatoire.";
+        } elseif (mb_strlen($email) > 255 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $erreurs['email'] = "L'adresse e-mail n'est pas valide.";
+        }
+
+        if ($erreurs !== []) {
+            $this->rendreDemandeReinitialisation($email, $erreurs);
+            return;
+        }
+
+        try {
+            $autorisee = $this->utilisateurs->enregistrerDemandeReinitialisation(hash('sha256', $email));
+            $utilisateur = $autorisee ? $this->utilisateurs->trouverParEmail($email) : null;
+
+            if ($utilisateur !== null) {
+                $jeton = bin2hex(random_bytes(32));
+                $hachage = hash('sha256', $jeton);
+                $expiration = gmdate('Y-m-d H:i:s', time() + self::DUREE_JETON_REINITIALISATION);
+
+                $this->utilisateurs->enregistrerJetonReinitialisation(
+                    (int) $utilisateur['id'],
+                    $hachage,
+                    $expiration
+                );
+                $this->ecrireLienReinitialisation($email, $jeton);
+            }
+        } catch (\Throwable $e) {
+            $this->erreurTechnique($e, '/mot-de-passe-oublie');
+            return;
+        }
+
+        Flash::set(
+            'info',
+            "Si un compte est associé à cette adresse, un lien de réinitialisation sera envoyé."
+        );
+        $this->app->redirect('/mot-de-passe-oublie');
+    }
+
+    /** GET /mot-de-passe/reinitialiser */
+    public function afficherReinitialisation(): void
+    {
+        if (!empty($_SESSION['user'])) {
+            $this->app->redirect('/');
+            return;
+        }
+
+        $this->app->response()->header('Referrer-Policy', 'no-referrer');
+        $this->app->response()->header('Cache-Control', 'no-store, private');
+        $this->app->response()->header('X-Robots-Tag', 'noindex, nofollow');
+
+        $requete = $this->app->request()->query->getData();
+        $jeton = $requete['token'] ?? '';
+        $valide = false;
+        try {
+            $valide = is_string($jeton)
+                && preg_match('/\A[a-f0-9]{64}\z/', $jeton) === 1
+                && $this->utilisateurs->trouverIdParJetonReinitialisation(hash('sha256', $jeton)) !== null;
+        } catch (\Throwable $e) {
+            $this->erreurTechnique($e, '/mot-de-passe-oublie');
+            return;
+        }
+
+        $this->rendreReinitialisation(
+            is_string($jeton) ? $jeton : '',
+            $valide,
+            [],
+            $valide ? '' : "Ce lien est invalide ou a expiré. Vous pouvez demander un nouveau lien."
+        );
+    }
+
+    /** POST /mot-de-passe/reinitialiser */
+    public function reinitialiserMotDePasse(): void
+    {
+        if (!empty($_SESSION['user'])) {
+            $this->app->redirect('/');
+            return;
+        }
+
+        $data = $this->app->request()->data;
+        if (!Csrf::verify($data->csrf ?? null)) {
+            Flash::set('erreur', "Votre session a expiré. Merci de réessayer.");
+            $this->app->redirect('/mot-de-passe-oublie');
+            return;
+        }
+
+        $jeton = $data->token ?? '';
+        $motDePasse = (string) ($data->mot_de_passe ?? '');
+        $confirmation = (string) ($data->confirmation ?? '');
+        $valide = false;
+        try {
+            $valide = is_string($jeton)
+                && preg_match('/\A[a-f0-9]{64}\z/', $jeton) === 1
+                && $this->utilisateurs->trouverIdParJetonReinitialisation(hash('sha256', $jeton)) !== null;
+        } catch (\Throwable $e) {
+            $this->erreurTechnique($e, '/mot-de-passe-oublie');
+            return;
+        }
+
+        if (!$valide) {
+            $this->rendreReinitialisation(
+                is_string($jeton) ? $jeton : '',
+                false,
+                [],
+                "Ce lien est invalide ou a expiré. Vous pouvez demander un nouveau lien."
+            );
+            return;
+        }
+
+        $erreurs = [];
+        if ($motDePasse === '') {
+            $erreurs['mot_de_passe'] = "Le mot de passe est obligatoire.";
+        } elseif (strlen($motDePasse) < 8) {
+            $erreurs['mot_de_passe'] = "Le mot de passe doit contenir au moins 8 caractères.";
+        } elseif (strlen($motDePasse) > 72) {
+            $erreurs['mot_de_passe'] = "Le mot de passe ne doit pas dépasser 72 caractères.";
+        }
+
+        if ($motDePasse !== '' && $motDePasse !== $confirmation) {
+            $erreurs['confirmation'] = "Les deux mots de passe ne sont pas identiques.";
+        }
+
+        if ($erreurs !== []) {
+            $this->rendreReinitialisation($jeton, true, $erreurs);
+            return;
+        }
+
+        try {
+            $reinitialise = $this->utilisateurs->reinitialiserMotDePasseAvecJeton(
+                hash('sha256', $jeton),
+                $motDePasse
+            );
+        } catch (\Throwable $e) {
+            $this->erreurTechnique($e, '/mot-de-passe-oublie');
+            return;
+        }
+
+        if (!$reinitialise) {
+            $this->rendreReinitialisation(
+                $jeton,
+                false,
+                [],
+                "Ce lien est invalide ou a expiré. Vous pouvez demander un nouveau lien."
+            );
+            return;
+        }
+
+        Flash::set('succes', "Votre mot de passe a été modifié. Vous pouvez vous connecter.");
+        $this->app->redirect('/connexion');
+    }
+
     private function rendreConnexion(string $email, array $erreurs): void
     {
         $this->app->render('connexion', [
@@ -224,6 +405,52 @@ class AuthController
             'flash'   => Flash::consume(),
             'nonce'   => $this->app->get('csp_nonce'),
         ]);
+    }
+
+    private function rendreDemandeReinitialisation(string $email, array $erreurs): void
+    {
+        $this->app->render('mot-de-passe-oublie', [
+            'titre'   => 'Mot de passe oublié',
+            'email'   => $email,
+            'erreurs' => $erreurs,
+            'csrf'    => Csrf::token(),
+            'flash'   => Flash::consume(),
+            'nonce'   => $this->app->get('csp_nonce'),
+        ]);
+    }
+
+    private function rendreReinitialisation(string $jeton, bool $valide, array $erreurs, string $message = ''): void
+    {
+        $this->app->render('mot-de-passe-reinitialiser', [
+            'titre'   => 'Réinitialiser le mot de passe',
+            'token'   => $jeton,
+            'valide'  => $valide,
+            'erreurs' => $erreurs,
+            'message' => $message,
+            'csrf'    => Csrf::token(),
+            'flash'   => Flash::consume(),
+            'nonce'   => $this->app->get('csp_nonce'),
+        ]);
+    }
+
+    private function ecrireLienReinitialisation(string $email, string $jeton): void
+    {
+        $repertoire = dirname(__DIR__) . '/log';
+        if (!is_dir($repertoire) && !mkdir($repertoire, 0700, true) && !is_dir($repertoire)) {
+            throw new \RuntimeException('Impossible de créer le répertoire des liens de réinitialisation.');
+        }
+
+        $fichier = $repertoire . '/password-reset.log';
+        $ligne = json_encode([
+            'date_utc' => gmdate(DATE_ATOM),
+            'destinataire' => $email,
+            'lien' => '/mot-de-passe/reinitialiser?token=' . $jeton,
+        ], JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . PHP_EOL;
+
+        if (file_put_contents($fichier, $ligne, FILE_APPEND | LOCK_EX) === false
+            || !chmod($fichier, 0600)) {
+            throw new \RuntimeException('Impossible d’écrire le lien de réinitialisation dans le journal privé.');
+        }
     }
 
     /** POST /deconnexion (en POST + CSRF : un simple lien ne doit pas pouvoir déconnecter) */

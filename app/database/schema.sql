@@ -31,11 +31,17 @@ CREATE TABLE utilisateur
     actif            INTEGER NOT NULL DEFAULT 1,     -- 0 = compte bloqué par l'administrateur
     tentatives_echec INTEGER NOT NULL DEFAULT 0,     -- limite de tentatives de connexion
     bloque_jusqua    TEXT,                           -- blocage temporaire (AAAA-MM-JJ HH:MM:SS)
-    token_reset      VARCHAR(255),                   -- mot de passe oublié
+    token_reset      VARCHAR(255),                   -- hachage SHA-256 du jeton de réinitialisation
     token_expire     TEXT,                           -- expiration du jeton
     date_creation    TEXT NOT NULL DEFAULT CURRENT_DATE,
     FOREIGN KEY (id_role)   REFERENCES role (id)   ON DELETE RESTRICT,
     FOREIGN KEY (id_langue) REFERENCES langue (id) ON DELETE RESTRICT
+);
+
+CREATE TABLE password_reset_requests
+(
+    email_hash  VARCHAR(64) NOT NULL,
+    requested_at TEXT NOT NULL
 );
 
 CREATE TABLE categorie
@@ -108,3 +114,5 @@ CREATE INDEX idx_emprunt_utilisateur ON emprunt (id_utilisateur);
 CREATE INDEX idx_emprunt_retour      ON emprunt (date_retour_prevue);
 CREATE INDEX idx_detail_emprunt_emprunt    ON detail_emprunt (id_emprunt);
 CREATE INDEX idx_detail_emprunt_exemplaire ON detail_emprunt (id_exemplaire);
+CREATE INDEX idx_utilisateur_token_reset ON utilisateur (token_reset);
+CREATE INDEX idx_password_reset_requests_email_date ON password_reset_requests (email_hash, requested_at);
