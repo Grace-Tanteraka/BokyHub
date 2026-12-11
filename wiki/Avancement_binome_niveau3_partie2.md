@@ -68,11 +68,11 @@ La restauration réactive uniquement le livre (`supprime = 0`) : ses exemplaires
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Alerte de stock bas, avec un seuil défini | [x] | 11/12/2026 | À confirmer |
-| Alerte de commandes en retard | [x] | 11/12/2026 | À confirmer |
-| Alertes affichées avec un texte et une icône, pas la couleur seule | [x] | 11/12/2026 | À confirmer |
-| Lien de chaque alerte vers la liste filtrée correspondante | [x] | 11/12/2026 | À confirmer |
-| Calcul des alertes réalisé côté base de données | [x] | 11/12/2026 | À confirmer |
+| Alerte de stock bas, avec un seuil défini | [x] | 11/12/2026 | ETU 1|
+| Alerte de commandes en retard | [x] | 11/12/2026 | ETU 1|
+| Alertes affichées avec un texte et une icône, pas la couleur seule | [x] | 11/12/2026 | ETU 1|
+| Lien de chaque alerte vers la liste filtrée correspondante | [x] | 11/12/2026 | ETU 1|
+| Calcul des alertes réalisé côté base de données | [x] | 11/12/2026 | ETU 1|
 
 **Définitions retenues :**
 
@@ -193,7 +193,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Etape 2 | Copilot | Conception des livres dans la base pour ajouter stock et seuil | Vérification de la requête SQL générée | Ajustement de la requête pour correspondre à la structure de la base |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
