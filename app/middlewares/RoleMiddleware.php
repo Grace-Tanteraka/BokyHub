@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace app\middlewares;
 
 use app\models\JournalModel;
+use app\models\UtilisateurModel;
 use app\utils\Flash;
 use flight\Engine;
 
@@ -32,6 +33,13 @@ class RoleMiddleware
         if (!$user) {
             Flash::set('info', "Veuillez vous connecter pour accéder à cette page.");
             $this->app->redirect('/connexion');
+            $this->app->stop();
+            return;
+        }
+
+        if (!(new UtilisateurModel($this->app->db()))->emailEstVerifie((int) ($user['id'] ?? 0))) {
+            Flash::set('info', 'Vérifiez votre adresse e-mail avant d’accéder à cette fonction.');
+            $this->app->redirect('/email/verifier');
             $this->app->stop();
             return;
         }
