@@ -154,10 +154,10 @@ La création est enregistrée comme état initial (`NULL` → `draft`). L'histor
 
 ## Étape 6 : Jalon de la partie 1
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
+- [x] `schema.sql` et `seed.sql` à jour
+- [x] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 
 **Adresse du dernier commit : …**
 
@@ -174,9 +174,10 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Journal des actions sensibles | Copilot dans VS Code | Enregistrer les actions sensibles et fournir une consultation administrateur filtrable. | Tests SQLite des filtres, de la pagination et du rollback transactionnel; tests HTTP de la page et de ses filtres. Revue et attribution ETU par les deux membres à compléter. | Réutilisation de la table `journal`, journalisation transactionnelle, page `/admin/journal`, migration des index et retrait des routes de mutation du journal. |
 | Etape 4 | Compilot | Ajoutes les interfaces pour l'historique des changements de statut des commandes. | `php -l`, tests SQLite du modèle et de la migration, smoke tests HTTP ; fonctionnement confirmé dans le navigateur le 11/12/2026. Revue et explication par les deux membres à compléter. | Table d'historique créée, enregistrement automatique à chaque changement de statut, affichage chronologique dans le détail d'une commande, transitions de statut autorisées définies et contrôlées côté serveur. |
 
-**Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
+**Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :** 
+Lors de l'implémentation du système de vérification de l'adresse e-mail, l'IA a proposé une solution qui ne prenait pas en compte le fait que les adresses e-mail peuvent être dupliquées dans la base de données. La vérification a été effectuée manuellement en examinant le code généré et en comparant avec les exigences du projet.
 
-**Compte bloqué à l'inscription si l'adresse n'est pas vérifiée.**
+**Compte bloqué à l'inscription si l'adresse n'est pas vérifiée.** Oui
 
 ---
 
@@ -186,7 +187,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 11/12/2026 | 2h | Etape 1 à 6 | - | Verification de mail |
 
 ---
 
@@ -194,17 +195,17 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | Vérification de l'adresse e-mail (jetons, renvoi, accès restreint et changement d'adresse) et historique des changements de statut (modèle, contrôleur, vues et migration). |
+| Membre 2 (ETU 2) | Mot de passe oublié, journal des actions sensibles avec consultation filtrable et tests de sécurité de la partie 1. |
 
 ---
 
 ## Bilan de la partie 1
 
-**Points réussis :** …
+**Points réussis :** les fonctionnalités de récupération du mot de passe, de vérification de l'adresse e-mail, de journalisation et d'historique des statuts sont intégrées. Les six scénarios de sécurité de l'étape 5 ont été vérifiés sur une copie isolée de la base; le jeton à usage unique et la limite de demandes ont notamment été confirmés.
 
-**Difficultés principales :** …
+**Difficultés principales :** retrouver et tester les liens d'e-mail simulés dans les fichiers de log, ainsi que vérifier les migrations et les parcours sur une base existante sans toucher aux données de travail.
 
-**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** …
+**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** un jeton de récupération doit être imprévisible, stocké sous forme hachée, expirer et être consommé après usage. Il faut aussi éviter de révéler si une adresse existe, limiter les demandes et vérifier les rôles côté serveur; les tests doivent confirmer le refus sans modifier les données.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** confirmer les attentes concernant l'application des migrations sur une base existante et les preuves à présenter pour les tests de sécurité; valider que l'envoi simulé par fichier de log convient à la démonstration.
