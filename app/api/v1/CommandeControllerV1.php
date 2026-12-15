@@ -22,4 +22,16 @@ class CommandeControllerV1
         }
         Reponse::ok($emprunt);
     }
+
+    public static function creer(): void
+    {
+        $data = Flight::request()->data->getData();
+
+        $id = EmpruntModel::creer($data);
+        if ($id > 0){
+            Reponse::ok(['id' => $id], 201);
+        } else {
+            Reponse::erreur('Impossible de créer l\'emprunt', 400);
+        }
+    }
 }

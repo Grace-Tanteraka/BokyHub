@@ -108,9 +108,22 @@ class EmpruntModel
     }
 
 
+    /**
+     * @param array<string, mixed> $data
+     */
     public static function creer(array $data): int
     {
-        // TODO : INSERT, retourne l'id créé
+        $model = new self(Flight::db());
+
+        $model->create(
+            $data['id_exemplaires'] ?? $data['exemplaires'] ?? [],
+            (int) ($data['id_utilisateur'] ?? 0),
+            (string) ($data['date_emprunt'] ?? ''),
+            (string) ($data['date_retour_prevue'] ?? ''),
+            (int) ($data['id_createur'] ?? ($_SESSION['user']['id'] ?? 0))
+        );
+
+        return (int) Flight::db()->lastInsertId();
     }
 
     public function countOverdue(?int $idUtilisateur = null): int
