@@ -90,7 +90,65 @@ Content-Type: application/json
 ### Partie 4 — POST / PUT / DELETE
 
 ```
-(commandes + codes de statut obtenus)
+# Création
+❯ curl -i -X POST http://localhost:8000/api/v1/commandes \
+  -H "Content-Type: application/json" \
+  -d '{
+    "id_utilisateur": 1,
+    "id_exemplaires": [1],
+    "date_emprunt": "2026-12-15",
+    "date_retour_prevue": "2026-12-22",
+    "id_createur": 1
+  }'
+HTTP/1.1 201 Created
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 08:29:38 GMT
+Connection: close
+X-Powered-By: PHP/8.5.4
+Set-Cookie: PHPSESSID=b262cf7f8395fe4bf64e0fbb248e8e38; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Set-Cookie: tracy-session=c080ddbb88; expires=Wed, 15 Dec 2027 14:29:38 GMT; Max-Age=31557600; path=/; HttpOnly; SameSite=Lax
+Location: /api/v1/commandes/7
+Content-Type: application/json
+
+{"id":7}%    
+
+# Modification (champs acceptés : id_utilisateur, date_emprunt,
+# date_retour_prevue, date_retour_reelle et status)
+❯ curl -i -X PUT http://localhost:8000/api/v1/commandes/7 \
+  -H "Content-Type: application/json" \
+  -d '{"date_retour_prevue":"2026-12-25"}'
+HTTP/1.1 200 OK
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 08:37:10 GMT
+Connection: close
+X-Powered-By: PHP/8.5.4
+Set-Cookie: PHPSESSID=3b213d7454b2be8d1b144318061fca21; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Set-Cookie: tracy-session=f1b8a78287; expires=Wed, 15 Dec 2027 14:37:10 GMT; Max-Age=31557600; path=/; HttpOnly; SameSite=Lax
+Content-Type: application/json
+
+{"message":"Emprunt 7 modifi\u00e9 avec succ\u00e8s"}%  
+
+# Suppression
+❯ curl -i -X DELETE http://localhost:8000/api/v1/commandes/7
+HTTP/1.1 200 OK
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 08:38:12 GMT
+Connection: close
+X-Powered-By: PHP/8.5.4
+Set-Cookie: PHPSESSID=1ab3759adaec5644eff49b99525e2e2c; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Set-Cookie: tracy-session=162e6ba4a3; expires=Wed, 15 Dec 2027 14:38:12 GMT; Max-Age=31557600; path=/; HttpOnly; SameSite=Lax
+Content-Type: application/json
+
+{"message":"Emprunt 7 supprim\u00e9 avec succ\u00e8s"}%    
 ```
 
 ### Partie 5 — Validation (400)
