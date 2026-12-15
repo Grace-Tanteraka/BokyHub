@@ -1,6 +1,8 @@
 <?php
 
+namespace app\api\v1;
 use app\models\EmpruntModel;
+use Flight;
 
 class CommandeControllerV1
 {
