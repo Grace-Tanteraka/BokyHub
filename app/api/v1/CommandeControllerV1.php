@@ -3,14 +3,16 @@
 namespace app\api\v1;
 use app\models\EmpruntModel;
 use app\api\Reponse;
+use app\presenters\CommandePresenterV1;
 use Flight;
 
 class CommandeControllerV1
 {
     public static function lister(): void
     {
-        $liste = EmpruntModel::lister();
-        Flight::json($liste);
+        $lignes = EmpruntModel::lister();
+        $resultat = array_map([CommandePresenterV1::class, 'presenter'], $lignes);
+        Flight::json($resultat);
     }
 
     public static function lire($id): void
@@ -21,7 +23,7 @@ class CommandeControllerV1
             Reponse::erreur("Emprunt $id introuvable", 404);
             return;
         }
-        Reponse::ok($emprunt);
+        Reponse::ok(CommandePresenterV1::presenter($emprunt));
     }
 
     public static function creer(): void

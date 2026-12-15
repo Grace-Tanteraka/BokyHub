@@ -85,14 +85,57 @@ class EmpruntModel
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
-
-    public static function lister(): array
+    
+    public static function lister(?string $statut = null, ?int $limite = null, int $decalage = 0): array
     {
         $pdo = Flight::db();
-        $sql = 'SELECT * FROM emprunt ORDER BY id';
-        $stmt = $pdo->query($sql);
+        $sql = 'SELECT * FROM emprunt';
+        $params = [];
+
+        if ($statut !== null && trim($statut) !== '') {
+            $sql .= ' WHERE status = :statut';
+            $params[':statut'] = trim($statut);
+        }
+
+        $sql .= ' ORDER BY id';
+
+        if ($limite !== null) {
+            $limite = max(1, $limite);
+            $decalage = max(0, $decalage);
+            $sql .= ' LIMIT :limite OFFSET :decalage';
+        }
+
+        $stmt = $pdo->prepare($sql);
+        foreach ($params as $key => $value) {
+            $stmt->bindValue($key, $value, PDO::PARAM_STR);
+        }
+        if ($limite !== null) {
+            $stmt->bindValue(':limite', $limite, PDO::PARAM_INT);
+            $stmt->bindValue(':decalage', $decalage, PDO::PARAM_INT);
+        }
+        $stmt->execute();
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public static function compter(?string $statut = null): int
+    {
+        $pdo = Flight::db();
+        $sql = 'SELECT COUNT(*) FROM emprunt';
+        $params = [];
+
+        if ($statut !== null && trim($statut) !== '') {
+            $sql .= ' WHERE status = :statut';
+            $params[':statut'] = trim($statut);
+        }
+
+        $stmt = $pdo->prepare($sql);
+        foreach ($params as $key => $value) {
+            $stmt->bindValue($key, $value, PDO::PARAM_STR);
+        }
+        $stmt->execute();
+
+        return (int) $stmt->fetchColumn();
     }
 
     public static function trouver(int $id): ?array
