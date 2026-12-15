@@ -34,4 +34,26 @@ class CommandeControllerV1
             Reponse::erreur('Impossible de créer l\'emprunt', 400);
         }
     }
+
+    public static function modifier(int $id): void
+    {
+        $data = Flight::request()->data->getData();
+
+        $resultat = EmpruntModel::modifier($id, $data);
+        if ($resultat) {
+            Reponse::ok(['message' => "Emprunt $id modifié avec succès"]);
+        } else {
+            Reponse::erreur("Impossible de modifier l'emprunt $id", 400);
+        }
+    }
+
+    public static function supprimer(int $id): void
+    {
+        $resultat = EmpruntModel::supprimer($id);
+        if ($resultat) {
+            Reponse::ok(['message' => "Emprunt $id supprimé avec succès"]);
+        } else {
+            Reponse::erreur("Impossible de supprimer l'emprunt $id", 400);
+        }
+    }
 }
