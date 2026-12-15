@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace app\presenters;
+namespace app\api\v2;
 
 class CommandePresenterV2
 {
