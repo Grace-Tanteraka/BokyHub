@@ -175,7 +175,8 @@ Content-Type: application/json
 ### Partie 7 — Liste v2 avec pagination et filtre
 
 ```
-(commande + réponse)
+curl -s "http://localhost:8000/api/v2/commandes?page=1&limite=5&statut=delivered"
+{"data":[{"id":1,"client":"","montant":{"valeur":55000,"devise":"MGA"},"statut":"delivered","date_commande":"2026-11-21"},{"id":2,"client":"","montant":{"valeur":25000,"devise":"MGA"},"statut":"delivered","date_commande":"2026-12-08"},{"id":3,"client":"","montant":{"valeur":45000,"devise":"MGA"},"statut":"delivered","date_commande":"2026-12-06"},{"id":4,"client":"","montant":{"valeur":15000,"devise":"MGA"},"statut":"delivered","date_commande":"2026-12-10"},{"id":5,"client":"","montant":{"valeur":18000,"devise":"MGA"},"statut":"delivered","date_commande":"2026-11-11"}],"meta":{"page":1,"limite":5,"total":6}}
 ```
 
 ### Partie 8 — En-têtes de dépréciation sur la v1
@@ -206,15 +207,15 @@ Content-Type: application/json
 …
 
 **Partie 7 — Pourquoi n'est-il pas nécessaire de dupliquer le SQL entre la v1 et la v2 ?**
-
+On accede au meme base et au meme table, donc on peut reutiliser le meme code SQL pour les deux versions.
 …
 
 **Partie 7 — Où modifier le code si une nouvelle règle de validation apparaît ? Combien de fichiers sont concernés ?**
-
+On modifie le code dans le fichier `CommandeModel.php` pour ajouter la nouvelle règle de validation. Un seul fichier est concerné.
 …
 
 **Partie 7 — Quel changement du cahier aurait pu être ajouté à la v1 sans la casser ? Pourquoi ne l'a-t-on pas fait ?**
-
+Le filtre optionnel (#5) aurait pu être ajouté à la v1 sans la casser : les anciennes requêtes, sans ?statut=..., auraient gardé le même résultat. Il a été réservé à la v2 pour garder la v1 inchangée et illustrer comment versionner l’API ; techniquement, ce changement seul n’imposait pas une nouvelle version.
 …
 
 ---
@@ -223,12 +224,12 @@ Content-Type: application/json
 
 | Appel testé | Réponse identique avant/après la v2 ? (oui/non) | Si non, correction apportée |
 |-------------|-----------------------------------------------|-----------------------------|
-| Liste | | |
-| Un élément | | |
-| Élément inexistant (404) | | |
-| Création | | |
-| Validation (400) | | |
-| Suppression | | |
+| Liste | oui | |
+| Un élément | oui | |
+| Élément inexistant (404) | oui | |
+| Création | oui | |
+| Validation (400) | oui | |
+| Suppression | oui | |
 
 ---
 
