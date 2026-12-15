@@ -2,6 +2,7 @@
 
 namespace app\api\v1;
 use app\models\EmpruntModel;
+use app\api\Reponse;
 use Flight;
 
 class CommandeControllerV1
@@ -16,9 +17,9 @@ class CommandeControllerV1
     {
         $emprunt = EmpruntModel::trouver($id);
         if ($emprunt === null) {
-            Flight::notFound();
+            Reponse::erreur("Emprunt $id introuvable", 404);
             return;
         }
-        Flight::json($emprunt);
+        Reponse::ok($emprunt);
     }
 }
