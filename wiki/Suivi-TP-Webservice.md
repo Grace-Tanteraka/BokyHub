@@ -18,8 +18,8 @@
 | 2 | Première route API v1 | Fait | 20 | 803bfac|
 | 3 | Codes HTTP et erreurs JSON | Fait | 30| dc6a82e|
 | 4 | POST, PUT, DELETE | Fait | 40 | 6c0371b|
-| 5 | Validation et format d'erreur v1 | En cours | | |
-| 6 | Pourquoi versionner (exercice) | À faire | | |
+| 5 | Validation et format d'erreur v1 | Fait | 10| 9672bc1|
+| 6 | Pourquoi versionner (exercice) | En cours | | |
 | 7 | Version 2 | À faire | | |
 | 8 | Dépréciation de la v1 | À faire | | |
 | 9 | Documentation | À faire | | |
@@ -154,7 +154,24 @@ Content-Type: application/json
 ### Partie 5 — Validation (400)
 
 ```
-(commande + réponse)
+❯ curl -i -X POST http://localhost:8000/api/v1/commandes \
+  -H "Content-Type: application/json" \
+  -d '{"id_utilisateur":0,"id_exemplaires":[],"date_emprunt":"2026-12-15","date_retour_prevue":"2026-12-14","status":"inconnu"}'
+HTTP/1.1 422 Unprocessable Entity
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 08:47:21 GMT
+Connection: close
+X-Powered-By: PHP/8.5.4
+Set-Cookie: PHPSESSID=0e1f88d2159c12f302f580d5d6347975; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Set-Cookie: tracy-session=e156261c2f; expires=Wed, 15 Dec 2027 14:47:21 GMT; Max-Age=31557600; path=/; HttpOnly; SameSite=Lax
+Content-Type: application/json
+
+{"erreurs":{"id_utilisateur":"Utilisateur obligatoire ou invalide.","id_exemplaires":"Au moins un exemplaire est obligatoire.","date_retour_prevue":"La date de retour pr\u00e9vue doit \u00eatre post\u00e9rieure ou \u00e9gale \u00e0 la date d\u2019emprunt.","status":"Statut non autoris\u00e9."}}%                                                                                                                                                              
+░▒▓      ~/Documents/Web Avancé/TP/BokyHub     etape-1-webservice !3 ▓▒░···································································································································░▒▓ 11:47:21   ▓▒░
+❯ 
 ```
 
 ### Partie 7 — Liste v2 avec pagination et filtre
