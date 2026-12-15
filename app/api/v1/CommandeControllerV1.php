@@ -3,7 +3,6 @@
 namespace app\api\v1;
 use app\models\EmpruntModel;
 use app\api\Reponse;
-use app\presenters\CommandePresenterV1;
 use Flight;
 
 class CommandeControllerV1
