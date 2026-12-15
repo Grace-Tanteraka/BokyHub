@@ -1,6 +1,7 @@
 <?php
 
 namespace app\api;
+
 use Flight;
 
 class Reponse
@@ -13,5 +14,16 @@ class Reponse
     public static function erreur(string $message, int $code): void
     {
         Flight::json(['erreur' => $message], $code);
+    }
+
+    public static function erreurV2(string $code, string $message, array $champs = [], int $status = 400): void
+    {
+        Flight::json([
+            'erreur' => [
+                'code' => $code,
+                'message' => $message,
+                'champs' => $champs === [] ? (object) [] : $champs,
+            ]
+        ], $status);
     }
 }
