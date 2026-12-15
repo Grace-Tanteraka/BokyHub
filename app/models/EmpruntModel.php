@@ -625,4 +625,57 @@ class EmpruntModel
             && $parsed->format('Y-m-d') === $date
             && ($errors === false || ($errors['warning_count'] === 0 && $errors['error_count'] === 0));
     }
+
+    public static function valider(array $data): array
+    {
+        $erreurs = [];
+
+        $idUtilisateur = filter_var($data['id_utilisateur'] ?? null, FILTER_VALIDATE_INT);
+        if ($idUtilisateur === false || $idUtilisateur === null || $idUtilisateur <= 0) {
+            $erreurs['id_utilisateur'] = 'Utilisateur obligatoire ou invalide.';
+        }
+
+        $exemplaires = $data['id_exemplaires'] ?? $data['exemplaires'] ?? [];
+        if (!is_array($exemplaires) || $exemplaires === []) {
+            $erreurs['id_exemplaires'] = 'Au moins un exemplaire est obligatoire.';
+        } else {
+            foreach ($exemplaires as $idEx) {
+                $val = filter_var($idEx, FILTER_VALIDATE_INT);
+                if ($val === false || $val === null || $val <= 0) {
+                    $erreurs['id_exemplaires'] = 'Identifiant d’exemplaire invalide.';
+                    break;
+                }
+            }
+        }
+
+        $dateEmprunt = trim((string) ($data['date_emprunt'] ?? ''));
+        if ($dateEmprunt === '') {
+            $erreurs['date_emprunt'] = 'Date d’emprunt obligatoire.';
+        } elseif (!self::isValidDate($dateEmprunt)) {
+            $erreurs['date_emprunt'] = 'Format attendu : AAAA-MM-JJ.';
+        }
+
+        $dateRetourPrevue = trim((string) ($data['date_retour_prevue'] ?? ''));
+        if ($dateRetourPrevue === '') {
+            $erreurs['date_retour_prevue'] = 'Date de retour prévue obligatoire.';
+        } elseif (!self::isValidDate($dateRetourPrevue)) {
+            $erreurs['date_retour_prevue'] = 'Format attendu : AAAA-MM-JJ.';
+        } elseif (self::isValidDate($dateEmprunt) && $dateRetourPrevue < $dateEmprunt) {
+            $erreurs['date_retour_prevue'] = 'La date de retour prévue doit être postérieure ou égale à la date d’emprunt.';
+        }
+
+        if (isset($data['status']) && (string) $data['status'] !== '') {
+            $statutsAutorises = [
+                self::STATUS_DRAFT,
+                // Ajoute ici les autres constantes de statut de EmpruntModel si nécessaire, ex. :
+                // self::STATUS_CONFIRMED,
+                // self::STATUS_DELIVERED,
+            ];
+            if (!in_array((string) $data['status'], $statutsAutorises, true)) {
+                $erreurs['status'] = 'Statut non autorisé.';
+            }
+        }
+
+        return $erreurs;
+    }
 }
