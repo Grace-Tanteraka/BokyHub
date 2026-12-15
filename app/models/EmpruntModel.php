@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use PDO;
 use RuntimeException;
 use Throwable;
+use Flight;
 
 class EmpruntModel
 {
@@ -83,6 +84,33 @@ class EmpruntModel
         $stmt->execute();
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public static function lister(): array
+    {
+        $pdo = Flight::db();
+        $sql = 'SELECT * FROM emprunt ORDER BY id';
+        $stmt = $pdo->query($sql);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public static function trouver(int $id): ?array
+    {
+        $pdo = Flight::db();
+        $sql = 'SELECT * FROM emprunt WHERE id = :id LIMIT 1';
+        $stmt = $pdo->prepare($sql);
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        $stmt->execute();
+
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row !== false ? $row : null;
+    }
+
+
+    public static function creer(array $data): int
+    {
+        // TODO : INSERT, retourne l'id créé
     }
 
     public function countOverdue(?int $idUtilisateur = null): int
