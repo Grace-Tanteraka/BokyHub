@@ -16,8 +16,8 @@
 | 0 | Préparation | Fait | 15 | 81a1463 |
 | 1 | Isoler le modèle | Fait | 0 | |
 | 2 | Première route API v1 | Fait | 20 | 803bfac|
-| 3 | Codes HTTP et erreurs JSON | En cours | | dc6a82e|
-| 4 | POST, PUT, DELETE | À faire | | |
+| 3 | Codes HTTP et erreurs JSON | Fait | 30| dc6a82e|
+| 4 | POST, PUT, DELETE | En cours | | |
 | 5 | Validation et format d'erreur v1 | À faire | | |
 | 6 | Pourquoi versionner (exercice) | À faire | | |
 | 7 | Version 2 | À faire | | |
