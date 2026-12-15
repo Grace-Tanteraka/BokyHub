@@ -17,8 +17,8 @@
 | 1 | Isoler le modèle | Fait | 0 | |
 | 2 | Première route API v1 | Fait | 20 | 803bfac|
 | 3 | Codes HTTP et erreurs JSON | Fait | 30| dc6a82e|
-| 4 | POST, PUT, DELETE | En cours | | |
-| 5 | Validation et format d'erreur v1 | À faire | | |
+| 4 | POST, PUT, DELETE | Fait | 40 | 6c0371b|
+| 5 | Validation et format d'erreur v1 | En cours | | |
 | 6 | Pourquoi versionner (exercice) | À faire | | |
 | 7 | Version 2 | À faire | | |
 | 8 | Dépréciation de la v1 | À faire | | |
