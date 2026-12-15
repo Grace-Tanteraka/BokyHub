@@ -108,9 +108,6 @@ class EmpruntModel
     }
 
 
-    /**
-     * @param array<string, mixed> $data
-     */
     public static function creer(array $data): int
     {
         $model = new self(Flight::db());
@@ -124,6 +121,47 @@ class EmpruntModel
         );
 
         return (int) Flight::db()->lastInsertId();
+    }
+
+    public static function modifier(int $id, array $data): bool
+    {
+        $columns = [
+            'id_utilisateur',
+            'date_emprunt',
+            'date_retour_prevue',
+            'date_retour_reelle',
+            'status',
+        ];
+        $updates = [];
+        $params = [':id' => $id];
+
+        foreach ($columns as $column) {
+            if (array_key_exists($column, $data)) {
+                $placeholder = ':' . $column;
+                $updates[] = $column . ' = ' . $placeholder;
+                $params[$placeholder] = $data[$column];
+            }
+        }
+
+        if ($updates === []) {
+            return false;
+        }
+
+        $stmt = Flight::db()->prepare(
+            'UPDATE emprunt SET ' . implode(', ', $updates) . ' WHERE id = :id'
+        );
+        $stmt->execute($params);
+
+        return $stmt->rowCount() > 0;
+    }
+
+    public static function supprimer(int $id): bool
+    {
+        $stmt = Flight::db()->prepare('DELETE FROM emprunt WHERE id = :id');
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->rowCount() > 0;
     }
 
     public function countOverdue(?int $idUtilisateur = null): int
