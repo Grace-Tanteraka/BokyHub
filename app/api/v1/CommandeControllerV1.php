@@ -25,10 +25,15 @@ class CommandeControllerV1
 
     public static function creer(): void
     {
-        $data = Flight::request()->data->getData();
+        $data = json_decode(Flight::request()->getBody(), true);
+        if (!is_array($data)) {
+            Reponse::erreur('Corps JSON invalide', 400);
+            return;
+        }
 
         $id = EmpruntModel::creer($data);
         if ($id > 0){
+            Flight::response()->header('Location', "/api/v1/commandes/$id");
             Reponse::ok(['id' => $id], 201);
         } else {
             Reponse::erreur('Impossible de créer l\'emprunt', 400);
@@ -37,7 +42,11 @@ class CommandeControllerV1
 
     public static function modifier(int $id): void
     {
-        $data = Flight::request()->data->getData();
+        $data = json_decode(Flight::request()->getBody(), true);
+        if (!is_array($data)) {
+            Reponse::erreur('Corps JSON invalide', 400);
+            return;
+        }
 
         $resultat = EmpruntModel::modifier($id, $data);
         if ($resultat) {
