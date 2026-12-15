@@ -1,8 +1,8 @@
 # Suivi — TP Webservices REST avec versions
 
-**Binôme** : ………………………………………………
-**Classe / promotion** : ………………………………………………
-**Dépôt Git** : ………………………………………………
+**Binôme** : Ju4n-tamby (4094) - Grace-Tanteraka (4178)
+**Classe / promotion** : P18
+**Dépôt Git** : [https://github.com/Grace-Tanteraka/BokyHub.git](https://github.com/Grace-Tanteraka/BokyHub.git)
 
 > Remplissez ce fichier au fil du TP, après chaque partie. Il sera récupéré en fin de séance.
 > Statuts possibles : `À faire` · `En cours` · `Fait` · `Bloqué`
@@ -13,7 +13,7 @@
 
 | Partie | Intitulé | Statut | Temps passé (min) | Commit (hash court) |
 |--------|----------|--------|-------------------|---------------------|
-| 0 | Préparation | À faire | | |
+| 0 | Préparation | En cours | 15 | |
 | 1 | Isoler le modèle | À faire | | |
 | 2 | Première route API v1 | À faire | | |
 | 3 | Codes HTTP et erreurs JSON | À faire | | |
