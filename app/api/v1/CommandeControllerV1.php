@@ -13,8 +13,9 @@ class CommandeControllerV1
         Flight::json($liste);
     }
 
-    public static function lire(int $id): void
+    public static function lire($id): void
     {
+        $id = (int) $id;
         $emprunt = EmpruntModel::trouver($id);
         if ($emprunt === null) {
             Reponse::erreur("Emprunt $id introuvable", 404);
@@ -40,8 +41,9 @@ class CommandeControllerV1
         }
     }
 
-    public static function modifier(int $id): void
+    public static function modifier($id): void
     {
+        $id = (int) $id;
         $data = json_decode(Flight::request()->getBody(), true);
         if (!is_array($data)) {
             Reponse::erreur('Corps JSON invalide', 400);
@@ -56,8 +58,9 @@ class CommandeControllerV1
         }
     }
 
-    public static function supprimer(int $id): void
+    public static function supprimer($id): void
     {
+        $id = (int) $id;
         $resultat = EmpruntModel::supprimer($id);
         if ($resultat) {
             Reponse::ok(['message' => "Emprunt $id supprimé avec succès"]);

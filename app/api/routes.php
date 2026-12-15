@@ -2,7 +2,6 @@
 
 use app\api\v1\CommandeControllerV1;
 use app\api\Reponse;
-use Flight;
 
 Flight::group('/api/v1', function () {
     Flight::route('GET /commandes', [CommandeControllerV1::class, 'lister']);
