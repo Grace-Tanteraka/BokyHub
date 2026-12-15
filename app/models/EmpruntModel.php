@@ -425,7 +425,7 @@ class EmpruntModel
 
     public function returnLoan(int $id, string $dateRetourReelle): bool
     {
-        if (!$this->isValidDate($dateRetourReelle)) {
+        if (!self::isValidDate($dateRetourReelle)) {
             return false;
         }
 
@@ -516,10 +516,10 @@ class EmpruntModel
             $errors['id_utilisateur'] = 'Veuillez sélectionner un utilisateur valide.';
         }
 
-        if (!$this->isValidDate($dateEmprunt)) {
+        if (!self::isValidDate($dateEmprunt)) {
             $errors['date_emprunt'] = "La date d'emprunt est invalide.";
         }
-        if (!$this->isValidDate($dateRetourPrevue)) {
+        if (!self::isValidDate($dateRetourPrevue)) {
             $errors['date_retour_prevue'] = 'La date de retour prévue est invalide.';
         }
         foreach ($idExemplaires as $idExemplaire) {
@@ -618,7 +618,7 @@ class EmpruntModel
         $stmt->execute();
     }
 
-    private function isValidDate(string $date): bool
+    private static function isValidDate(string $date): bool
     {
         $parsed = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
         $errors = DateTimeImmutable::getLastErrors();
@@ -628,42 +628,50 @@ class EmpruntModel
             && ($errors === false || ($errors['warning_count'] === 0 && $errors['error_count'] === 0));
     }
 
-    public static function valider(array $data): array
+    public static function valider(array $data, bool $partiel = false): array
     {
         $erreurs = [];
 
-        $idUtilisateur = filter_var($data['id_utilisateur'] ?? null, FILTER_VALIDATE_INT);
-        if ($idUtilisateur === false || $idUtilisateur === null || $idUtilisateur <= 0) {
-            $erreurs['id_utilisateur'] = 'Utilisateur obligatoire ou invalide.';
+        if (!$partiel || array_key_exists('id_utilisateur', $data)) {
+            $idUtilisateur = filter_var($data['id_utilisateur'] ?? null, FILTER_VALIDATE_INT);
+            if ($idUtilisateur === false || $idUtilisateur === null || $idUtilisateur <= 0) {
+                $erreurs['id_utilisateur'] = 'Utilisateur obligatoire ou invalide.';
+            }
         }
 
-        $exemplaires = $data['id_exemplaires'] ?? $data['exemplaires'] ?? [];
-        if (!is_array($exemplaires) || $exemplaires === []) {
-            $erreurs['id_exemplaires'] = 'Au moins un exemplaire est obligatoire.';
-        } else {
-            foreach ($exemplaires as $idEx) {
-                $val = filter_var($idEx, FILTER_VALIDATE_INT);
-                if ($val === false || $val === null || $val <= 0) {
-                    $erreurs['id_exemplaires'] = 'Identifiant d’exemplaire invalide.';
-                    break;
+        if (!$partiel || array_key_exists('id_exemplaires', $data) || array_key_exists('exemplaires', $data)) {
+            $exemplaires = $data['id_exemplaires'] ?? $data['exemplaires'] ?? [];
+            if (!is_array($exemplaires) || $exemplaires === []) {
+                $erreurs['id_exemplaires'] = 'Au moins un exemplaire est obligatoire.';
+            } else {
+                foreach ($exemplaires as $idEx) {
+                    $val = filter_var($idEx, FILTER_VALIDATE_INT);
+                    if ($val === false || $val === null || $val <= 0) {
+                        $erreurs['id_exemplaires'] = 'Identifiant d’exemplaire invalide.';
+                        break;
+                    }
                 }
             }
         }
 
         $dateEmprunt = trim((string) ($data['date_emprunt'] ?? ''));
-        if ($dateEmprunt === '') {
-            $erreurs['date_emprunt'] = 'Date d’emprunt obligatoire.';
-        } elseif (!self::isValidDate($dateEmprunt)) {
-            $erreurs['date_emprunt'] = 'Format attendu : AAAA-MM-JJ.';
+        if (!$partiel || array_key_exists('date_emprunt', $data)) {
+            if ($dateEmprunt === '') {
+                $erreurs['date_emprunt'] = 'Date d’emprunt obligatoire.';
+            } elseif (!self::isValidDate($dateEmprunt)) {
+                $erreurs['date_emprunt'] = 'Format attendu : AAAA-MM-JJ.';
+            }
         }
 
         $dateRetourPrevue = trim((string) ($data['date_retour_prevue'] ?? ''));
-        if ($dateRetourPrevue === '') {
-            $erreurs['date_retour_prevue'] = 'Date de retour prévue obligatoire.';
-        } elseif (!self::isValidDate($dateRetourPrevue)) {
-            $erreurs['date_retour_prevue'] = 'Format attendu : AAAA-MM-JJ.';
-        } elseif (self::isValidDate($dateEmprunt) && $dateRetourPrevue < $dateEmprunt) {
-            $erreurs['date_retour_prevue'] = 'La date de retour prévue doit être postérieure ou égale à la date d’emprunt.';
+        if (!$partiel || array_key_exists('date_retour_prevue', $data)) {
+            if ($dateRetourPrevue === '') {
+                $erreurs['date_retour_prevue'] = 'Date de retour prévue obligatoire.';
+            } elseif (!self::isValidDate($dateRetourPrevue)) {
+                $erreurs['date_retour_prevue'] = 'Format attendu : AAAA-MM-JJ.';
+            } elseif (self::isValidDate($dateEmprunt) && $dateRetourPrevue < $dateEmprunt) {
+                $erreurs['date_retour_prevue'] = 'La date de retour prévue doit être postérieure ou égale à la date d’emprunt.';
+            }
         }
 
         if (isset($data['status']) && (string) $data['status'] !== '') {

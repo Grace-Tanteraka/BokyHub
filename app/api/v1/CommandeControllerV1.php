@@ -32,6 +32,12 @@ class CommandeControllerV1
             return;
         }
 
+        $erreurs = EmpruntModel::valider($data);
+        if ($erreurs !== []) {
+            Flight::json(['erreurs' => $erreurs], 422);
+            return;
+        }
+
         $id = EmpruntModel::creer($data);
         if ($id > 0){
             Flight::response()->header('Location', "/api/v1/commandes/$id");
@@ -47,6 +53,12 @@ class CommandeControllerV1
         $data = json_decode(Flight::request()->getBody(), true);
         if (!is_array($data)) {
             Reponse::erreur('Corps JSON invalide', 400);
+            return;
+        }
+
+        $erreurs = EmpruntModel::valider($data, true);
+        if ($erreurs !== []) {
+            Flight::json(['erreurs' => $erreurs], 422);
             return;
         }
 
