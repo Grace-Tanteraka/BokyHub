@@ -19,7 +19,7 @@
 | 3 | Codes HTTP et erreurs JSON | Fait | 30| dc6a82e|
 | 4 | POST, PUT, DELETE | Fait | 40 | 6c0371b|
 | 5 | Validation et format d'erreur v1 | Fait | 10| 9672bc1|
-| 6 | Pourquoi versionner (exercice) | En cours | | |
+| 6 | Pourquoi versionner (exercice) | Fait | 5 | |
 | 7 | Version 2 | À faire | | |
 | 8 | Dépréciation de la v1 | À faire | | |
 | 9 | Documentation | À faire | | |
@@ -169,9 +169,7 @@ Pragma: no-cache
 Set-Cookie: tracy-session=e156261c2f; expires=Wed, 15 Dec 2027 14:47:21 GMT; Max-Age=31557600; path=/; HttpOnly; SameSite=Lax
 Content-Type: application/json
 
-{"erreurs":{"id_utilisateur":"Utilisateur obligatoire ou invalide.","id_exemplaires":"Au moins un exemplaire est obligatoire.","date_retour_prevue":"La date de retour pr\u00e9vue doit \u00eatre post\u00e9rieure ou \u00e9gale \u00e0 la date d\u2019emprunt.","status":"Statut non autoris\u00e9."}}%                                                                                                                                                              
-░▒▓      ~/Documents/Web Avancé/TP/BokyHub     etape-1-webservice !3 ▓▒░···································································································································░▒▓ 11:47:21   ▓▒░
-❯ 
+{"erreurs":{"id_utilisateur":"Utilisateur obligatoire ou invalide.","id_exemplaires":"Au moins un exemplaire est obligatoire.","date_retour_prevue":"La date de retour pr\u00e9vue doit \u00eatre post\u00e9rieure ou \u00e9gale \u00e0 la date d\u2019emprunt.","status":"Statut non autoris\u00e9."}}%                                                                                              
 ```
 
 ### Partie 7 — Liste v2 avec pagination et filtre
@@ -192,19 +190,19 @@ Content-Type: application/json
 
 | # | Changement | Compatible ou cassant | Justification (1 phrase) |
 |---|------------|-----------------------|--------------------------|
-| 1 | Ajouter le champ `email` | | |
-| 2 | Renommer `date_cmd` en `date_commande` | | |
-| 3 | Passer `montant` à un objet `{valeur, devise}` | | |
-| 4 | Ajouter le paramètre facultatif `?statut=` | | |
-| 5 | Entourer la liste d'un objet `{ "data": [...] }` | | |
-| 6 | Renvoyer 404 au lieu d'une liste vide | | |
+| 1 | Ajouter le champ `email` | Compatible | Les clients qui n'utilisent pas ce nouveau champ continuent de lire les champs existants. |
+| 2 | Renommer `date_cmd` en `date_commande` | Cassant | Les clients qui attendent `date_cmd` ne trouvent plus ce champ dans la réponse. |
+| 3 | Passer `montant` à un objet `{valeur, devise}` | Cassant | Le type et la structure de `montant` changent, ce qui casse les clients qui le traitent comme un nombre. |
+| 4 | Ajouter le paramètre facultatif `?statut=` | Compatible | Les requêtes existantes sans ce paramètre gardent le même comportement. |
+| 5 | Entourer la liste d'un objet `{ "data": [...] }` | Cassant | Les clients qui attendent directement un tableau reçoivent désormais un objet. |
+| 6 | Renvoyer 404 au lieu d'une liste vide | Cassant | Les clients qui attendent un 200 et un tableau vide en l'absence de résultats doivent changer leur traitement. |
 
 ---
 
 ## 4. Questions de réflexion
 
 **Partie 2 — Que renvoie l'API quand la table est vide ? Est-ce du JSON valide ?**
-
+> Quand la table est vide, l'API renvoie un tableau vide `[]`, ce qui est du JSON valide.
 …
 
 **Partie 7 — Pourquoi n'est-il pas nécessaire de dupliquer le SQL entre la v1 et la v2 ?**
@@ -238,7 +236,7 @@ Content-Type: application/json
 
 | Partie | Difficulté | Solution trouvée (ou question restée ouverte) |
 |--------|------------|-----------------------------------------------|
-| | | |
+| 4| ($id) must be of type int | On a retirer le type int sur $id |
 | | | |
 | | | |
 
@@ -280,5 +278,4 @@ Question : citez une proposition de l'IA que vous avez dû corriger, et explique
 **Une chose à améliorer dans votre API si vous aviez deux heures de plus :**
 
 …
-
 
