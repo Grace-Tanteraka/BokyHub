@@ -15,7 +15,7 @@
 |--------|----------|--------|-------------------|---------------------|
 | 0 | Préparation | Fait | 15 | 81a1463 |
 | 1 | Isoler le modèle | Fait | 0 | |
-| 2 | Première route API v1 | En cours |  | |
+| 2 | Première route API v1 | Fait | 20 | |
 | 3 | Codes HTTP et erreurs JSON | À faire | | |
 | 4 | POST, PUT, DELETE | À faire | | |
 | 5 | Validation et format d'erreur v1 | À faire | | |
@@ -34,7 +34,21 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 ### Partie 2 — `GET /api/v1/commandes`
 
 ```
-(commande + réponse)
+❯ curl -i http://localhost:8000/api/v1/commandes
+
+HTTP/1.1 200 OK
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 07:24:28 GMT
+Connection: close
+X-Powered-By: PHP/8.5.4
+Set-Cookie: PHPSESSID=8733ecc6673d3a0157369f002ba2116a; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Set-Cookie: tracy-session=ab029f37ff; expires=Wed, 15 Dec 2027 13:24:28 GMT; Max-Age=31557600; path=/; HttpOnly; SameSite=Lax
+Content-Type: application/json
+
+[{"id":1,"id_utilisateur":3,"date_emprunt":"2026-11-21","date_retour_prevue":"2026-12-05","date_retour_reelle":null,"status":"delivered","total_price":55000},{"id":2,"id_utilisateur":4,"date_emprunt":"2026-12-08","date_retour_prevue":"2026-12-22","date_retour_reelle":null,"status":"delivered","total_price":25000},{"id":3,"id_utilisateur":3,"date_emprunt":"2026-12-06","date_retour_prevue":"2026-12-20","date_retour_reelle":null,"status":"delivered","total_price":45000},{"id":4,"id_utilisateur":4,"date_emprunt":"2026-12-10","date_retour_prevue":"2026-12-24","date_retour_reelle":null,"status":"delivered","total_price":15000},{"id":5,"id_utilisateur":3,"date_emprunt":"2026-11-11","date_retour_prevue":"2026-11-25","date_retour_reelle":"2026-11-23","status":"delivered","total_price":18000},{"id":6,"id_utilisateur":4,"date_emprunt":"2026-11-01","date_retour_prevue":"2026-11-15","date_retour_reelle":"2026-11-14","status":"delivered","total_price":32000}]%      
 ```
 
 ### Partie 3 — 404 JSON
