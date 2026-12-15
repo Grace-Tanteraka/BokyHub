@@ -19,7 +19,7 @@
 | 3 | Codes HTTP et erreurs JSON | Fait | 30| dc6a82e|
 | 4 | POST, PUT, DELETE | Fait | 40 | 6c0371b|
 | 5 | Validation et format d'erreur v1 | Fait | 10| 9672bc1|
-| 6 | Pourquoi versionner (exercice) | Fait | 5 | |
+| 6 | Pourquoi versionner (exercice) | Fait | 5 | 54b4cfc|
 | 7 | Version 2 | À faire | | |
 | 8 | Dépréciation de la v1 | À faire | | |
 | 9 | Documentation | À faire | | |
