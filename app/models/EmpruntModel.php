@@ -85,7 +85,7 @@ class EmpruntModel
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
-    
+
     public static function lister(?string $statut = null, ?int $limite = null, int $decalage = 0): array
     {
         $pdo = Flight::db();
@@ -315,8 +315,7 @@ class EmpruntModel
         string $dateEmprunt,
         string $dateRetourPrevue,
         int $idCreateur
-    ): int
-    {
+    ): int {
         $this->db->beginTransaction();
         try {
             foreach ($idExemplaires as $idExemplaire) {
@@ -436,8 +435,10 @@ class EmpruntModel
             $stmt = $this->db->prepare('SELECT status FROM emprunt WHERE id = :id');
             $stmt->execute([':id' => $id]);
             $currentStatus = $stmt->fetchColumn();
-            if (!is_string($currentStatus)
-                || !in_array($nextStatus, $allowedTransitions[$currentStatus] ?? [], true)) {
+            if (
+                !is_string($currentStatus)
+                || !in_array($nextStatus, $allowedTransitions[$currentStatus] ?? [], true)
+            ) {
                 $this->db->rollBack();
                 return false;
             }
@@ -730,5 +731,64 @@ class EmpruntModel
         }
 
         return $erreurs;
+    }
+
+    public static function validerV2(array $data, bool $partiel = false): array
+    {
+        $champs = [];
+
+        if (!$partiel || array_key_exists('id_utilisateur', $data)) {
+            $idUtilisateur = filter_var($data['id_utilisateur'] ?? null, FILTER_VALIDATE_INT);
+            if ($idUtilisateur === false || $idUtilisateur === null || $idUtilisateur <= 0) {
+                $champs['id_utilisateur'] = 'Utilisateur obligatoire ou invalide.';
+            }
+        }
+
+        if (!$partiel || array_key_exists('id_exemplaires', $data) || array_key_exists('exemplaires', $data)) {
+            $exemplaires = $data['id_exemplaires'] ?? $data['exemplaires'] ?? [];
+            if (!is_array($exemplaires) || $exemplaires === []) {
+                $champs['id_exemplaires'] = 'Au moins un exemplaire est obligatoire.';
+            } else {
+                foreach ($exemplaires as $idEx) {
+                    $val = filter_var($idEx, FILTER_VALIDATE_INT);
+                    if ($val === false || $val === null || $val <= 0) {
+                        $champs['id_exemplaires'] = 'Identifiant d’exemplaire invalide.';
+                        break;
+                    }
+                }
+            }
+        }
+
+        // Changement #2 de la v2 : date_commande au lieu de date_emprunt / date_cmd
+        $dateCommande = trim((string) ($data['date_commande'] ?? ''));
+        if (!$partiel || array_key_exists('date_commande', $data)) {
+            if ($dateCommande === '') {
+                $champs['date_commande'] = 'Date de commande obligatoire.';
+            } elseif (!self::isValidDate($dateCommande)) {
+                $champs['date_commande'] = 'Format attendu : AAAA-MM-JJ.';
+            }
+        }
+
+        $dateRetourPrevue = trim((string) ($data['date_retour_prevue'] ?? ''));
+        if (!$partiel || array_key_exists('date_retour_prevue', $data)) {
+            if ($dateRetourPrevue === '') {
+                $champs['date_retour_prevue'] = 'Date de retour prévue obligatoire.';
+            } elseif (!self::isValidDate($dateRetourPrevue)) {
+                $champs['date_retour_prevue'] = 'Format attendu : AAAA-MM-JJ.';
+            } elseif (self::isValidDate($dateCommande) && $dateRetourPrevue < $dateCommande) {
+                $champs['date_retour_prevue'] = 'La date de retour prévue doit être postérieure ou égale à la date de commande.';
+            }
+        }
+
+        if (isset($data['status']) && (string) $data['status'] !== '') {
+            $statutsAutorises = [
+                self::STATUS_DRAFT,
+            ];
+            if (!in_array((string) $data['status'], $statutsAutorises, true)) {
+                $champs['status'] = 'Statut non autorisé.';
+            }
+        }
+
+        return $champs;
     }
 }
