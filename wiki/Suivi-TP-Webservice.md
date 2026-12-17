@@ -22,8 +22,8 @@
 | 6 | Pourquoi versionner (exercice) | Fait | 5 | 54b4cfc|
 | 7 | Version 2 | Fait | 30| 750b46a|
 | 8 | Dépréciation de la v1 | Fait | 25| 8c8745e|
-| 9 | Documentation | En cours | | |
-| 10 | Facultatif | À faire | | |
+| 9 | Documentation | Fait | 20| b25541f|
+| 10 | Facultatif | En cours | | |
 
 ---
 
