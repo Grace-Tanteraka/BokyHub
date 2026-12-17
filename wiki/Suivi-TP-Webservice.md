@@ -21,8 +21,8 @@
 | 5 | Validation et format d'erreur v1 | Fait | 10| 9672bc1|
 | 6 | Pourquoi versionner (exercice) | Fait | 5 | 54b4cfc|
 | 7 | Version 2 | Fait | 30| 750b46a|
-| 8 | Dépréciation de la v1 | En cours | | |
-| 9 | Documentation | À faire | | |
+| 8 | Dépréciation de la v1 | Fait | 25| 8c8745e|
+| 9 | Documentation | En cours | | |
 | 10 | Facultatif | À faire | | |
 
 ---
