@@ -20,8 +20,8 @@
 | 4 | POST, PUT, DELETE | Fait | 40 | 6c0371b|
 | 5 | Validation et format d'erreur v1 | Fait | 10| 9672bc1|
 | 6 | Pourquoi versionner (exercice) | Fait | 5 | 54b4cfc|
-| 7 | Version 2 | À faire | | |
-| 8 | Dépréciation de la v1 | À faire | | |
+| 7 | Version 2 | Fait | 30| 750b46a|
+| 8 | Dépréciation de la v1 | En cours | | |
 | 9 | Documentation | À faire | | |
 | 10 | Facultatif | À faire | | |
 
@@ -182,7 +182,25 @@ curl -s "http://localhost:8000/api/v2/commandes?page=1&limite=5&statut=delivered
 ### Partie 8 — En-têtes de dépréciation sur la v1
 
 ```
-(commande + en-têtes reçus)
+❯ curl -i http://localhost:8000/api/v1/commandes | head -n 15
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+100    959   0    959   0      0 293.2k      0                              0
+HTTP/1.1 200 OK
+Host: localhost:8000
+Date: Thu, 17 Dec 2026 20:18:42 GMT
+Connection: close
+X-Powered-By: PHP/8.5.4
+Set-Cookie: PHPSESSID=8c8f82cfa4246d82799366f06155732f; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Set-Cookie: tracy-session=e80cda77fd; expires=Sat, 18 Dec 2027 02:18:42 GMT; Max-Age=31557600; path=/; HttpOnly; SameSite=Lax
+Deprecation: true
+Sunset: Wed, 30 Jun 2027 23:59:59 GMT
+Link: </api/v2>; rel="successor-version"
+Content-Type: application/json
+
 ```
 
 ---

@@ -1,7 +1,7 @@
 #!/bin/bash
 BASE=http://localhost:8000/api/v1
 
-curl -s "$BASE/commandes" > /tmp/v1_liste.json
+curl -sS -D - "$BASE/commandes" -o /tmp/v1_liste.json
 curl -s "$BASE/commandes/1" > /tmp/v1_une.json
 curl -s "$BASE/commandes/99999" > /tmp/v1_404.json
 curl -s "$BASE/inconnu" > /tmp/v1_route_inconnue.json
